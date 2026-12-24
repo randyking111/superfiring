@@ -298,7 +298,7 @@ const both = (...a) => a.flatMap(x => [x, -x]);
 const LION_T = {t:'uk_mk2', carry:14, at:both(90)}, SEYD_T = {t:'de_g7', carry:11, at:[0, 180, ...both(70)]};
 const TUBES = {
   texas1914:{t:'us_mk3', carry:12, at:both(90, 90)}, texas1918:{t:'us_mk9', carry:12, at:both(90, 90)},
-  warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)},
+  warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)}, barham1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, valiant1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, malaya1916:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
   nelson1927:{t:'uk_245', carry:12, at:both(10)}, // tubes 10 degrees off the bow; number aboard is an estimate
@@ -1443,7 +1443,7 @@ const SCENARIOS = [
    vis:{A:17000, B:19000}, sides:{A:{name:'Royal Navy', nation:'UK'}, B:{name:'High Seas Fleet', nation:'DE'}},
    build(){ const [lx, ly] = polar(262, 16800), [bx, by] = [lx - 5000, ly + 12000];
      return {A:[...line([tplShip('lion', '1916'), tplShip('princessroyal', '1916'), tplShip('queenmary', '1916'), tplShip('tiger', '1916'), tplShip('newzealand', '1916'), tplShip('indefatigable', '1916')], lx, ly, 150, 25, '1BCF', 600, () => ({training:'green'})),
-                 ...line(['HMS Barham', 'HMS Valiant', 'HMS Warspite', 'HMS Malaya'].map(n => tplShip('warspite', '1915', n)), bx, by, 120, 24, '5BS', 600, () => ({training:'veteran'}))],
+                 ...line([tplShip('barham', '1916'), tplShip('valiant', '1916'), tplShip('warspite', '1915'), tplShip('malaya', '1916')], bx, by, 120, 24, '5BS', 600, () => ({training:'veteran'}))],
              B:line([tplShip('lutzow', '1916'), tplShip('derfflinger', '1916'), tplShip('seydlitz', '1916'), tplShip('moltke', '1916'), tplShip('vondertann', '1916')], 0, 0, 145, 18, 'ISG', 700, () => ({training:'veteran'}))}; }},
   {id:'denmark', name:'Denmark Strait', date:'24 May 1941', start:'05:52', light:'morning', sea:2, wind:0, windV:8.2, limit:60 * 60, // Prince of Wales: north, force 4 to 5, at midnight
   
@@ -1464,10 +1464,10 @@ const SCENARIOS = [
   {id:'guadalcanal', name:'Guadalcanal: the night battleship action', date:'14–15 November 1942', start:'00:00', light:'night', sea:0, wind:170, windV:3.6, limit:40 * 60, // ONI combat narrative
   
    blurb:'Washington and South Dakota against Kirishima off Savo Island. South Dakota is lit up and under fire; Washington, unseen, closes to 8,400 yards and fires by radar from the darkness.',
-   omitted:'The Japanese cruisers Atago and Takao and all destroyers are not modeled. South Dakota\'s electrical failure came about 27 minutes earlier, so it is not part of this phase. Kirishima uses the Kongō 1937 template (she was a sister ship) with no radar.',
+   omitted:'The Japanese cruisers Atago and Takao and all destroyers are not modeled. South Dakota\'s electrical failure came about 27 minutes earlier, so it is not part of this phase.',
    vis:{A:5500, B:5500}, sides:{A:{name:'U.S. Navy', nation:'US'}, B:{name:'Imperial Japanese Navy', nation:'JP'}},
    build(){ const sd = tplShip('southdakota', '1942'); const [sx, sy] = polar(235, 4600), [wx, wy] = polar(188, 7680);
-     const kir = tplShip('kongo', '1937', 'Kirishima'); kir.year = 1942; kir.radar = []; kir.air = {plane:'none', count:0, cat:'none', catTurret:2};
+     const kir = tplShip('kirishima', '1942');
      return {A:[...line([tplShip('washington', '1942')], wx, wy, 290, 26, 'W', 800), ...line([sd], sx, sy, 292, 26, 'SD', 800)], B:line([kir], 0, 0, 130, 18, 'K', 800, () => ({apShare:0.23}))}; }}
 ];
 function scenarioSpec(id, playerSide){
