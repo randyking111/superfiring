@@ -666,7 +666,8 @@ const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-9
   'southdakota 1942':['quarter', [[-90.4, -8.8], [-80, 11.6], [-92.7, 1.7]]], 'washington 1942':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]],
   'tennessee 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'california 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'westvirginia 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'maryland 1944':['quarter', [[-73.4, 0], [-84.2, 0]]],
   'mississippi 1944':['quarter', [[-73.8, 0], [-84.6, 0]]], 'pennsylvania 1944':['quarter', [[-71.2, 0], [-82.4, 0]]], 'yamashiro 1944':['quarter', [[-86.0, -6.1], [-72.9, 6.1]]],
-  'yamato 1941':['quarter', [[-94.5, 9.6], [-94.5, -9.6], [-113.4, -10.5]]], 'yamato 1945':['quarter', [[-92.4, 6.9]]]
+  'yamato 1941':['quarter', [[-94.5, 9.6], [-94.5, -9.6], [-113.4, -10.5]]], 'yamato 1945':['quarter', [[-92.4, 6.9]]],
+  'dunkerque 1940':['quarter', [[-94.8, 0]]], 'dunkerque 1937':['quarter', []]
 };
 // From rules 10. {t, x}: on that turret's roof, x meters forward of its center with the turret trained fore and aft
 const PLANE_AT10 = {'texas 1944d':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'texas 1945':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]]};
