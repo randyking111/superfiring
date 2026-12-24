@@ -1,0 +1,229 @@
+{
+ "jutland simple seed 11": {
+  "end": "65cfcefa",
+  "minutes": 75,
+  "sunk": [
+   "SMS Moltke",
+   "SMS Von der Tann"
+  ]
+ },
+ "jutland simple seed 12": {
+  "end": "6373fbc5",
+  "minutes": 75,
+  "sunk": [
+   "SMS Von der Tann"
+  ]
+ },
+ "jutland standard seed 11": {
+  "end": "1ced6a0f",
+  "minutes": 75,
+  "sunk": [
+   "HMS Princess Royal"
+  ]
+ },
+ "jutland standard seed 12": {
+  "end": "72195f0a",
+  "minutes": 75,
+  "sunk": [
+   "HMS Queen Mary",
+   "HMS New Zealand",
+   "HMS Indefatigable"
+  ]
+ },
+ "jutland full seed 11": {
+  "end": "904ee317",
+  "minutes": 75,
+  "sunk": [
+   "SMS Derfflinger"
+  ]
+ },
+ "jutland full seed 12": {
+  "end": "21ed78de",
+  "minutes": 75,
+  "sunk": [
+   "HMS Tiger"
+  ]
+ },
+ "denmark simple seed 11": {
+  "end": "bb760a26",
+  "minutes": 35.7,
+  "sunk": []
+ },
+ "denmark simple seed 12": {
+  "end": "cdda6291",
+  "minutes": 60,
+  "sunk": []
+ },
+ "denmark standard seed 11": {
+  "end": "8f61403b",
+  "minutes": 60,
+  "sunk": [
+   "HMS Hood"
+  ]
+ },
+ "denmark standard seed 12": {
+  "end": "34048c04",
+  "minutes": 60,
+  "sunk": [
+   "HMS Hood"
+  ]
+ },
+ "denmark full seed 11": {
+  "end": "37a46725",
+  "minutes": 60,
+  "sunk": []
+ },
+ "denmark full seed 12": {
+  "end": "95081b2b",
+  "minutes": 60,
+  "sunk": [
+   "HMS Hood"
+  ]
+ },
+ "surigao simple seed 11": {
+  "end": "a94a3bb8",
+  "minutes": 13,
+  "sunk": [
+   "Yamashiro"
+  ]
+ },
+ "surigao simple seed 12": {
+  "end": "b928f7c2",
+  "minutes": 33,
+  "sunk": [
+   "Yamashiro"
+  ]
+ },
+ "surigao standard seed 11": {
+  "end": "89b20328",
+  "minutes": 29,
+  "sunk": [
+   "Yamashiro"
+  ]
+ },
+ "surigao standard seed 12": {
+  "end": "e3927d9c",
+  "minutes": 26.7,
+  "sunk": [
+   "Yamashiro"
+  ]
+ },
+ "surigao full seed 11": {
+  "end": "985ba7d1",
+  "minutes": 45,
+  "sunk": []
+ },
+ "surigao full seed 12": {
+  "end": "2d17f4ad",
+  "minutes": 45,
+  "sunk": []
+ },
+ "guadalcanal simple seed 11": {
+  "end": "d869e63f",
+  "minutes": 12.3,
+  "sunk": [
+   "Kirishima"
+  ]
+ },
+ "guadalcanal simple seed 12": {
+  "end": "77da200e",
+  "minutes": 13.3,
+  "sunk": [
+   "Kirishima"
+  ]
+ },
+ "guadalcanal standard seed 11": {
+  "end": "16758e62",
+  "minutes": 14,
+  "sunk": []
+ },
+ "guadalcanal standard seed 12": {
+  "end": "9ebb40fe",
+  "minutes": 14.8,
+  "sunk": []
+ },
+ "guadalcanal full seed 11": {
+  "end": "1f4ecc15",
+  "minutes": 10.3,
+  "sunk": []
+ },
+ "guadalcanal full seed 12": {
+  "end": "26b54a42",
+  "minutes": 5.5,
+  "sunk": [
+   "Kirishima"
+  ]
+ },
+ "texas:1914 v bayern:1916 v noon standard seed 21": {
+  "end": "e6519211",
+  "minutes": 120,
+  "sunk": []
+ },
+ "texas:1914 v bayern:1916 v noon full seed 21": {
+  "end": "a60dbdbe",
+  "minutes": 120,
+  "sunk": []
+ },
+ "washington:1942 v bismarck:1941 v noon standard seed 21": {
+  "end": "dfa097a2",
+  "minutes": 90.2,
+  "sunk": []
+ },
+ "washington:1942 v bismarck:1941 v noon full seed 21": {
+  "end": "4800123e",
+  "minutes": 55,
+  "sunk": []
+ },
+ "warspite:1937 v kongo:1937 v dusk standard seed 21": {
+  "end": "c46257d2",
+  "minutes": 120,
+  "sunk": []
+ },
+ "warspite:1937 v kongo:1937 v dusk full seed 21": {
+  "end": "3b209769",
+  "minutes": 120,
+  "sunk": []
+ },
+ "yamato:1941 v southdakota:1942 v night standard seed 21": {
+  "end": "8c16ee86",
+  "minutes": 24.2,
+  "sunk": []
+ },
+ "yamato:1941 v southdakota:1942 v night full seed 21": {
+  "end": "46ac0436",
+  "minutes": 120,
+  "sunk": []
+ },
+ "cavour:1937 v hood:1941 v noon standard seed 21": {
+  "end": "182d5d54",
+  "minutes": 120,
+  "sunk": []
+ },
+ "cavour:1937 v hood:1941 v noon full seed 21": {
+  "end": "37bd690b",
+  "minutes": 120,
+  "sunk": []
+ },
+ "texas:1945 v scharnhorst:1943 v night standard seed 21": {
+  "end": "c27bbc27",
+  "minutes": 29.2,
+  "sunk": []
+ },
+ "texas:1945 v scharnhorst:1943 v night full seed 21": {
+  "end": "9f6ae4ae",
+  "minutes": 29.5,
+  "sunk": [
+   "USS Texas (BB-35)"
+  ]
+ },
+ "courbet:1913 v moltke:1916 v noon standard seed 21": {
+  "end": "9059435f",
+  "minutes": 120,
+  "sunk": []
+ },
+ "courbet:1913 v moltke:1916 v noon full seed 21": {
+  "end": "f24d9d7f",
+  "minutes": 120,
+  "sunk": []
+ }
+}
