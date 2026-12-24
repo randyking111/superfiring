@@ -2,7 +2,7 @@
 // Loaded by index.html, which hands over the designer's internals (data tables, design math, model builder, renderer).
 // Simulation, scenarios, battle view and battle interface; see the project notes for the model and its limits.
 window.__BSD_BATTLE = function(E){ 'use strict';
-const {$, AA, BOILERS, CAM, CREW_STRIDE, ENGINES, FC_LEVELS, GFX, GLSL_SEA, seaUni, GLSL_COMMON, GLSL_SHADOW, I4, LIGHTS, LS, LT, LTt, M4, MAIN_GUNS, MODEL_FLAGS, PLANES, R, RADARS, SC, SECONDARIES, SFC, ST, TEMPLATES, available, buildShip, byV, camPreset, checks, clamp, clone, compute, crewLook, crewPersonGeo, deckAt, ensureTargets, esc, fmt, fsq, get, halfWAt, hash, instMesh, lin, lookUniforms, merge, meshFree, mapClosed, meshFromGeo, mix, norm, solidMap, pointBuf, postProcess, redo, renderAll, scheduleRebuild, sel, set, shade, tN, tZ, tur, turretR, undo, xOf, styleOf, withStyle, wearOf, uploadPattern, markOf, sideMarks, hex, flagWind, SMALL_SHIPS} = E;
+const {$, AA, BOILERS, CAM, CREW_STRIDE, ENGINES, FC_LEVELS, GFX, GLSL_SEA, seaUni, GLSL_COMMON, GLSL_SHADOW, I4, LIGHTS, LS, LT, LTt, M4, MAIN_GUNS, MODEL_FLAGS, PLANES, R, RADARS, SC, SECONDARIES, SFC, ST, TEMPLATES, available, buildShip, byV, camPreset, checks, clamp, clone, compute, crewLook, crewPersonGeo, deckAt, ensureTargets, esc, fmt, fsq, get, halfWAt, hash, instMesh, lin, lookUniforms, merge, meshFree, mapClosed, meshFromGeo, mix, norm, solidMap, pointBuf, postProcess, redo, renderAll, scheduleRebuild, sel, set, shade, tN, tZ, tur, turretR, undo, xOf, styleOf, bowOver, foamLine, withStyle, wearOf, uploadPattern, markOf, sideMarks, hex, flagWind, SMALL_SHIPS} = E;
 const deckOf = (u, f, h) => withStyle(u.hs || (u.hs = styleOf(u.d)), () => deckAt(f, h));
 // ---------- Battle: shells, ballistics, penetration (Phase 4) ----------
 // Shell weight (kg) and muzzle velocity (m/s, new gun) for the AP round of each main gun. Checked 23 Dec 2026 against
@@ -2338,8 +2338,9 @@ function renderBattle(ts){
     const w = R.progs.waterB; common(w); setSh(w); seaUni(w, seaRef, S.squalls ? Math.max(Lt.cloud, 0.62) : Lt.cloud, W, H); gl.uniform1f(w.u.uT, t); gl.uniform1f(w.u.uAmp, seaAmp()); gl.uniform1f(w.u.uOff, 0);
     const wv = windR(), wl = Math.hypot(wv[0], wv[2]) || 1; gl.uniform2f(w.u.uWind, wv[0] / wl, wv[2] / wl); gl.uniform2f(w.u.uOff2, ...seaPlace(S, wv[0], wv[2])); gl.uniform1f(w.u.uLam, seaAmp0());
     gl.uniform3fv(w.u.uDeep, U.deep); gl.uniform1f(w.u.uSpeed, 0); gl.uniform4f(w.u.uShip, 0, 0, 0, 0); gl.uniform1f(w.u.uFoamK, 0.6 + (S.wx ? seaNow(S) : S.sc.sea ?? 1) * 0.35);
-    const wk = ents.filter(e => e.vd < 5000 && !e.u.sunk && !e.halves).sort((x, y) => x.vd - y.vd).flatMap(e => e.u.target === 'raft' ? [[e, 0, 45, 9], [e, TUG_X, 40, 9]] : [[e, 0, e.u.L, e.u.B]]).slice(0, 8), A1 = new Float32Array(32), A2 = new Float32Array(32);
-    wk.forEach(([e, dx, wl, wb], i) => { A1.set([e.ctr[0] + e.fwd[0] * dx, e.ctr[2] + e.fwd[2] * dx, e.fwd[0], e.fwd[2]], i * 4); A2.set([wl, wb, e.u.sinking ? 0 : e.u.v, (e.u.hs || (e.u.hs = styleOf(e.u.d))).bowW && !e.u.target ? 1 : 0], i * 4); });
+    const wk = ents.filter(e => e.vd < 5000 && !e.u.sunk && !e.halves).sort((x, y) => x.vd - y.vd).flatMap(e => e.u.target === 'raft' ? [[e, 0, 45, 9], [e, TUG_X, 40, 9]] : [[e, 0, e.u.L, e.u.B]]).slice(0, 8), A1 = new Float32Array(32), A2 = new Float32Array(32), A3 = new Float32Array(128), A4 = new Float32Array(8);
+    wk.forEach(([e, dx, wl, wb], i) => { A1.set([e.ctr[0] + e.fwd[0] * dx, e.ctr[2] + e.fwd[2] * dx, e.fwd[0], e.fwd[2]], i * 4); A2.set([wl, wb, e.u.sinking ? 0 : e.u.v, e.u.target ? 0 : ((e.u.hs || (e.u.hs = styleOf(e.u.d))).bowW ? 1 : 0) + (bowOver ? bowOver(e.u.d.hull, e.u.hs) : 0)], i * 4); }); // whole number: fine bow; the rest: how far the stem stands back, as a share of the length
+    if (foamLine && w.u.uWl){ wk.forEach(([e], i) => { if (e.u.target) return; A3.set(e.u.foam || (e.u.foam = foamLine(e.u.d.hull, e.u.hs)), i * 16); A4[i] = 1; }); gl.uniform4fv(w.u.uWl, A3); gl.uniform1fv(w.u.uWn, A4); }
     gl.uniform4fv(w.u.uWk, A1); gl.uniform4fv(w.u.uWs, A2); gl.uniform1i(w.u.uNW, Math.max(1, wk.length));
     if (!wk.length) gl.uniform4fv(w.u.uWs, new Float32Array(32));
     gl.uniform1f(w.u.uAlpha, 1);
@@ -2608,7 +2609,7 @@ body.bfull .bwx{display:grid;gap:8px;margin:12px 0}.keys{display:grid;gap:4px;ma
       vW = vec3(g.x - uOff - uOff2.x, g.y, g.z - uOff2.y); vN = n; vFoam = cr; gl_Position = uVP * vec4(vW, 1.0); }`,
     `#version 300 es
     precision highp float; in vec3 vW, vN; in float vFoam; uniform vec3 uDeep; uniform float uAlpha, uOff, uAmp, uSpeed, uFoamK, uT, uLam; uniform vec4 uShip; uniform vec2 uOff2, uWind; in vec2 vQ;
-    uniform vec4 uWk[8]; uniform vec4 uWs[8]; uniform int uNW; out vec4 o;
+    uniform vec4 uWk[8]; uniform vec4 uWs[8], uWl[32]; uniform float uWn[8]; uniform int uNW; out vec4 o; // uWl: waterline of each ship, uWn: 1 if she has one
     ${GLSL_COMMON} ${GLSL_SHADOW} ${softNight(GLSL_SEA).replace('clamp(amp, 0.2, 2.4) / 1.2', 'clamp(uLam, 0.2, 2.4) / 1.2')}
     float wl(float u, float B){ if (u > 0.72){ float k = (u - 0.72) / 0.28; return B / 2.0 * (1.0 - pow(k, 1.7)); }
       if (u < 0.18){ float k = u / 0.18; return B / 2.0 * (0.40 + 0.60 * sin(k * 1.5708)); } return B / 2.0; }
@@ -2637,7 +2638,7 @@ body.bfull .bwx{display:grid;gap:8px;margin:12px 0}.keys{display:grid;gap:4px;ma
       #ifdef LOOK2
       float fw = 0.0; vec2 sw = vec2(0.0), s1;
       for (int i = 0; i < 8; i++){ if (i >= uNW || uWs[i].x < 1.0) break; vec2 d = vW.xz - uWk[i].xy, ax = uWk[i].zw, az = vec2(-ax.y, ax.x); float lx = dot(d, ax), lz = dot(d, az);
-        if (lx > uWs[i].x * 0.6 + 30.0 || lx < -uWs[i].x * 0.5 - 1400.0 || abs(lz) > 450.0) continue; ${GLSL_SEA.includes('fineBow') ? 'fineBow = uWs[i].w; ' : ''}fw += shipWake(lx, lz, uWs[i].x, uWs[i].y, uWs[i].z, q, s1); sw += ax * s1.x + az * s1.y; }
+        if (lx > uWs[i].x * 0.6 + 30.0 || lx < -uWs[i].x * 0.5 - 1400.0 || abs(lz) > 450.0) continue; ${GLSL_SEA.includes('bowOv') ? 'fineBow = floor(uWs[i].w); bowOv = fract(uWs[i].w); wlOn = uWn[i]; for (int j = 0; j < 4; j++) wlT[j] = uWl[i * 4 + j]; ' : GLSL_SEA.includes('fineBow') ? 'fineBow = uWs[i].w; ' : ''}fw += shipWake(lx, lz, uWs[i].x, uWs[i].y, uWs[i].z, q, s1); sw += ax * s1.x + az * s1.y; }
       o = outCol(fogApply(seaColor(vW, vQ, uT, uAmp, uWind, uFoamK, uDeep, shadowAt(vW, vec3(0.0)), fw, sw), vW), uAlpha); return;
       #endif
       vec3 n = normalize(vN);
