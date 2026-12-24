@@ -5331,7 +5331,7 @@ function mountGeo(g, kind, cal, d, I, inst){
     g.tube([x0 + Math.cos(e) * len * 0.96, y + Math.sin(e) * len * 0.96, z], [x0 + Math.cos(e) * len, y + Math.sin(e) * len, z], r * 0.95, r * 0.95, 8, COL.dark, false); };
   const tub = (r, hh) => { g.cyl(0, 0, 0, r, r, hh, 18, 'super', {top:false}); g.cyl(0, 0, 0, r - 0.1, r - 0.1, hh, 18, 'super', {top:false}); g.cyl(0, hh - 0.01, 0, r, r - 0.1, 0.02, 18, 'super', {top:false});
     if (inst) for (let k = 0; k < 4; k++){ const a = Math.PI * 0.6 + k * 0.4; inst.add('ammo', M4.mul(I4.place(Math.cos(a) * (r - 0.45), 0, Math.sin(a) * (r - 0.45), -a + Math.PI / 2, 0.8, 0.8, 0.8), M4.I()), null, 'fine'); } };
-  if (AA_NOW){ const tx = AA_SHIP === 'texas'; if (AA_NOW.v === 'a350'){ usGun3in50(g); return; } if (AA_NOW.v === 'a40q'){ usBofors40(g, true); return; } if (AA_NOW.v === 'a20'){ usOerlikon20(g, !tx); return; } if (AA_NOW.v === 'fr_37t'){ dk37Twin(g); return; } if (AA_NOW.v === 'fr_37s'){ dk37One(g); return; } if (AA_NOW.v === 'fr_13q'){ dkHot4(g); return; } }
+  if (AA_NOW){ const tx = AA_SHIP === 'texas'; if (AA_NOW.v === 'a350'){ usGun3in50(g); return; } if (AA_NOW.v === 'a40q'){ usBofors40(g, true); return; } if (AA_NOW.v === 'a20'){ usOerlikon20(g, !tx); return; } if (AA_NOW.v === 'fr_37s'){ dk37One(g); return; } if (AA_SHIP === 'dunkerque'){ if (AA_NOW.v === 'fr_37t'){ dk37Twin(g); return; } if (AA_NOW.v === 'fr_13q'){ dkHot4(g); return; } } }
   const hb = heavyBarrel(AA_NOW && AA_NOW.label), hk = hb.cal * 0.0254;
   switch (kind){
     case 'heavy': // open single HA gun with a curved shield
@@ -7956,7 +7956,8 @@ function dkBuild(late){ return (K, C, d) => {
   const port = (f, y, z) => two(s => gd.with(M4.mul(M4.T(X(f), y, s * z), M4.Rx(s * Math.PI / 2)), () => { gd.cyl(0, 0, 0, 0.25, 0.25, 0.05, 9, T); gd.cyl(0, 0.05, 0, 0.19, 0.19, 0.02, 9, COL.glass); })), post = (f, z, y0, y1, r = 0.09) => two(s => g.tube([X(f), y0, s * z], [X(f), y1, s * z], r, r, 7, T, false));
   // ---- hull: scuttles, name, anchors, stern anchor, spare booms along the deck edge, bilge of the deck break to starboard
   for (const [y, l] of Object.entries(DK_PORTS)) for (const f of l) two(s => dkScuttle(C, f, +y, s)); hullName(C, 'DUNKERQUE', 0.978, 4.6, 0.55, 0.36, 0.045, late ? 'hull' : COL.dark);
-  two(s => stocklessAnchor(C, 0.0325, 6.15, s, 0.98, 0.25, 1.15));
+  // the bower anchors are dark against the pale side in the photographs of 1937 and on the drawing of 1940
+  { const AK = hex('#2c3134'), swap = v => v.map(q => q === 'hull' ? AK : q), G = {tube:(...v) => g.tube(...swap(v)), tri:(...v) => g.tri(...swap(v)), quad:(...v) => g.quad(...swap(v))}, CA = Object.assign(Object.create(C), {g:G}); two(s => stocklessAnchor(CA, 0.0325, 6.15, s, 0.98, 0.25, 1.15)); }
   { const y = 6.0, x = L / 2 + endOffset(1, y, h, C.st) + 0.1; g.with(M4.mul(M4.T(x, y, 0), M4.Rz(-0.3)), () => { g.tube([-0.7, 0, 0], [0.35, 0, 0], 0.62, 0.5, 14, 'hull', false); g.tube([0.3, 0.5, 0], [0.45, -0.9, 0], 0.16, 0.22, 8, DK); g.tube([0.45, -0.85, -0.7], [0.45, -0.85, 0.7], 0.26, 0.26, 8, DK); for (const s of [1, -1]) g.tube([0.45, -0.85, s * 0.7], [0.62, 0.35, s * 0.85], 0.22, 0.06, 7, DK); }); }
   { const x = C.xStern - 0.02; g.with(M4.T(x, 5.05, 0), () => { g.box(0.1, -0.7, 0, 0.45, 1.5, 1.5, 'hull', {tz:0.8}); g.tube([-0.18, 0.55, 0], [-0.3, -0.5, 0], 0.13, 0.16, 8, DK); g.tube([-0.32, -0.55, -0.6], [-0.32, -0.55, 0.6], 0.2, 0.2, 8, DK); for (const s of [1, -1]) g.tube([-0.32, -0.55, s * 0.6], [-0.42, 0.45, s * 0.75], 0.17, 0.05, 6, DK); }); }
   two(s => { for (const [a, b] of [[0.256, 0.2945], [0.2955, 0.333]]) g.tube([X(a), fd(a) + 0.32, s * (C.deckEdge(a) - 0.75)], [X(b), fd(b) + 0.32, s * (C.deckEdge(b) - 0.75)], 0.17, 0.2, 9, 'mast'); for (const f of [0.262, 0.289, 0.301, 0.327]) g.box(X(f), fd(f), s * (C.deckEdge(f) - 0.75), 0.2, 0.2, 0.6, T); });
@@ -12266,7 +12267,6 @@ function buildShip(d, opts = {}){
 // draw(g, k): the mount at the origin, bow at +x, standing on the deck; k counts the pairs from the bow. Sources: claude/equipment-library-plan.md, section 5a, and claude/equipment-library-facts-2.md.
 const secRing = (g, r, y) => g.cyl(0, 0, 0, r, r, y, 32, 'barbette'), secUp = (g, y, fn) => g.with(M4.T(0, y, 0), fn);
 const SEC_MOUNTS = {
-  fr_q130:{name:'130 mm/45 quadruple, Dunkerque class', r:4.1, t:[200], src:NWP + 'WNFR_51-45_m1932.php', draw:g => dkQuad130(g)},
   dk_m130:{name:'130 mm/45 twin, Dunkerque class', r:3.2, t:[81.2], src:NWP + 'WNFR_51-45_m1932.php', draw:g => dkTwin130(g)},
   t538:{name:'5-inch/38 twin, Mark 28', r:2.9, t:[60.8, 77.4], src:NWP + 'WNUS_5-38_mk12.php', draw:g => us5Twin(g)},
   uk_t525:{name:'5.25-inch twin, King George V class', r:2.95, t:[78.7], src:NWP + 'WNBR_525-50_mk1.php', draw:g => kg5Twin525(g)},
