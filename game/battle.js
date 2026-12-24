@@ -230,8 +230,8 @@ const distOf = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 const erf = x => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
 const toLocal = (u, x, y) => { const h = u.hdg * Math.PI / 180, dx = x - u.x, dy = y - u.y; return [dx * Math.sin(h) + dy * Math.cos(h), dx * Math.cos(h) - dy * Math.sin(h)]; };
 const toWorld = (u, xl, zl) => { const h = u.hdg * Math.PI / 180; return [u.x + xl * Math.sin(h) + zl * Math.cos(h), u.y + xl * Math.cos(h) - zl * Math.sin(h)]; };
-const turretArc = t => t.arc && Math.abs(t.f - t.arc[1]) < 0.012 ? t.arc[0] : t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida'); // t.arc: only Richelieu's second turret, which stands at f .42 but fires dead ahead
-const arcOK = (arc, side, rb, cross) => { const a = Math.abs(rb), sg = rb >= 0 ? 1 : -1;
+const turretArc = t => t.arc && Math.abs(t.f - t.arc[1]) < 0.012 ? t.arc[0] : t.lim && Math.abs(t.f - t.lim[2]) < 0.012 ? t.lim : t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida'); // t.arc: only Richelieu's second turret, which stands at f .42 but fires dead ahead
+const arcOK = (arc, side, rb, cross) => { const a = Math.abs(rb), sg = rb >= 0 ? 1 : -1; if (Array.isArray(arc)) return a >= arc[0] && a <= arc[1]; // Nelson: measured limits
   if (arc === 'wing') return sg === side ? a >= 15 && a <= 165 : cross && a >= 70 && a <= 110;
   if (arc === 'fwd') return a <= 150; if (arc === 'aft') return a >= 30; return a >= 30 && a <= 150; };
 const restTrain = t => t.side ? t.side * 90 : t.dir === 1 ? 0 : 180;
@@ -283,6 +283,7 @@ const TORPS = {
   us_mk9:{label:'21-inch Mk 9', set:[[27, 8230]], kg:95, ok:0.85},
   uk_mk7:{label:'18-inch Mk VII', set:[[41, 2743], [35, 4572], [29, 6401]], kg:145, ok:0.9},
   uk_mk4:{label:'21-inch Mk IV', set:[[35, 7315], [29, 9144], [25, 12344]], kg:234, ok:0.85},
+  uk_245:{label:'24.5-inch Mk I', set:[[35, 13716], [30, 18288]], kg:337, ok:0.85},
   de_c06:{label:'45 cm C/06 D', set:[[34.5, 1500], [27, 5000]], kg:123, ok:0.9},
   de_h8:{label:'60 cm H8', set:[[36, 6000], [30, 14000]], kg:210, ok:0.9},
   jp_43:{label:'53 cm Type 43', set:[[27, 8000]], kg:130, ok:0.85},
@@ -300,6 +301,7 @@ const TUBES = {
   warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
+  nelson1927:{t:'uk_245', carry:12, at:both(10)}, // tubes 10 degrees off the bow; number aboard is an estimate
   kongo1913:{t:'jp_43', carry:20, at:both(90, 90, 90, 90)},
   cavour1915:{t:'it_450', carry:9, at:[...both(90), 180]},
   bayern1916:{t:'de_h8', carry:20, at:[0, ...both(70, 70)]},
