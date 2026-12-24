@@ -209,7 +209,8 @@ const TRAINING = [{v:'green', label:'Green', k:0.8}, {v:'regular', label:'Regula
 // British ships before the post-Jutland changes were the most vulnerable; Germany had learned at Dogger Bank (1915).
 const flashRisk = d => d.nation === 'UK' ? (d.year <= 1916 ? 3.0 : 1.0) : d.nation === 'DE' ? (d.year >= 1915 ? 0.5 : 0.8) : d.year >= 1930 ? 0.7 : 1.0;
 // Surface detection range of each radar against a battleship (m) and whether it can range and spot fall of shot
-const RADAR_SURF = {sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
+const RADAR_SURF = {sf:[16000, false], sa2:[15000, false], // Richelieu, 1943: ranges are estimates, SA-2 as SC
+  sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
   jp22:[20000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
   // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family from Type 79, FuMO 27 from FuMO 23
   uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true]};
