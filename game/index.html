@@ -466,8 +466,11 @@ const NATIONS = [
   {v:'JP', label:'Japan', navy:'Imperial Japanese Navy'},
   {v:'FR', label:'France', navy:'Marine nationale'},
   {v:'DE', label:'Germany', navy:'Imperial / German Navy'},
-  {v:'IT', label:'Italy', navy:'Regia Marina'}
+  {v:'IT', label:'Italy', navy:'Regia Marina'},
+  {v:'RU', label:'Russia / Soviet Union', navy:'Russian and Soviet navies', by:[[1918, 'Imperial Russian Navy'], [1946, 'Workers’ and Peasants’ Red Fleet'], [9999, 'Soviet Navy']]}
 ];
+// a navy's name in a given year: by = [first year it no longer applies, name]
+const ggNavy = (v, y) => { const n = NATIONS.find(q => q.v === v) || NATIONS[0]; return n.by ? n.by.find(q => y < q[0])[1] : n.navy; };
 // Items with no `nation` are universal. Years are approximate in-service dates.
 
 // ---------- Machinery (universal) ----------
@@ -520,6 +523,7 @@ const MAIN_GUNS = [
   {v:'dd_us538', w:1.8, nation:'US', hide:true, label:'5"/38 Mk 12 (destroyers)', cal:5, barrel:38, year:1934},
   {v:'dd_uk4', w:1.3, nation:'UK', hide:true, label:'4" QF Mk IV (destroyers)', cal:4, barrel:40, year:1911},
   {v:'dd_de88', w:1.3, nation:'DE', hide:true, label:'8.8 cm SK L/45 (torpedo boats)', cal:3.465, barrel:45, year:1905},
+  {v:'ru12_52', w:50.7, nation:'RU', label:'305 mm/52 Pattern 1907', cal:12, barrel:52, year:1914},
   {v:'it12_46', w:64, nation:'IT', label:'305 mm/46 Mod. 1909', cal:12, barrel:46, year:1913},
   {v:'it126', w:64,   nation:'IT', label:'320 mm/44 (rebored)', cal:12.6, barrel:44, year:1937},
   {v:'it15_50', w:102, nation:'IT', label:'381 mm/50 Mod. 1934', cal:15, barrel:50, year:1940}
@@ -553,6 +557,7 @@ const TURRET_FACTS = {
   de28_45:{gun:'de11_45', year:1909, n:[2], dia:[null], t:[418], el:[20, 20]}, de28_50:{gun:'de11_50', year:1911, n:[2], dia:[null], t:[450], el:[13.5, 16]},
   de30:{gun:'de12_50', year:1914, n:[2], dia:[8.3], t:[550], el:[13.5, 16]}, de38_bayern:{gun:'de15_45', year:1916, n:[2], dia:[10.5], t:[860], el:[16, 20]},
   de28_c34:{gun:'de11_54', year:1939, n:[3], dia:[10.9], t:[750], el:[40, 40]}, de38_c34:{gun:'de15_52', year:1940, n:[2], dia:[10.7], t:[1052], el:[30, 30]}, de20_twin:{gun:'de8_60', year:1940, n:[2], dia:[6.5], t:[255], el:[37, 37]},
+  ru305:{gun:'ru12_52', year:1914, n:[3], dia:[null], t:[780], el:[25, 40]},
   it305:{gun:'it12_46', year:1915, n:[3, 2], dia:[9.9, 9.9], t:[681, 508], el:[20, 20]}, it320:{gun:'it126', year:1937, n:[3, 2], dia:[9.9, 9.9], t:[745, 548], el:[27, 27]},
   it381:{gun:'it15_50', year:1940, n:[3], dia:[null], t:[1595], el:[35, 35]}
 };
@@ -591,6 +596,7 @@ const SECONDARIES = [
   {v:'de_c15',  nation:'DE', label:'15 cm SK L/45 casemate', year:1909, w:16, crew:11, aa:0, kind:'casemate', cal:6},
   {v:'de_t15',  nation:'DE', label:'15 cm SK C/28 twin', year:1936, w:110, crew:22, aa:0, kind:'twin', cal:6},
   {v:'de_m15',  nation:'DE', label:'15 cm SK C/28, half twins and half shielded singles', year:1938, w:68, crew:17, aa:0, kind:'twin', cal:6},
+  {v:'ru_c120', nation:'RU', label:'120 mm/50 Pattern 1905 casemate', year:1909, w:8.8, crew:8, aa:0, kind:'casemate', cal:4.7},
   {v:'it_c120', nation:'IT', label:'120 mm/50 casemate', year:1912, w:10, crew:8, aa:0, kind:'casemate', cal:4.7},
   {v:'it_t120', nation:'IT', label:'120 mm/50 twin turret', year:1935, w:30, crew:12, aa:0, kind:'twin', cal:4.7},
   {v:'it_c152', nation:'IT', label:'152 mm/45 casemate', year:1913, w:16, crew:11, aa:0, kind:'casemate', cal:6},
@@ -645,6 +651,16 @@ const AA = [
   {v:'de_37t', nation:'DE', label:'3.7 cm SK C/30 twin',     year:1935, w:3.6, aa:0.9,  crew:6,  vis:3, kind:'twin'},
   {v:'de_20',  nation:'DE', label:'2 cm C/30 single',        year:1935, w:0.5, aa:0.4,  crew:3,  vis:2, kind:'single'},
   {v:'de_20q', nation:'DE', label:'2 cm Flakvierling quad',  year:1940, w:2.2, aa:1.6,  crew:6,  vis:3, kind:'quad'},
+  // Weights: NavWeaps for the 81-K, 70-K, 46-K and 21-K; Wikipedia for the 39-K. ESTIMATES: Lender, 34-K, machine guns, and every aa and crew value (set beside similar guns of other navies)
+  {v:'ru_a76l',nation:'RU', label:'76 mm Lender HA',         year:1915, w:1.3, aa:0.6,  crew:6,  vis:3, kind:'heavy'},
+  {v:'ru_a76', nation:'RU', label:'76 mm/55 34-K HA',        year:1936, w:4.5, aa:1.2,  crew:6,  vis:3, kind:'heavy'},
+  {v:'ru_a76t',nation:'RU', label:'76 mm/55 81-K twin HA',   year:1941, w:12,  aa:2.4,  crew:10, vis:4, kind:'heavytwin'},
+  {v:'ru_45',  nation:'RU', label:'45 mm/46 21-K single',    year:1934, w:0.5, aa:0.25, crew:3,  vis:2, kind:'single'},
+  {v:'ru_37',  nation:'RU', label:'37 mm/67 70-K single',    year:1941, w:1.4, aa:0.9,  crew:5,  vis:3, kind:'single'},
+  {v:'ru_37q', nation:'RU', label:'37 mm/67 46-K quad',      year:1942, w:18.3,aa:3.5,  crew:10, vis:4, kind:'quad'},
+  {v:'ru_12',  nation:'RU', label:'12.7 mm DShK',            year:1938, w:0.2, aa:0.15, crew:2,  vis:1, kind:'mg'},
+  {v:'ru_12t', nation:'RU', label:'12.7 mm DShK twin',       year:1941, w:0.5, aa:0.25, crew:3,  vis:1, kind:'mg'},
+  {v:'ru_12q', nation:'RU', label:'12.7 mm Vickers quad',    year:1937, w:1.2, aa:0.4,  crew:3,  vis:2, kind:'mgquad'},
   {v:'it_a76', nation:'IT', label:'76 mm/40 HA',             year:1916, w:3,   aa:0.8,  crew:6,  vis:3, kind:'heavy'},
   {v:'it_a90', nation:'IT', label:'90 mm/50 stabilized HA',  year:1937, w:19,  aa:2.0,  crew:8,  vis:3, kind:'heavy'},
   {v:'it_a100',nation:'IT', label:'100 mm/47 twin HA',       year:1928, w:16,  aa:3.0,  crew:12, vis:4, kind:'heavytwin'},
@@ -724,7 +740,8 @@ const PLANES = [
   {v:'fr_l130',nation:'FR', label:'Loire 130', year:1937, spot:2.5, wings:'mono'},
   {v:'de_he60',nation:'DE', label:'Heinkel He 60', year:1933, spot:2, wings:'bi'},
   {v:'de_ar196',nation:'DE', label:'Arado Ar 196', year:1938, spot:3, wings:'mono'},
-  {v:'it_ro43',nation:'IT', label:'IMAM Ro.43', year:1935, spot:2, wings:'bi'}
+  {v:'it_ro43',nation:'IT', label:'IMAM Ro.43', year:1935, spot:2, wings:'bi'},
+  {v:'ru_kr1', nation:'RU', label:'KR-1 (Heinkel HD 55)', year:1930, spot:1.5, wings:'bi'}
 ];
 const CATAPULTS = [
   {v:'none', label:'None', year:1890}, {v:'turret', label:'On a turret roof', year:1922},
@@ -1225,6 +1242,8 @@ const PAT_ANS = [
   poly(2, [[0.561, 9.3], [0.561, 16.3], [0.642, 17.2], [0.648, 8.8]])];
 
 const NV = '#30394a', OC = '#6a7780', HZ = '#8f989c', LG = '#b4bbbd', PG = '#ccd0d0', BK = '#1f2124', DB = '#3e4754';
+// stone courses painted on a hull lying along a quay
+const GG_PAT_LEN = (() => { const o = []; for (let r = 0; r < 4; r++) for (let k = 0; k < 34; k++){ const a = (k + (r % 2) * 0.5) / 34, m = (k * 7 + r * 5) % 9; if (m < 5) o.push(poly(m < 2 ? 2 : m < 4 ? 1 : 3, [[a + 0.0012, r * 1.45 + 0.1], [a + 0.0282, r * 1.45 + 0.1], [a + 0.0282, r * 1.45 + 1.4], [a + 0.0012, r * 1.45 + 1.4]])); } return o; })();
 const CAMO = [
   {v:'white',    nation:'US', per:'p1', label:'White and buff', yrs:'to 1909', year:1890, fam:'white', c:['#ecebe4','#c9a66b'], note:'Peacetime white hull with buff upperworks, given up as the first American dreadnoughts were joining the fleet.'},
   {v:'std',      nation:'US', per:'p1', label:'Standard Navy Gray', yrs:'1909–1941', year:1906, fam:'solid', c:['#9aa1a3'], note:'Plain gray overall, the battle fleet’s peacetime finish.'},
@@ -1308,6 +1327,12 @@ const CAMO = [
   {v:'de_nor',   nation:'DE', per:'p4', label:'Moored in Norway', yrs:'1942', year:1942, fam:'pat', ev:'rep', F0:8, c:['#9aa2a4','#8b9a74','#4c5b40','#ad9358','#8a7256'], sh:PAT_NOR, hz:'#56604a', note:'Light gray broken up with two greens, ocher and brown, as reported for Tirpitz in June 1942.'},
   {v:'de_ends',  nation:'DE', per:'p4', label:'Dark with pale ends', yrs:'Jul 1942–Jul 1943', year:1942, fam:'pat', ev:'rep', F0:8, c:['#4a5155','#b3b9ba'], sh:PAT_ENDS, hz:'#41474a', note:'Scharnhorst until July 1943. Photos in Norway confirm the pale stern; often shown, wrongly it seems, as her last scheme.'},
 
+  {v:'ru_ww1',   nation:'RU', per:'p1', label:'Baltic two-tone', yrs:'1912–1917', year:1906, fam:'graded', c:['#616a6d','#a2a8a7','#a2a8a7'], cut:'three', hz:'#8d9493', note:'Darker gray hull, light gray above, by an order of 7 March 1912 as cited by one wargaming site. A photograph of Gangut in June 1915 fits.'},
+  {v:'ru_gray',  nation:'RU', per:'p3', label:'Middle gray', yrs:'1920s–1941', year:1922, fam:'solid', c:['#7f8789'], note:'One gray all over, from a photograph of 1934. The exact tone is an estimate.'},
+  {v:'ru_dark',  nation:'RU', per:'p4', label:'Dark wartime gray', yrs:'1941–1945', year:1941, fam:'solid', c:['#626a6d'], note:'What-if. No sourced shade was found for the Baltic Fleet’s wartime gray.'},
+  {v:'ru_len',   nation:'RU', per:'p4', label:'Moored in besieged Leningrad', yrs:'1942–1943', year:1942, fam:'pat', ev:'rep', F0:5.7, c:['#8a8b84','#a7a498','#5d5f5b','#74786c'], sh:GG_PAT_LEN, hz:'#767a70', note:'Hull painted like the stone blocks of a quay, as photographed on the battleship Marat. Ships there were hidden mainly by nets, screens and false buildings, which are not drawn. No photograph shows this paint on Oktyabrskaya Revolutsiya.'},
+  {v:'ru_light', nation:'RU', per:'p4', label:'Light gray', yrs:'from about 1945', year:1944, fam:'solid', c:['#a9b0b0'], note:'Plain light gray, from photographs of 1946.'},
+
   {v:'it_gray',  nation:'IT', per:'p1', label:'Light gray', yrs:'to 1941', year:1906, fam:'solid', c:['#a7adae'], note:'Peacetime finish, still worn when Italy went to war.'},
   {v:'it_fish',  nation:'IT', per:'p4', label:'Fishbone', yrs:'1941', year:1941, fam:'pat', ev:'rep', F0:8, c:['#a7adae','#55606a','#7f97a3'], sh:[...PAT_FISH, ...PAT_FISHUP], note:'First wartime experiment, soon dropped.'},
   {v:'it_claud', nation:'IT', per:'p4', label:'Claudus scheme', yrs:'late 1941', year:1941, fam:'pat', ev:'rep', F0:7.4, c:['#a7adae','#6f93ab','#2c3034','#dcdccf'], sh:[...PAT_SPL, poly(3, [[.88, 9], [1.01, 9], [1.01, -1], [.95, -1]])], hz:'#7d8588', note:'By the painter Rudolf Claudus, for Doria, Cesare and Cavour: light gray, matte blue and black, with off-white added on Cavour.'},
@@ -1378,6 +1403,7 @@ function addClocks(d, out, C){
     if (best.m - best.lo > 0.3) for (const e of [0.5, -0.5]) out.static.tube([X - dir * 0.1, best.y + e, 0], [X - dir * (best.m - best.lo + 0.4), best.y + e, 0], 0.05, 0.05, 6, 'mast', false); }
 }
 const SHIP_PAINT = {
+  gangut:[['1915–1917','ru_ww1','teak',0,'Two-tone gray'], ['1934–1941','ru_gray','teak',0,'Middle gray'], ['June 1944','ru_gray','teak',0.15,'Middle gray, worn'], ['1946','ru_light','teak',0,'Light gray']],
   fuso:[['1912–1930, 1933–1944','jp_kure','teak',0,'Yard gray (Kure)'], ['1930–1932','jp_yoko','teak',0,'Yard gray (Yokosuka)']],
   seydlitz:[['1914–1916','de_imp2','teak',0,'Two-tone gray'], ['1913–1918','de_imp','teak',0,'Light gray']],
   colorado:[['1923–1941','std','holy',0,'Standard gray, range clock','none',{clock:'fore'}], ['Nov 1943–mid-1945','ms32d3','blue',0,'Measure 32, Design 3D']],
@@ -1427,7 +1453,8 @@ const SHIP_PAINT = {
   hood:[['1920','uk_507a','teak',0,'Home Fleet dark gray'], ['1924 · Empire cruise','uk_507c','teak',0,'Light gray, range clocks','none',{clock:'fore'}], ['Oct 1936–early 1939','uk_507c','teak',0,'Light gray, neutrality bands','uk_rwb'], ['12–24 May 1941','uk_507a','teak',0.1,'Dark gray']]
 };
 SHIP_PAINT.nevada = [['1916–1930s','std','teak',0,'Standard gray'], ['7 Dec 1941','nv_ms1','teak',0,'Measure 1: dark gray, pale tops'], ['1942–early 1943','ms21','blue',0,'One dark color'], ['1943–Sep 1944','ms22','blue',0.1,'Measure 22'], ['Late 1944–1945','ms31a6b','blue',0,'Measure 31a, Design 6B']];
-const PAINT_NOTE = {dreadnought:'No paint record was read for either date. The two grays are judged from photographs: a mid gray in 1906–07, clearly paler in the dry-dock picture of 1916. One picture of 1906–07 shows fresh patches on the hull, which are not drawn.', arkansas:'Measure 22 for June 1944 rests on a photo caption and on a distant starboard photograph of 6 June, which shows one dark hull under paler upperworks. A photograph of 11 April shows lighter and darker areas on the port side of the hull, read here as light and shade. The angular pattern came after the Boston refit of autumn 1944.', colorado:'The dazzle was photographed from both sides, with the angle of each photograph allowed for. The Navy’s history of her paint knows of no drawing made for her. The shade of gray in 1923 is the usual fleet gray, not checked for her.',
+const PAINT_NOTE = {dreadnought:'No paint record was read for either date. The two grays are judged from photographs: a mid gray in 1906–07, clearly paler in the dry-dock picture of 1916. One picture of 1906–07 shows fresh patches on the hull, which are not drawn.', arkansas:'Measure 22 for June 1944 rests on a photo caption and on a distant starboard photograph of 6 June, which shows one dark hull under paler upperworks. A photograph of 11 April shows lighter and darker areas on the port side of the hull, read here as light and shade. The angular pattern came after the Boston refit of autumn 1944.', gangut:'June 1944 is a guess: no photograph of that year was found. In besieged Leningrad she was hidden by nets, screens and false buildings, and nothing found shows a painted pattern on her. She is shown in the last gray known before the siege. The 1946 photographs show plain light gray.',
+  colorado:'The dazzle was photographed from both sides, with the angle of each photograph allowed for. The Navy’s history of her paint knows of no drawing made for her. The shade of gray in 1923 is the usual fleet gray, not checked for her.',
   northcarolina:'In August 1941 her hull was one dark gray, not the three bands sometimes given for Measure 2. The Navy’s page calls the scheme Measure 2; NavSource calls it Measure 12.', nassau:'Both photographs of 1910 show one very light gray, with dark canvas on the bridge. No photograph dated 1916 was found. An undated postcard with nets and later masts still shows a pale hull, so one light gray is used; other ships of the fleet had a darker hull by then.', seydlitz:'Photographs from about 1914 to 1916 show a hull darker than the upperworks. The after funnel is red, the recognition mark of the battle: hobby sources agree, with one report of traces in photographs taken afterwards; no color proof. White rings on turrets A and D came later, probably in 1917.', maryland:'Black and haze gray, from photographs of both sides taken in April 1944. The Navy says that it was changed a little in the summer of 1944; how is not known.', mississippi:'Light gray, ocean gray and black, put on in July 1944. Photographs of July 1944 and January 1945 confirm the starboard side; port rests on the Navy’s sheet.', tennessee:'Light gray and black, from the Navy’s sheet. A photograph of July 1944 confirms the port side; starboard rests on the sheet.', california:'Light gray, ocean gray and black, from the Navy’s sheet and photographs of January 1944. How her port bow was repainted after the collision of August is not known.', westvirginia:'Light gray, ocean gray and black, from the Navy’s sheet and photographs of 2 July 1944. The port side rests on the sheet.', yamashiro:'Plain gray. No paint record of 1944 was read; the shade follows the yard that built and rebuilt her.', pennsylvania:'Navy blue on every upright surface, blue-gray decks. Photographs of August 1943, early 1944 and January 1945 all show one dark color.', indefatigable:'Very pale gray with a darker panel amidships, from a photograph said to be from just before Jutland. The panel stays with the model in any paint.', newzealand:'Plain gray. She was dark gray before the war; no photograph of 1916 was found.', moltke:'Light gray with dark mast tops and a black band round the fore funnel, as in her photographs of 1912, when the upper works were nearly white. No wartime photograph was found. The after funnel is red, the recognition mark of the battle, which rests on weak evidence for her.', tiger:'Plain gray, as in her first photographs. A picture of 1916–17 shows darker panels amidships; when they were painted is not known, so they are left off.', vondertann:'Light gray with dark masts, after a modern drawing: no wartime photograph of her was found. The near-white of her 1911 photographs was for a cruise to South America. The after funnel is red, the recognition mark of the battle, which rests on weak evidence for her.', queenmary:'Plain light to medium gray by May 1916, with dark turret crowns and dark upper masts; in the same photograph Princess Royal and Lion look the same tone. In 1915 she had a broad dark gray band along the side amidships, not offered here. The exact shade is not recorded.', derfflinger:'The after funnel is red, the recognition mark of the battle: hobby sources agree on red, and a museum album describes a photograph of it being painted out, “red or yellow”. It was painted at sea for each operation. White rings on the turret roofs came later, in 1917.', lutzow:'Both photographs of her show a hull darker than the upperworks. The after funnel is red, the recognition mark of the battle; one modern drawing paints the fore funnel red too.', lion:'Plain gray in every photograph; the exact shade of May 1916 is not recorded. Photographs of 1912 to 1914 show her much darker.', princessroyal:'Plain gray, judged from photographs of the class. The white band on the after funnel belongs to peacetime.', yamato:'The name Kure gray rests on model-paint sources; the exact shade is not settled. The planking was blackened with funnel soot before Leyte in October 1944, and photographs of February and 7 April 1945 show it dark. The steel bow deck stayed pale.', washington:'Navy photographs of 21 August 1942 show Measure 22, with the light gray wedge at the bow where the deck rises above the level line. A color photograph of mid-1943 shows her dark all over, probably Measure 21. No dated photograph shows when she changed. The blotched pattern offered for 1941 is the Navy’s general one, not traced from her.', southdakota:'The damage photographs of November 1942 show the hull at frame 30 in one flat dark tone where the June pattern had patches, and no pattern edge anywhere. The name Measure 21 is inferred from that. The June pattern offered here is the Navy’s general one, not traced from her.', texas:'Yard dates from battleshiptexas.info; before 1925 the gray is inferred from photos. The 1944 pattern comes from the Navy’s sheet; the museum history calls it Measure 33. The yellow tops follow the fleet order; no photo of them on her has been found.',
   barham:'Gray judged from black-and-white photographs of 1915 and 1916 in which her sides are pale; no paint record for spring 1916 was found.', valiant:'Gray judged from black-and-white photographs of 1915 and 1916 in which her sides are pale; no paint record for spring 1916 was found. One photograph of March 1916 looks darker than the others.', malaya:'Gray judged from black-and-white photographs of 1915 and 1916 in which her sides are pale; no paint record for spring 1916 was found.',
   konig:'Two light grays, the hull a little darker: usual practice, and hard to tell apart in her photographs. In late 1914 she is almost white. Turret roofs stay light and plain: a photograph with nets and pole masts shows them so, dark roofs are first seen after Jutland, and white rings date from late 1917. The red after funnel of 1916 is the recognition mark of the battle, from accounts of the fleet, not from a photograph of her.',
@@ -1505,7 +1532,8 @@ const UNIFORMS = {
   JP:{peace:['#f1f1ec','#f1f1ec','#ffffff'], war:['#b8b49a','#8f8a6f','#6f7564']},
   FR:{peace:['#1f2a44','#1f2a44','#ffffff'], war:['#3a4766','#2a3044','#c23a2e']},
   DE:{peace:['#1d2436','#1d2436','#ffffff'], war:['#3f4752','#2a2f38','#5f6560']},
-  IT:{peace:['#f1f1ec','#f1f1ec','#ffffff'], war:['#4f5864','#353b43','#6a6f68']}
+  IT:{peace:['#f1f1ec','#f1f1ec','#ffffff'], war:['#4f5864','#353b43','#6a6f68']},
+  RU:{peace:['#f1f1ec','#20263a','#f4f4f0'], war:['#28304a','#1d2232','#1b1f2b']} // white blouses, dark trousers and white caps in photographs of June 1915 and 1946; the dark war dress is an ESTIMATE
 };
 
 // Templates live in templates.js
@@ -1516,7 +1544,8 @@ const NEW_BY_NATION = {
   JP:{gun:'jp14_45', n:2, sec:'jp_c6', secN:16, aa:{jp_a8:4}, camo:'jp_kure'},
   FR:{gun:'fr134', n:2, sec:'fr_c138', secN:18, aa:{}, camo:'fr_gris'},
   DE:{gun:'de15_45', n:2, sec:'de_c15', secN:16, aa:{de_a88:4}, camo:'de_imp'},
-  IT:{gun:'it12_46', n:3, sec:'it_c152', secN:18, aa:{it_a76:4}, camo:'it_gray'}
+  IT:{gun:'it12_46', n:3, sec:'it_c152', secN:18, aa:{it_a76:4}, camo:'it_gray'},
+  RU:{gun:'ru12_52', n:3, sec:'ru_c120', secN:16, aa:{ru_a76l:4}, camo:'ru_ww1'}
 };
 function newConstruction(nation){
   const p = NEW_BY_NATION[nation] || NEW_BY_NATION.US;
@@ -1957,6 +1986,16 @@ const SRC = {
   kongo:{t:'Japanese battleship Kongō', s:'Wikipedia', u:'https://en.wikipedia.org/wiki/Japanese_battleship_Kong%C5%8D'},
   kongoClass:{t:'Kongō-class battlecruiser', s:'Wikipedia', u:'https://en.wikipedia.org/wiki/Kong%C5%8D-class_battlecruiser'},
   kongoNH:{t:'Japanese battle cruiser Kongo', s:'Naval Historical Society of Australia', u:'https://navyhistory.au/japanese-battle-cruiser-kongo/2/'},
+  ggWiki:{t:'Russian battleship Gangut (1911)', s:'Wikipedia', u:'https://en.wikipedia.org/wiki/Russian_battleship_Gangut_(1911)'},
+  ggNavypedia:{t:'Sevastopol class battleships', s:'Navypedia', u:'https://navypedia.org/ships/russia/ru_bb_sevastopol.htm'},
+  ggVin:{t:'How the battleship Gangut was built, from “Dreadnoughts of the Baltic” (in Russian)', s:'wikireading.ru', u:'https://military.wikireading.ru/17247'},
+  ggMod:{t:'Soviet modernization of the Russian dreadnoughts, part 2 (in Russian)', s:'alternathistory.ru', u:'https://alternathistory.ru/sovetskaya-modernizatsiya-russkih-drednoutov-chast-2-uluchshit-ognevuyu-moshh-i-zashhitu-sevastopolej-v-30-e-gody-hh-veka-zadacha-okazalas-ne-prostoj/'},
+  ggNW:{t:'305 mm/52 Pattern 1907', s:'NavWeaps', u:'https://www.navweaps.com/Weapons/WNRussian_12-52_m1907.php'},
+  phGg15:{t:'Gangut, 27 June 1915', s:'Wikimedia Commons', u:'https://commons.wikimedia.org/wiki/File:Gangut_battleship.jpg'},
+  phGg34:{t:'Oktyabrskaya Revolutsiya, 1934', s:'Wikimedia Commons', u:"https://commons.wikimedia.org/wiki/File:Oktyabr'skayaRevolyutsiya1934.jpg"},
+  phGg46:{t:'Starboard broadside, 1946 (AMN33754)', s:'Wikimedia Commons', u:'https://commons.wikimedia.org/wiki/Category:Gangut_(ship,_1909)'},
+  drGg12:{t:'Gangut class diagrams, Brassey’s 1912 (design state)', s:'Wikimedia Commons', u:'https://commons.wikimedia.org/wiki/File:Gangut_class_diagrams_Brasseys_1912.jpg'},
+  phGgLen:{t:'Tower photographed in the war, and camouflage in Leningrad (in Russian)', s:'22sobaki, LiveJournal', u:'https://22sobaki.livejournal.com/221006.html'},
   cavour:{t:'Italian battleship Conte di Cavour', s:'Wikipedia', u:'https://en.wikipedia.org/wiki/Italian_battleship_Conte_di_Cavour'},
   bayern:{t:'SMS Bayern', s:'Wikipedia', u:'https://en.wikipedia.org/wiki/SMS_Bayern'},
   bayernNavypedia:{t:'Bayern battleships', s:'Navypedia', u:'https://navypedia.org/ships/germany/ger_bb_bayern.htm'},
@@ -2242,6 +2281,36 @@ const TEMPLATE_DEFS = [
     hist:{disp:{v:28080, kind:'normal', src:'bayern'}, speed:{v:21, src:'bayern'}, range:{nm:5000, at:12, src:'bayern'}, crew:{v:1171, src:'bayern'}, gm:{v:2.56, src:'bayernNavypedia'}},
     src:['phBy16','dr16By','phTrBy','drBy','phAirBaden','phBaden','bayern','bayernNavypedia'], est:['freeboard','belt height','single-figure deck armor (60–100 mm documented)','bridge level sizes'],
     note:'16° elevation, 8.2 m turret rangefinders and no mainmast at first are from Navypedia. Shown in service, without the torpedo nets of her 1916 trials. Turret roofs are light and plain: a photograph of her in service shows light roofs, and the dark roofs and white rings seen later are dated to about 1917 and 1918.'}
+  ]},
+ {id:'gangut', name:'Gangut / Oktyabrskaya Revolutsiya', cls:'Gangut class', nation:'RU',
+  base:{
+    meta:{name:'Gangut', cls:'Gangut class'},
+    nation:'RU', foreign:false, year:1915, buildYear:1914, treaty:'none',
+    hull:{L:181.2, B:26.9, T:8.7, F:5.7, cb:0.6, bulge:0, sheer:0.3},
+    mach:{boiler:'mixed', engine:'turb_dd', shp:42000, shafts:4, fuel:1735},
+    main:{gun:'ru12_52', n:3, elev:25, rounds:100, turrets:[tur(0.2406,0,1),tur(0.4084,0,-1,{mid:1}),tur(0.6181,0,1,{mid:1}),tur(0.8140,0,-1)]},
+    sec:{type:'ru_c120', count:16}, aa:{ru_a76l:1}, torp:4,
+    armor:{scheme:'inc', belt:225, beltH:5.0, upper:125, deck:75, turret:203, barbette:150, ct:254},
+    fc:{level:'fc1', rf:20}, radar:[], air:{plane:'none', count:0, cat:'none', catTurret:2},
+    deck:{fore:'pole', main:'pole', bridge:'b1914', funnels:2, gap:30.3, bridgeF:0.2886, foreF:0.3201, funnelF:0.4351, mainF:0.7208, boats:8, lights:8},
+    look:{camo:'ru_ww1', deck:'teak', ggBand:'red'}},
+  snaps:[
+   {s:'1915', label:'June 1915 · Gangut', patch:{},
+    hist:{disp:{v:24409, kind:'normal', src:'ggWiki'}, speed:{v:24.1, src:'ggWiki'}, range:{nm:3500, at:10, src:'ggWiki'}, crew:{v:1140, src:'ggNavypedia'}},
+    src:['phGg15','drGg12','ggVin','ggNW','ggWiki','ggNavypedia'], est:['all heights: scaled to the deck height, within about 5%','anti-aircraft gun: sources disagree; one lists two 63 mm guns and one 47 mm','places of the boats and derricks','two hawse pipes to starboard as photographed, one assumed to port','red band on the funnels, by one wargaming site and a black-and-white photograph'],
+    note:'In the Gulf of Finland, five months after completion. All four turrets stand on one level. Turrets 2 and 3 rest facing each other across the after funnel, as photographs of 1915, 1934 and 1946 show; a plan of 1912 has both the other way about.'},
+   {s:'1934', label:'August 1934 · Oktyabrskaya Revolutsiya', patch:{meta:{name:'Oktyabrskaya Revolutsiya'}, year:1934, hull:{L:184.9, T:8.9, F:5.7, sheer:1.9}, mach:{boiler:'oil_exp', shp:60600, fuel:1800},
+      main:{shell:'ru12_52m', turrets:[tur(0.2558,0,1),tur(0.4202,0,-1,{mid:1}),tur(0.6257,0,1,{mid:1}),tur(0.8177,0,-1)]}, aa:{ru_a76l:6, ru_45:4}, armor:{deck:75}, fc:{level:'fc2', rf:26},
+      deck:{fore:'tower', main:'pole', bridge:'b1927', funnels:2, gap:30.2, bridgeF:0.3029, foreF:0.3337, funnelF:0.4467, mainF:0.6852, lights:8}, look:{camo:'ru_gray'}},
+    hist:{disp:{v:26269, kind:'deep', src:'ggNavypedia'}, speed:{v:22.5, src:'ggWiki'}},
+    src:['phGg34','phGg46','ggMod','ggWiki','ggNavypedia'], est:['widths of the tower and platforms','lattice crane frames: shape from one photograph','ensign: the pattern in use until 1935','no seaplane is drawn: one source lists one, and the photograph shows none','four quadruple 7.62 mm machine guns are not drawn'],
+    note:'Just back from three years of rebuilding: new raised bow, 12 oil-fired boilers in place of 25, a tall tower, and a forward funnel bent back to keep smoke off it. The gun crews could load three rounds a minute up to 15 degrees, against 1.8 before. The speed is the figure usually given, below what her power suggests.'},
+   {s:'1944', label:'June 1944 · Oktyabrskaya Revolutsiya', patch:{meta:{name:'Oktyabrskaya Revolutsiya'}, year:1944, hull:{L:184.9, T:9.1, F:5.5, sheer:1.9}, mach:{boiler:'oil_exp', shp:60600, fuel:1800},
+      main:{shell:'ru12_52m', turrets:[tur(0.2558,0,1),tur(0.4202,0,-1,{mid:1}),tur(0.6257,0,1,{mid:1}),tur(0.8177,0,-1)]}, sec:{count:10}, aa:{ru_a76:6, ru_a76t:3, ru_37:16, ru_37q:1, ru_12:4, ru_12t:2, ru_12q:2}, torp:0, armor:{deck:75}, fc:{level:'fc2', rf:26}, radar:['uk279'],
+      deck:{fore:'tower', main:'pole', bridge:'b1940', funnels:2, gap:30.2, bridgeF:0.3029, foreF:0.3337, funnelF:0.4467, mainF:0.6852, boats:4, lights:4}, look:{camo:'ru_gray', fade:0.15}},
+    hist:{disp:{v:26269, kind:'deep', src:'ggNavypedia'}, speed:{v:22.5, src:'ggWiki'}},
+    src:['phGg46','phGgLen','ggMod','ggWiki','ggNavypedia'], est:['WEAK EVIDENCE: no photograph of 1944 was found; the ship is worked back from photographs of 1946','paint: the last gray known before the siege','which radar was aboard in June: the British Type 279 is dated only to 1944','which six 120 mm guns had been landed','places of the light guns, apart from the turret roofs','displacement and speed: the figures of 1934','torpedo tubes: removed during 1944'],
+    note:'Firing in support of the Vyborg offensive. She had been bombed in September 1941 and again in April 1942 and repaired in besieged Leningrad. The order of the Red Banner came on 22 July 1944, so she still flies the ordinary ensign.'}
   ]},
  {id:'courbet', name:'Courbet', cls:'Courbet class', nation:'FR',
   base:{
@@ -3081,10 +3150,14 @@ const tN = (t, d) => t.n || d.main.n;
 const tZ = (t, d) => t.side ? t.side * Math.max(0, halfWAt(t.f, d.hull) - turretR(byV(MAIN_GUNS, d.main.gun).cal, tN(t, d)) - 1.0) : 0;
 
 // ---------- Availability ----------
+// Lend-Lease sets that Oktyabrskaya Revolutsiya received in 1944 and 1945: allowed for her, not for her navy
+const GG_LEND = ['uk279', 'uk281', 'uk284', 'sg'], ggLend = (item, d) => d.nation === 'RU' && !!d.meta && d.meta.template === 'gangut' && GG_LEND.includes(item.v);
+// Gangut was renamed on 27 June 1925: the name follows the design year unless the player chose another
+const GG_NAMES = ['Gangut', 'Oktyabrskaya Revolutsiya'], ggRename = d => { if (d.meta && d.meta.template === 'gangut' && GG_NAMES.includes(d.meta.name)) d.meta.name = GG_NAMES[d.year >= 1925 ? 1 : 0]; };
 function available(item, d){
   if (!item) return {ok:false, why:'missing'};
   if (item.year > d.year) return {ok:false, why:'from ' + item.year};
-  if (item.nation && item.nation !== d.nation && !d.foreign) return {ok:false, why:'foreign'};
+  if (item.nation && item.nation !== d.nation && !d.foreign && !ggLend(item, d)) return {ok:false, why:'foreign'};
   return {ok:true};
 }
 
@@ -4397,11 +4470,11 @@ function lookUniforms(d, b){
 // Uniforms by navy, era and role: shirt, trousers, cap plus helmet, life jacket and anti-flash hood flags
 function crewLook(d){
   const war = d.year >= 1939 && d.year <= 1945, ww1 = d.year >= 1914 && d.year <= 1918, U = (UNIFORMS[d.nation] || UNIFORMS.US)[war ? 'war' : 'peace'].map(hex);
-  const offJ = hex({US:'#1d2433', UK:'#1b2238', JP:'#1c2030', FR:'#1c2236', DE:'#1a1f2c', IT:'#1c2232'}[d.nation] || '#1d2433');
+  const offJ = hex({US:'#1d2433', UK:'#1b2238', JP:'#1c2030', FR:'#1c2236', DE:'#1a1f2c', IT:'#1c2232', RU:'#1a1e2b'}[d.nation] || '#1d2433');
   const tropical = !war && ['US', 'JP', 'IT'].includes(d.nation);
   const rating = {shirt:U[0], pants:U[1], hat:U[2]};
   const gun = Object.assign({}, rating, war ? {helmet:true, vest:d.nation === 'US' || d.nation === 'JP' || d.year >= 1942, hood:d.nation === 'UK'} : ww1 ? {hood:d.nation === 'UK'} : {});
-  const officer = tropical ? {shirt:hex('#eeeee8'), pants:hex('#eeeee8'), hat:hex('#f4f4f0')} : {shirt:offJ, pants:offJ, hat:hex('#f4f4f0')};
+  const officer = tropical ? {shirt:hex('#eeeee8'), pants:hex('#eeeee8'), hat:hex('#f4f4f0')} : {shirt:!war && d.nation === 'RU' ? hex('#eeeee8') : offJ, pants:offJ, hat:hex('#f4f4f0')};
   { const mb = hullOf(d); if (mb && mb.m.blues && d.year === mb.year){ const B = hex('#20283c'); Object.assign(rating, {shirt:B, pants:B, hat:hex('#1b2030')}); Object.assign(gun, {shirt:B, pants:B, hat:hex('#1b2030')}); Object.assign(officer, {shirt:offJ, pants:offJ}); } } // North Sea blues and flat hats
   if (war) Object.assign(officer, {helmet:d.nation !== 'UK', shirt:d.nation === 'US' ? hex('#7a7560') : offJ, pants:d.nation === 'US' ? hex('#7a7560') : offJ});
   return {rating, gun, officer};
@@ -4420,6 +4493,7 @@ function hullStyle(d, strict){ // strict: for battles, where only an unchanged s
   if (N === 'DE'){ if (by >= 1935) bow = 'clipper'; }
   if (N === 'FR'){ bow = by < 1920 ? 'ram' : 'raked'; }
   if (N === 'IT'){ bow = y >= 1933 ? 'raked' : 'ram'; }
+  if (N === 'RU'){ bow = y >= 1930 ? 'clipper' : 'straight'; } // straight stem as built, raised clipper bow after the refits of about 1930
   if (by >= 1925 || y >= 1930) flare += 0.25;
   if (by >= 1940) stern = 'transom';
   const md = strict ? modelOf(d) : hullOf(d); return Object.assign({bow, bulb, knuckle, stern, flare}, md ? md.m.hull : null);
@@ -4631,7 +4705,7 @@ function ukWalrus(g, ...a){ noteLoose('plane', g, () => ukWalrus0(g, ...a)); }
 function planeGeo0(g, P, d, x, y, z, yaw){
   const war = d.year >= 1940;
   const pal = {US: war ? ['#3f5062','#3f5062'] : ['#c8ccce','#e8b923'], UK: war ? ['#5a6150','#5a6150'] : ['#c8ccce','#c8ccce'],
-    JP: war ? ['#4d5a3f','#4d5a3f'] : ['#a3a78f','#a3a78f'], DE:['#7d8a8d','#7d8a8d'], IT:['#a0a59e','#a0a59e'], FR:['#8e9599','#8e9599']}[d.nation] || ['#999','#999'];
+    JP: war ? ['#4d5a3f','#4d5a3f'] : ['#a3a78f','#a3a78f'], DE:['#7d8a8d','#7d8a8d'], IT:['#a0a59e','#a0a59e'], FR:['#8e9599','#8e9599'], RU:['#8d9698','#8d9698']}[d.nation] || ['#999','#999'];
   const fus = hex(pal[0]), wing = hex(pal[1]);
   g.with(M4.mul(M4.T(x, y, z), M4.Ry(yaw)), () => {
     g.tube([-4.2, 0.4, 0], [3.2, 0.5, 0], 0.32, 0.55, 8, fus);
@@ -4773,6 +4847,7 @@ function portableStaff(C, g, x, y, H){ g.tube([x, y - 0.15, 0], [x, y + H, 0], 0
 // z = distance off the centerline at the mast, to = [position, distance off the centerline in meters, height above the deck, height of that deck if it is not the main one], tur = [turret, height above its roof] for a frame on a turret.
 // Versions not listed, and changed or new designs, get a clear spot on the deck from safeFoot. Evidence: claude/bow-stay-and-mooring.md
 const AFT_WIRES = {
+  gangut1915:[], gangut1934:[], gangut1944:[],
   fuso1915:[], fuso1935:[], fuso1944:[],
   texas1914:[], texas1918:[{y:36.5, z:-2.8, to:[0.985, -3, 0.1]}], texas1927:[], texas1944:[], texas1944d:[], texas1945:[], arkansas1944:[], warspite1937:[], barham1916:[{yd:1, to:[0.975, 2.4, 0.1]}, {yd:-1, to:[0.975, -2.4, 0.1]}], valiant1916:[], malaya1916:[{yd:1, to:[0.975, 2.4, 0.1]}, {yd:-1, to:[0.975, -2.4, 0.1]}], bismarck1941b:[], bismarck1941:[], scharnhorst1939:[], scharnhorst1943:[], kgv1940:[], kgv1945:[], pow1941:[], vanguard1946:[], prinz1941:[], southdakota1942:[], northcarolina1941:[], northcarolina1945:[], washington1942:[], newjersey1943:[], newjersey1944:[], newjersey1945:[], newjersey1968:[], newjersey1983:[], yamato1941:[], yamato1945:[], cavour1915:[], nassau1910:[], nassau1916:[], tiger1916:[], ironduke1914:[], ironduke1918:[], moltke1916:[], dreadnought1906:[], dreadnought1916:[], indefatigable1916:[], newzealand1916:[], pennsylvania1944:[], yamashiro1944:[], tennessee1944:[], california1944:[], westvirginia1944:[], maryland1944:[], colorado1923:[], colorado1944:[], mississippi1944:[], vondertann1916:[], seydlitz1916:[], derfflinger1916:[], konig1914:[], konig1916:[], lutzow1916:[], lion1916:[], princessroyal1916:[], queenmary1916:[],
   hood1920:[{yd:1, to:[0.7462, 0, 5.7, 9.4]}, {yd:-1, to:[0.7462, 0, 5.7, 9.4]}, {yd:1, to:[0.975, 3, 0.1]}, {yd:-1, to:[0.975, -3, 0.1]}],
@@ -4861,11 +4936,12 @@ const MOUNTS = {
   de15_45:{plan:'faceted', face:0.48, side:0.2, chamf:0.26, rear:'flat', rch:0.22, hoods:'dome', ports:'slot', rf:{from:1916, which:'all', len:8.2, kind:'ears'}},
   de11_54:{plan:'faceted', face:0.36, side:0.2, chamf:0.3, rear:'flat', rch:0.28, hoods:'dome', ports:'slot', rf:{from:1938, which:'all', len:10.5, kind:'ears'}},
   de15_52:{plan:'faceted', face:0.36, side:0.2, chamf:0.3, rear:'flat', rch:0.28, hoods:'dome', ports:'slot', rf:{from:1940, which:'all', len:10.5, kind:'ears'}},
+  ru12_52:{plan:'coffin', narrow:0.82, face:0.5, side:0.14, chamf:0.1, rear:'round', hoods:'roof', ports:'slot', low:0.95, rf:{from:1931, which:'all', len:8, kind:'ears'}},
   it12_46:{plan:'roundFront', face:0.14, side:0.08, chamf:0.12, rear:'flat', rch:0.1, hoods:'roof', ports:'slot', low:0.9},
   it126:{plan:'roundFront', face:0.22, side:0.08, chamf:0.12, rear:'flat', rch:0.1, hoods:'roof', ports:'slot', low:0.92, rf:{from:1937, which:'all', len:7.2, kind:'ears'}},
   it15_50:{plan:'faceted', face:0.34, side:0.14, chamf:0.26, rear:'round', hoods:'none', ports:'slot', rf:{from:1940, which:'all', len:12, kind:'ears'}}
 };
-const NAVY_MOUNT = {US:'us14_50', UK:'uk15_42', JP:'jp16_45', DE:'de15_45', FR:'fr134', IT:'it12_46'};
+const NAVY_MOUNT = {US:'us14_50', UK:'uk15_42', JP:'jp16_45', DE:'de15_45', FR:'fr134', IT:'it12_46', RU:'ru12_52'};
 function turretStyle(d, lib){ // lib: a turret from the library (turretOf), or null for the plain shapes
   const G = byV(MAIN_GUNS, d.main.gun), y = d.year;
   const base = MOUNTS[G.v] || MOUNTS[NAVY_MOUNT[G.nation || d.nation]] || MOUNTS.us14_50;
@@ -4873,7 +4949,7 @@ function turretStyle(d, lib){ // lib: a turret from the library (turretOf), or n
   const kt = lib; if (kt && kt.mount){ Object.assign(S, kt.mount); delete S.rf; delete S.later; }
   if (base.later && y >= base.later.year && !(kt && kt.mount)){ Object.assign(S, base.later); S.rf = Object.assign({from:base.later.year, which:'all'}, base.later.rf); }
   // blast bags arrived at different times in each navy
-  S.bags = y >= ({US:1918, UK:1916, DE:1930, JP:1920, FR:1925, IT:1925}[G.nation] || 1920);
+  S.bags = y >= ({US:1918, UK:1916, DE:1930, JP:1920, FR:1925, IT:1925, RU:1930}[G.nation] || 1920);
   return S;
 }
 // height of the gunhouse a ship's own version carries
@@ -5039,11 +5115,30 @@ function drawFlag(g, E, FH, at){
   E.shapes.forEach(([col, lay, P]) => { for (let k = 0; k < NB; k++){ let Q = cut(P, k / NB, 1); if (Q.length > 2) Q = cut(Q, (k + 1) / NB, -1); if (Q.length < 3) continue; // follow the ripple strip by strip
     for (const sd of lay ? [1, -1] : [1]) for (let m = 1; m < Q.length - 1; m++) for (const q of [Q[0], Q[m], Q[m + 1]]){ g.p.push(q[0] * FW, (q[1] - 1) * FH, sd * lay * 0.014); g.n.push(...at); g.c.push(...col); g.m.push(...g.matOf(col)); } } });
 }
+// Russia and the Soviet Union. To 1917: St Andrew's flag, and the red jack with a white-edged blue diagonal and a white upright cross.
+// 1918-23 plain red (ESTIMATE: the variants of those years were not researched). 1924-34: red with a white sun of eight rays, red star, white hammer and sickle.
+// Jack from July 1932: red with a white-edged red star (photograph of 1934); 1924-31 like the old jack with a white disc (ESTIMATE). From 1935: white, blue stripe at the foot, red star, red hammer and sickle.
+// The ensign of 1935 was first hoisted on 1 July 1935 and is shown for the whole year. The Red Banner ensign is not drawn: she was awarded the order on 22 July 1944, after her last version here.
+function ggFlag(d, jack){ const y = d.year, S = [], H = hex, W = H('#f1efe8'), red = H('#b5202c'), blue = H('#1f4a9c'), ratio = 1.5, R = (c, l, u0, v0, u1, v1) => S.push([c, l, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]]);
+  const at = (l, c, u, v, s, P) => S.push([c, l, P.map(([x, q]) => [u + x * s / ratio, v + q * s])]);
+  const bar = (c, l, w) => { const a = w / 2 * Math.hypot(ratio, 1), du = a / 1, dv = a / ratio, e = du / ratio; for (const q of [0, 1]){ const P = [[0, 0], [e, 0], [1, 1 - dv], [1, 1], [1 - e, 1], [0, dv]]; S.push([c, l + q, P.map(([u, v]) => [u, q ? 1 - v : v])]); } }; // corner to corner, w = width as a share of the height
+  const star = (l, c, u, v, r) => { for (let q = 0; q < 5; q++){ const a = Math.PI / 2 + q * Math.PI * 0.4, t = 0.382; at(l, c, u, v, r, [[0, 0], [Math.cos(a - 0.6283) * t, Math.sin(a - 0.6283) * t], [Math.cos(a), Math.sin(a)], [Math.cos(a + 0.6283) * t, Math.sin(a + 0.6283) * t]]); } };
+  const tools = (l, c, u, v, s) => { const n = 12, A = k => -2.35 + 3.75 * k / n; for (let k = 0; k < n; k++){ const p = A(k), q = A(k + 1), w = t => 0.02 + 0.2 * Math.sin(Math.min(1, (t + 0.35) / (n + 0.35)) * Math.PI); at(l, c, u, v, s, [[Math.cos(p) * 0.78, Math.sin(p) * 0.78], [Math.cos(q) * 0.78, Math.sin(q) * 0.78], [Math.cos(q) * (0.78 - w(k + 1)) + 0.03, Math.sin(q) * (0.78 - w(k + 1))], [Math.cos(p) * (0.78 - w(k)) + 0.03, Math.sin(p) * (0.78 - w(k))]]); }
+    at(l, c, u, v, s, [[-0.52, -0.62], [-0.42, -0.72], [-0.72, -1.0], [-0.84, -0.88]]); at(l + 1, c, u, v, s, [[-0.42, 0.5], [-0.3, 0.6], [0.76, -0.74], [0.62, -0.86]]); at(l + 1, c, u, v, s, [[-0.72, 0.34], [-0.42, 0.78], [-0.12, 0.62], [-0.5, 0.18]]); };
+  if (y < 1918){ if (!jack){ R(W, 0, 0, 0, 1, 1); bar(blue, 1, 0.15); } else { R(red, 0, 0, 0, 1, 1); bar(W, 1, 0.2); bar(blue, 3, 0.12); R(W, 5, 0, 0.44, 1, 0.56); R(W, 5, 0.46, 0, 0.54, 1); } return {ratio, shapes:S}; }
+  if (y < 1924){ R(red, 0, 0, 0, 1, 1); return {ratio, shapes:S}; }
+  if (jack && y < 1932){ R(red, 0, 0, 0, 1, 1); bar(W, 1, 0.12); R(W, 3, 0, 0.45, 1, 0.55); R(W, 3, 0.467, 0, 0.533, 1); S.push([W, 4, Array.from({length:32}, (_, k) => [0.5 + Math.cos(k / 16 * Math.PI) * 0.27 / ratio, 0.5 + Math.sin(k / 16 * Math.PI) * 0.27])]); star(5, red, 0.5, 0.5, 0.24); tools(6, W, 0.5, 0.49, 0.085); return {ratio, shapes:S}; }
+  if (jack){ R(red, 0, 0, 0, 1, 1); star(1, W, 0.5, 0.48, 0.34); star(2, red, 0.5, 0.48, 0.255); tools(3, W, 0.5, 0.475, 0.09); return {ratio, shapes:S}; }
+  if (y < 1935){ R(red, 0, 0, 0, 1, 1); for (let k = 0; k < 8; k++){ const a = k * Math.PI / 4, h = 0.13, far = q => { const cx = Math.cos(q), sy = Math.sin(q), t = Math.min(Math.abs(cx) > 1e-6 ? 0.5 * ratio / Math.abs(cx) : 9, Math.abs(sy) > 1e-6 ? 0.5 / Math.abs(sy) : 9); return [0.5 + cx * t / ratio, 0.5 + sy * t]; }; S.push([W, 1, [[0.5, 0.5], far(a - h), far(a + h)]]); }
+    S.push([W, 2, Array.from({length:32}, (_, k) => [0.5 + Math.cos(k / 16 * Math.PI) * 0.27 / ratio, 0.5 + Math.sin(k / 16 * Math.PI) * 0.27])]); star(3, red, 0.5, 0.49, 0.25); tools(4, W, 0.5, 0.48, 0.085); return {ratio, shapes:S}; }
+  R(W, 0, 0, 0, 1, 1); R(H('#3f7fc4'), 1, 0, 0, 1, 0.2); star(1, red, 0.27, 0.59, 0.25); tools(1, red, 0.71, 0.6, 0.23); return {ratio, shapes:S};
+}
 function ensignShapes(d, jack){
   const N = d.nation, S = [], H = hex, W = H('#f1efe8'), K = H('#16171a'), R = (c, l, u0, v0, u1, v1) => S.push([c, l, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]]);
   let ratio = 1.5; const disc = (c, l, u, v, r, n = 40) => S.push([c, l, Array.from({length:n}, (_, k) => [u + Math.cos(k / n * 2 * Math.PI) * r / ratio, v + Math.sin(k / n * 2 * Math.PI) * r])]);
   const at = (l, c, u, v, s, P, m) => { for (const f of m ? [1, -1] : [1]) S.push([c, l, P.map(([x, y]) => [u + f * x * s / ratio, v + y * s])]); };
   const iron = (l, u, v, s, c = K) => { for (let q = 0; q < 4; q++){ const a = q * Math.PI / 2, C0 = Math.cos(a), S0 = Math.sin(a), T = P => at(l, c, u, v, s, P.map(([x, y]) => [x * C0 - y * S0, x * S0 + y * C0])), e = c === W ? 0.05 : 0; T([[0, -0.1 - e], [0.55, -0.19 - e], [0.55, 0.19 + e], [0, 0.1 + e]]); T([[0.55, -0.19 - e], [1, -0.46 - e], [1, 0.46 + e], [0.55, 0.19 + e]]); } };
+  if (N === 'RU') return ggFlag(d, jack);
   // jacks: Japan the plain sun flag, US the union of stars, UK the Union Flag, Italy a square banner of Savoy, France the tricolor, Germany see below
   if (jack && N === 'JP'){ R(W, 0, 0, 0, 1, 1); disc(H('#b4182b'), 1, 0.5, 0.5, 0.3, 48); return {ratio, shapes:S}; }
   if (jack && N === 'IT' && d.year < 1946){ ratio = 1; R(H('#24449a'), 0, 0, 0, 1, 1); R(H('#b0202c'), 1, 0.18, 0.18, 0.82, 0.82); R(W, 2, 0.41, 0.18, 0.59, 0.82); R(W, 2, 0.18, 0.41, 0.82, 0.59); return {ratio, shapes:S}; }
@@ -5438,7 +5533,7 @@ function buildBridge(C){
       bridgeWings(C, xb - 2.6, bTop - 0.18, wing, 2.2, br === 'b1940' ? 'steel' : 'canvas', 4.25);
       rfOn(xb - 4.4, bTop, 4.6);
     }
-  } else if (N === 'IT'){
+  } else if (N === 'IT' || (N === 'RU' && br === 'b1914')){
     if (br === 'b1914'){
       // Cavour as built: a low chart house with a rounded face, an open bridge on its roof and slim railed wings on struts
       y = encLevel(C, 'round', xb - 3, y, 6, 8, 2.3);
@@ -5661,7 +5756,7 @@ function buildSuper(C){
 // ---------- Funnels ----------
 function funnelStyle(d){
   const N = d.nation, y = d.year, coal = byV(BOILERS, d.mach.boiler).fuel !== 'oil';
-  return {ez:N === 'FR' || (N === 'IT' && y < 1930) ? 0.86 : N === 'JP' ? 0.7 : 0.62,
+  return {ez:N === 'RU' ? 0.94 : N === 'FR' || (N === 'IT' && y < 1930) ? 0.86 : N === 'JP' ? 0.7 : 0.62,
     rake:N === 'JP' && y >= 1925 ? 0.16 : N === 'DE' && y >= 1935 ? 0.04 : 0,
     cap:N === 'DE' ? (y >= 1935 ? 'hood' : 'rim') : N === 'JP' ? (y >= 1925 ? 'raincap' : 'rim') : N === 'US' ? (y >= 1935 ? 'cap' : 'plain') : 'rim',
     band:N === 'UK' || N === 'FR' || N === 'IT' || N === 'JP' ? 0.11 : N === 'DE' && y < 1935 ? 0.06 : 0,
@@ -5801,6 +5896,7 @@ function mountGeo(g, kind, cal, d, I, inst){
     g.tube([x0 + Math.cos(e) * len * 0.96, y + Math.sin(e) * len * 0.96, z], [x0 + Math.cos(e) * len, y + Math.sin(e) * len, z], r * 0.95, r * 0.95, 8, COL.dark, false); };
   const tub = (r, hh) => { g.cyl(0, 0, 0, r, r, hh, 18, 'super', {top:false}); g.cyl(0, 0, 0, r - 0.1, r - 0.1, hh, 18, 'super', {top:false}); g.cyl(0, hh - 0.01, 0, r, r - 0.1, 0.02, 18, 'super', {top:false});
     if (inst) for (let k = 0; k < 4; k++){ const a = Math.PI * 0.6 + k * 0.4; inst.add('ammo', M4.mul(I4.place(Math.cos(a) * (r - 0.45), 0, Math.sin(a) * (r - 0.45), -a + Math.PI / 2, 0.8, 0.8, 0.8), M4.I()), null, 'fine'); } };
+  if (AA_NOW && GG_AA[AA_NOW.v]){ GG_AA[AA_NOW.v](g); return; }
   if (AA_NOW){ const tx = AA_SHIP === 'texas'; if (AA_NOW.v === 'a350'){ usGun3in50(g); return; } if (AA_NOW.v === 'a40q'){ usBofors40(g, true); return; } if (AA_NOW.v === 'a20'){ usOerlikon20(g, !tx); return; } if (AA_NOW.v === 'uk_40x6'){ vgBof6(g); return; } if (AA_NOW.v === 'uk_40tw'){ vgStaag(g); return; } }
   const hb = heavyBarrel(AA_NOW && AA_NOW.label), hk = hb.cal * 0.0254;
   switch (kind){
@@ -8463,6 +8559,203 @@ function byDeckGear(K, C){
   K.keep(0.1755, 3.05, 1.7); for (const f of [0.828, 0.8465, 0.874, 0.9073]) K.keep(f, 0, 1.8); K.keep(0.874, 4, 1.5); 
   // hawse pipes: bydAnchor
 }
+// ===== Gangut, later Oktyabrskaya Revolutsiya: June 1915, August 1934, June 1944 =====
+// Places along the ship: s = meters aft of the stem of 1915. They come from one solution over three photographs (27 June 1915, 1934, 1946), with the plan in Brassey's 1912 as a loose guide; good to about 2 m.
+// That plan is a design drawing: only its hull outline and gun bays are used, not its masts or its turret 2. Heights are scaled to the armor heights in Vinogradov's description (upper deck 5.98 m above the design waterline), about 5% on masts.
+// The new bow of 1934 reaches 3.7 m ahead of the old stem.
+const GG_L = [181.2, 184.9], ggF = r => s => r ? (s + 3.7) / 184.9 : s / 181.2;
+const GG_PLAN = [[0, 0.12], [0.7, 0.75], [2, 1.65], [3.4, 2.45], [4.8, 3.15], [6.1, 3.7], [7.5, 4.25], [8.8, 4.8], [10.2, 5.3], [11.6, 5.8], [13.6, 6.45], [17.7, 7.6], [21.8, 8.55], [25.8, 9.45], [29.9, 10.2], [34, 10.85], [38, 11.35], [42, 11.8], [46, 12.2], [54, 12.75], [62.6, 13.1], [75, 13.4], [87, 13.45], [120, 13.4], [132, 13.1], [140, 12.65], [148, 11.75], [152, 11.1], [156, 10.6], [160.5, 9.9], [164.5, 9.05], [168.6, 7.95], [172.7, 6.55], [175.8, 5.0], [177.8, 3.7], [179.8, 2.1], [181.2, 0.35]];
+const GG_WLK = [[0, 0.4], [4, 0.52], [10, 0.66], [18, 0.78], [28, 0.88], [40, 0.95], [55, 1], [140, 1], [156, 0.97], [168, 0.92], [176, 0.85], [181.2, 0.8]];
+// upper deck aft of the last gun bays, set in from the side; the ledge outside it lies 2.4 m lower
+const GG_UP = [[153.2, 8.4], [156.4, 7.8], [160.5, 7.1], [164.5, 6.4], [168.6, 5.35], [172.7, 4.1], [175.8, 3.0], [177.8, 2.0], [179.2, 1.0]];
+const ggHull = r => { const F = ggF(r), bow = r ? [[0, 0.1], [0.012, 1.7], [0.03, 3.4], [0.05, 4.75], [0.075, 6.0], [0.1, 7.0], [0.13, 8.2], [0.16, 9.3]] : [], P = GG_PLAN.map(([s, z]) => [F(s), z / 13.45]), a = r ? bow.map(([f, z]) => [f, z / 13.45]).concat(P.filter(p => p[0] > 0.17)) : P, D = 5.7;
+  return {plan:a, wlk:r ? [[0, 0.25], [0.03, 0.42], [0.06, 0.55], [0.1, 0.7], [0.15, 0.84], [0.22, 0.94], [0.3, 1]].concat(GG_WLK.filter(p => p[0] > 100).map(([s, k]) => [F(s), k])) : GG_WLK.map(([s, k]) => [F(s), k]), flare:r ? 0.75 : 0.2, bow:'set', rk0:r ? -3.7 : 0, rk:0, uk:r ? 0.1 : -0.02, ymdStem:r ? [[0, 0], [1.5, 0.15], [3, 0.6], [4.5, 1.4], [6, 2.45], [7.6, 3.7]] : [[0, 0], [2.5, -0.28], [5.7, -0.1]], foot:r ? [0.1, 0.5, 0.4, 0.3] : [0.18, 0.9, 0.35, 0.35], kr:0.5, sr:-0.16, sr0:0, whole:true, noBelt:true, scut:[], anch:0, pipe:0, jack:r ? 6 : 5,
+    dk:(r ? [[0, 7.6], [0.04, 7.1], [0.09, 6.62], [0.158, 6.25], [0.1605, D + 0.05]] : [[0, 5.85], [0.1, 5.75]]).concat([[F(60), D], [F(152.6), D - 0.05], [F(153.4), 3.3], [1, 3.25]]), fc:{split:true, y:[[0, D], [1, D - 0.05]], pts:[[F(152.6), 99]].concat(GG_UP.map(([s, z]) => [F(s), z]))}}; };
+// ---- 305 mm triple turret: low, long, sides leaning in, rounded rear, roof falling toward a sloped face. Meters from the pivot, muzzles at +x. Outline from the 1912 plan, heights and barrel spacing (2.3 m) from the photograph of 1915
+const GG_T = [[4.6, 0], [4.6, 3.45], [3.3, 4.3], [1.3, 4.85], [-1.2, 4.95], [-3.4, 4.5], [-5.2, 3.6], [-6.4, 2.25], [-6.9, 0]], GG_GZ = [-2.3, 0, 2.3];
+const ggRoof = x => 3.6 - 0.85 * clamp((x + 5.5) / 8.5, 0, 1), ggTop = ([x, z]) => [x - 2.0 * smooth((x - 1.2) / 3.4) + 0.45 * smooth((-x - 4) / 3), z * (0.85 - 0.02 * smooth((x - 2) / 2.6))];
+const GG_MOUNT = {house:{plan:() => ({pts:GG_T.concat(GG_T.slice(1, -1).reverse().map(([x, z]) => [x, -z])), xf:4.6, xr:-6.9, hw:4.95, fw:3.45}), draw:ggGunhouse}, th:3.0, face:0.8, side:0.15, rear:'flat', rch:0, hoods:'none', rR:4.6, br:1, trunX:2.0, muz:0.73, gsp:2.3};
+function ggGunhouse(b){ const T = 'turret', S = [], s = GG_T.slice(1), n0 = s.length - 1, cr = (a, c, d, e, t) => 0.5 * (2 * c + (d - a) * t + (2 * a - 5 * c + 4 * d - e) * t * t + (3 * c - a - 3 * d + e) * t * t * t);
+  for (let i = 0; i < n0; i++) for (let k = 0; k < 4; k++){ const p = s[Math.max(0, i - 1)], q = s[i], r = s[i + 1], u = i + 2 <= n0 ? s[i + 2] : [s[n0 - 1][0], -s[n0 - 1][1]]; S.push([cr(p[0], q[0], r[0], u[0], k / 4), cr(p[1], q[1], r[1], u[1], k / 4)]); } S.push(s[n0]);
+  const U = S.map(ggTop), N = i => { const a = S[Math.max(0, i - 1)], c = S[Math.min(S.length - 1, i + 1)], dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1; return i === S.length - 1 ? [-1, 0] : [dz / l, -dx / l]; }, M = 4, R = (i, m) => { const t = m / M, e = 1 - Math.pow(1 - t, 1.25), x = S[i][0] + (U[i][0] - S[i][0]) * t, z = S[i][1] + (U[i][1] - S[i][1]) * (t * 0.8 + 0.2 * (1 - e)); return [x, ggRoof(U[i][0]) * t, m === M ? U[i][1] : z]; };
+  for (const sd of [1, -1]){ const v = p => [p[0], p[1], p[2] * sd];
+    for (let i = 0; i < S.length - 1; i++){ const a = N(i), c = N(i + 1), na = [a[0], 0.25, a[1] * sd], nc = [c[0], 0.25, c[1] * sd]; for (let m = 0; m < M; m++){ const p = v(R(i, m)), q = v(R(i + 1, m)), r = v(R(i + 1, m + 1)), u = v(R(i, m + 1)); b.triS(p, q, r, na, nc, nc, T); b.triS(p, r, u, na, nc, na, T); }
+      const A = U[i], B = U[i + 1]; b.quad([A[0], ggRoof(A[0]) + 0.1, 0], [B[0], ggRoof(B[0]) + 0.1, 0], [B[0], ggRoof(B[0]), B[1] * sd], [A[0], ggRoof(A[0]), A[1] * sd], T, [0, 1, 0]); b.tri([0, 0, 0], [S[i][0], 0, S[i][1] * sd], [S[i + 1][0], 0, S[i + 1][1] * sd], T, [0, -1, 0]); } }
+  const F = S[0], G = U[0], yf = ggRoof(G[0]), at = (t, z) => [F[0] + (G[0] - F[0]) * t, yf * t, z]; b.quad(at(0, -F[1]), at(0, F[1]), at(1, G[1]), at(1, -G[1]), T, [1, 0.6, 0]);
+  const sl = Math.atan2(F[0] - G[0], yf); for (const z of GG_GZ){ b.with(M4.mul(M4.T(F[0] - 0.02, 0, z), M4.Rz(sl)), () => { b.box(0.02, 0.35, 0, 0.12, 1.95, 1.2, COL.bore); for (const e of [-0.68, 0.68]) b.box(0.05, 0.3, e, 0.16, 2.1, 0.12, T); }); b.box(1.55, ggRoof(1.55) + 0.02, z, 1.15, 0.42, 0.8, T, {tx:0.75, tz:0.85, ox:-0.08}); b.box(2.05, ggRoof(2) + 0.12, z, 0.06, 0.16, 0.5, COL.bore); }
+  b.box(-5.0, ggRoof(-5) - 0.02, 0, 1.3, 0.5, 1.5, T, {tx:0.8, tz:0.85}); b.box(-4.33, ggRoof(-4.4) + 0.2, 0, 0.05, 0.16, 0.9, COL.bore); for (const e of [1, -1]){ b.box(-1.6, ggRoof(-1.6) + 0.02, e * 2.1, 0.9, 0.14, 0.9, T); b.cyl(-3.4, ggRoof(-3.4), e * 2.6, 0.24, 0.24, 0.45, 12, T); b.box(-0.6, 1.55, e * 4.62, 0.5, 0.28, 0.12, COL.dark); }
+  for (let r = 0; r < 7; r++) b.tube([-3.0, 0.3 + r * 0.38, 4.62 - r * 0.075], [-2.5, 0.3 + r * 0.38, 4.7 - r * 0.075], 0.026, 0.026, 4, COL.metal, false); }
+// rangefinder of the rebuild: 8 m across the back of the roof (Wikipedia; another source says 6 m)
+function ggRangefinder(b){ const T = 'turret', y = ggRoof(-4.6) + 0.72; b.box(-4.6, ggRoof(-4.6) - 0.05, 0, 1.7, 1.25, 4.4, T, {tx:0.8, tz:0.95}); b.tube([-4.6, y, -4.0], [-4.6, y, 4.0], 0.34, 0.34, 16, T); for (const e of [1, -1]){ b.box(-4.6, y - 0.45, e * 3.85, 1.0, 0.9, 0.6, T); b.box(-4.09, y - 0.18, e * 3.85, 0.04, 0.36, 0.36, COL.glass); } }
+const ggTurret34 = o => { const {body, i} = o; ggRangefinder(body); if (i % 3 === 0){ for (const [x, z] of [[-1.7, -2.35], [-1.7, 2.35], [0.3, 0]]) body.with(M4.T(x, ggRoof(x) + 0.06, z), () => ggLender(body)); ggRoofRail(body); } };
+const ggTurret44 = o => { const {body, i} = o; ggRangefinder(body); for (const [x, z] of [[-1.7, -2.45], [-1.7, 2.45], [0.3, 0]]) body.with(M4.T(x, ggRoof(x) + 0.06, z), () => i % 3 === 0 ? gg34k(body) : gg70k(body)); ggRoofRail(body); };
+function ggRoofRail(b){ const P = [[1.6, 2.7], [-0.6, 4.0], [-3.2, 3.75]]; for (const e of [1, -1]) for (let k = 0; k < 3; k++){ const [x, z] = P[k], y = ggRoof(x); b.tube([x, y, e * z], [x, y + 0.95, e * z], 0.03, 0.03, 4, COL.metal, false); if (k) for (const h of [0.5, 0.95]) b.tube([P[k - 1][0], ggRoof(P[k - 1][0]) + h, e * P[k - 1][1]], [x, y + h, e * z], 0.024, 0.024, 4, COL.metal, false); } }
+// ---- light guns; each stands at the origin and points along +x
+const ggLay = (g, y, el, fn) => g.with(M4.mul(M4.T(0, y, 0), M4.Rz(el)), fn);
+function ggLender(g){ g.cyl(0, 0, 0, 0.62, 0.58, 0.12, 18, 'super'); g.cyl(0, 0.12, 0, 0.4, 0.26, 0.75, 16, 'super'); for (const e of [1, -1]) g.box(0, 0.82, e * 0.25, 0.46, 0.55, 0.07, 'super', {tx:0.6}); ggLay(g, 1.28, 0.35, () => { g.box(-0.55, -0.14, 0, 1.2, 0.28, 0.26, COL.metal); g.tube([-0.2, -0.24, 0], [1.0, -0.24, 0], 0.07, 0.07, 8, COL.metal); g.tube([0.05, 0, 0], [0.95, 0, 0], 0.1, 0.09, 12, 'metalgun', false); g.tube([0.95, 0, 0], [1.75, 0, 0], 0.068, 0.056, 12, 'metalgun'); g.tube([1.751, 0, 0], [1.76, 0, 0], 0.038, 0.038, 8, COL.bore); }); g.tube([-0.1, 1.05, 0.3], [-0.1, 1.05, 0.65], 0.03, 0.03, 5, COL.metal); }
+function ggShield(g, w, y0, h, x, sl, slot){ const P = [[x, -w], [x, w]], t = x - sl; g.quad([x, y0, -w], [x, y0, w], [t, y0 + h, w * 0.88], [t, y0 + h, -w * 0.88], 'super', [1, 0.2, 0]); g.quad([x - 0.05, y0, -w], [x - 0.05, y0, w], [t - 0.05, y0 + h, w * 0.88], [t - 0.05, y0 + h, -w * 0.88], 'super', [-1, 0, 0]); g.quad([t, y0 + h, -w * 0.88], [t, y0 + h, w * 0.88], [t - 0.6, y0 + h + 0.12, w * 0.8], [t - 0.6, y0 + h + 0.12, -w * 0.8], 'super', [0, 1, 0]); for (const e of [1, -1]) for (const d of [0, -0.05]) g.quad([x, y0, e * (w + d)], [x - 1.15, y0, e * (w * 1.12 + d)], [t - 0.95, y0 + h * 0.92, e * (w * 0.98 + d)], [t, y0 + h, e * (w * 0.88 + d)], 'super', [0, 0, d ? -e : e]); for (const z of slot) g.box(x - sl * 0.5 + 0.02, y0 + 0.15, z, 0.05, h * 0.8, 0.3, COL.bore, {ox:-sl * 0.3}); }
+function gg34k(g){ g.cyl(0, 0, 0, 0.85, 0.8, 0.14, 22, 'super'); g.cyl(0, 0.14, 0, 0.5, 0.38, 0.7, 18, 'super'); for (const e of [1, -1]) g.box(-0.1, 0.8, e * 0.32, 0.7, 0.75, 0.09, 'super', {tx:0.6}); ggLay(g, 1.4, 0.3, () => { g.box(-0.6, -0.17, 0, 1.4, 0.34, 0.34, COL.metal); g.tube([0, 0.2, 0], [1.1, 0.2, 0], 0.07, 0.07, 8, COL.metal); g.tube([0.2, 0, 0], [1.7, 0, 0], 0.11, 0.095, 12, 'metalgun', false); g.tube([1.7, 0, 0], [3.45, 0, 0], 0.075, 0.055, 12, 'metalgun'); g.tube([3.451, 0, 0], [3.46, 0, 0], 0.038, 0.038, 8, COL.bore); }); ggShield(g, 0.95, 0.45, 1.6, 0.95, 0.35, [0]); for (const e of [1, -1]) g.box(-0.35, 0.72, e * 0.72, 0.36, 0.06, 0.34, COL.metal); }
+function gg81k(g){ g.cyl(0, 0, 0, 1.35, 1.3, 0.2, 28, 'super'); g.box(-0.2, 0.2, 0, 1.5, 0.75, 1.5, 'super', {tx:0.75}); for (const z of [0.36, -0.36]) g.with(M4.T(0, 0, z), () => ggLay(g, 1.45, 0.32, () => { g.box(-0.6, -0.18, 0, 1.4, 0.36, 0.36, COL.metal); g.tube([0.2, 0, 0], [1.7, 0, 0], 0.11, 0.095, 12, 'metalgun', false); g.tube([1.7, 0, 0], [3.45, 0, 0], 0.075, 0.055, 12, 'metalgun'); g.tube([3.451, 0, 0], [3.46, 0, 0], 0.038, 0.038, 8, COL.bore); })); ggShield(g, 1.5, 0.35, 1.85, 1.2, 0.35, [0.36, -0.36]); for (const e of [1, -1]) g.box(-0.5, 0.75, e * 1.05, 0.4, 0.06, 0.38, COL.metal); }
+function gg70k(g){ g.cyl(0, 0, 0, 0.62, 0.58, 0.1, 18, 'super'); g.cyl(0, 0.1, 0, 0.3, 0.24, 0.72, 14, 'super'); for (const e of [1, -1]) g.box(0, 0.8, e * 0.2, 0.42, 0.42, 0.06, 'super', {tx:0.6}); ggLay(g, 1.15, 0.45, () => { g.box(-0.45, -0.12, 0, 1.0, 0.24, 0.22, COL.metal); g.box(-0.2, 0.12, 0, 0.3, 0.3, 0.1, COL.brass); g.tube([0.1, 0, 0], [0.65, 0, 0], 0.075, 0.07, 10, COL.metal, false); g.tube([0.65, 0, 0], [2.0, 0, 0], 0.036, 0.03, 8, 'metalgun', false); g.tube([1.95, 0, 0], [2.15, 0, 0], 0.035, 0.065, 9, COL.dark); }); for (const e of [1, -1]){ g.box(-0.45, 0.6, e * 0.42, 0.32, 0.05, 0.3, COL.metal); g.tube([0, 0.62, e * 0.12], [-0.45, 0.62, e * 0.42], 0.035, 0.035, 5, COL.metal, false); } }
+function gg46k(g){ g.cyl(0, 0, 0, 1.6, 1.55, 0.2, 30, 'super'); g.box(-0.2, 0.2, 0, 1.6, 0.9, 1.9, 'super', {tx:0.75}); for (const y of [1.25, 1.6]) for (const z of [0.5, -0.5]) g.with(M4.T(0, 0, z), () => ggLay(g, y, 0.4, () => { g.box(-0.5, -0.13, 0, 1.2, 0.26, 0.3, COL.metal); g.tube([0.1, 0, 0], [1.3, 0, 0], 0.075, 0.07, 10, COL.metal, false); g.tube([1.3, 0, 0], [2.1, 0, 0], 0.034, 0.03, 8, 'metalgun'); })); ggShield(g, 1.7, 0.35, 1.95, 1.3, 0.3, [0.5, -0.5]); }
+function gg21k(g){ g.cyl(0, 0, 0, 0.42, 0.4, 0.08, 14, 'super'); g.cyl(0, 0.08, 0, 0.22, 0.15, 0.85, 12, 'super'); ggLay(g, 1.1, 0.4, () => { g.box(-0.3, -0.1, 0, 0.7, 0.2, 0.18, COL.metal); g.tube([0, 0, 0], [0.5, 0, 0], 0.06, 0.055, 9, 'metalgun', false); g.tube([0.5, 0, 0], [1.75, 0, 0], 0.04, 0.034, 9, 'metalgun'); g.tube([-0.3, 0, 0.1], [-0.85, -0.1, 0.18], 0.04, 0.05, 6, COL.dark); }); }
+function ggMg(g, n){ g.cyl(0, 0, 0, 0.3, 0.28, 0.06, 12, 'super'); g.cyl(0, 0.06, 0, 0.1, 0.07, 1.0, 9, COL.metal); for (const z of n > 1 ? [0.12, -0.12] : [0]) g.with(M4.T(0, 0, z), () => ggLay(g, 1.15, 0.5, () => { g.box(-0.25, -0.07, 0, 0.6, 0.14, 0.12, COL.dark); g.tube([0.3, 0, 0], [1.15, 0, 0], 0.03, 0.022, 7, COL.dark); g.tube([1.12, 0, 0], [1.22, 0, 0], 0.04, 0.04, 7, COL.dark); g.cyl(0, 0.05, 0.1, 0.13, 0.13, 0.12, 9, COL.dark); })); }
+// the shared light-gun shapes, used on any ship that carries these guns
+const GG_AA = {ru_a76l:ggLender, ru_a76:gg34k, ru_a76t:gg81k, ru_45:gg21k, ru_37:gg70k, ru_37q:gg46k, ru_12:g => ggMg(g, 1), ru_12t:g => ggMg(g, 2), ru_12q:g => vickersQuad(g)};
+// ---- 120 mm gun in a curved bay that hangs out from the side. dir: 1 fires ahead, -1 astern. o: step (last bay, in the wall where the upper deck steps in), out (how far it stands out), empty (gun landed, opening plated)
+function ggBay(C, f, dir, o = {}){ const {g, h, L, st} = C, x0 = xOf(f, L), step = !!o.step, T = 'hull', y1 = step ? 5.62 : edgeAt(f, h) + 0.01, yb = step ? 3.28 : 2.55, w0 = 3.15, w1 = 4.72, R = 1.38, out = o.out || 1.0, hz = (x, y) => sectionZ(1 - (0.5 - x / L), y, h, st), zc = step ? 8.35 : hz(x0, 4) + out - R;
+  for (const sd of [1, -1]){ const P = [], V = (p, y) => [x0 + dir * p[0], y, p[1] * sd];
+    if (step){ for (let k = 0; k <= 16; k++){ const a = 1.75 - 3.3 * k / 16; P.push([Math.cos(a) * R, zc + Math.sin(a) * R, Math.cos(a), Math.sin(a), a]); } }
+    else { const n = 7, xs = -6.2; for (let k = 0; k < n; k++){ const t = k / n, x = xs * (1 - t), zh = hz(x0 + dir * x, 4), e = smooth(t), z = zh - 0.05 + (out + 0.05) * e, sl = (out * 6 * t * (1 - t)) / -xs; P.push([x, z, -sl, 1, null]); } for (let k = 0; k <= 16; k++){ const a = Math.PI / 2 - 1.95 * k / 16; P.push([Math.cos(a) * R, zc + Math.sin(a) * R, Math.cos(a), Math.sin(a), a]); } }
+    const open = p => p[4] != null && p[4] < 1.05 && p[4] > -0.12;
+    const band = (p, q, a, b, c = T, k = 0) => { const A = [p[0] - p[2] * k, p[1] - p[3] * k], B = [q[0] - q[2] * k, q[1] - q[3] * k], na = [p[2] * dir, 0, p[3] * sd], nb = [q[2] * dir, 0, q[3] * sd]; g.triS(V(A, a), V(B, a), V(B, b), na, nb, nb, c); g.triS(V(A, a), V(B, b), V(A, b), na, nb, na, c); };
+    for (let i = 0; i < P.length - 1; i++){ const p = P[i], q = P[i + 1];
+      if (open(p) && open(q)){ band(p, q, yb, w0); band(p, q, w1, y1); if (o.empty) band(p, q, w0, w1, T, 0.05); else { band(p, q, w0 - 0.05, w1 + 0.05, COL.bore, 0.42); for (const [y, n] of [[w0, 1], [w1, -1]]) g.quad(V(p, y), V(q, y), V([q[0] - q[2] * 0.42, q[1] - q[3] * 0.42], y), V([p[0] - p[2] * 0.42, p[1] - p[3] * 0.42], y), T, [0, n, 0]); } } else band(p, q, yb, y1);
+      const zi = p => step ? Math.min(p[1], zc) : hz(x0 + dir * p[0], y1) - 0.1; g.mat = [MK.DECK, 0, 0.8, 1]; g.quad(V(p, y1), V(q, y1), V([q[0], zi(q)], y1), V([p[0], zi(p)], y1), C.pn.deckCol(x0), [0, 1, 0]); g.mat = [MK.PLAIN, 0, 0.6, 1];
+      if (!step){ const u = r => { const x = -0.9 + (r[0] + 0.9) * 0.3; return V([x, hz(x0 + dir * x, 0.9) - 0.03], 0.9); }, a = u(p), b = u(q), nn = [p[2] * dir * 0.7, -0.8, p[3] * sd]; g.quad(V(p, yb), V(q, yb), b, a, T, nn); } }
+    if (o.empty) continue;
+    g.with(M4.mul(M4.T(x0, 3.95, zc * sd), M4.Ry(dir > 0 ? -sd * 0.12 : Math.PI + sd * 0.12)), () => { g.cyl(0, -0.78, 0, 0.98, 0.98, 1.56, 26, T); g.box(0.95, -0.36, 0, 0.1, 0.72, 0.62, COL.bore); for (const e of [1, -1]) g.with(M4.Ry(e * 0.62), () => g.box(0.97, 0.08, 0, 0.05, 0.24, 0.24, COL.bore)); SEC_CASEMATES.ru_c120.b.forEach(([a, b, r0, r1]) => g.tube([a, 0, 0], [b, 0, 0], r0, r1, 14, 'metalgun', false)); g.tube([5.31, 0, 0], [5.33, 0, 0], 0.105, 0.105, 12, 'metalgun'); g.tube([5.331, 0, 0], [5.34, 0, 0], 0.06, 0.06, 10, COL.bore); }); }
+  C.out.casemateX.push(x0); }
+const ggGun = (C, f, z, y, yaw, o) => ggBay(C, f, yaw > 90 ? -1 : 1, o);
+// bays, meters from the stem of 1915: found again in the photographs of 1915, 1934 and 1946
+const GG_BAYS = [[34.2, 1, {out:0.85}], [46.6, 1], [69, 1], [79.5, 1], [105, -1], [112.8, -1], [142, -1], [153, -1, {step:true}]];
+const ggCas = (r, list) => list.map(k => { const [s, d, o] = GG_BAYS[k]; return [ggF(r)(s), 1, 3.95, d > 0 ? 7 : 173, Object.assign({draw:ggGun}, o)]; });
+// ---- small shared pieces
+// smooth pipe through horizontal ellipses: q = [x, y, half length, half width]
+function ggSweep(g, Q, tag, n = 36){ for (let i = 0; i < Q.length - 1; i++){ const a = Q[i], b = Q[i + 1], sl = clamp((a[2] - b[2]) / Math.max(0.1, b[1] - a[1]), -1, 1), P = (q, t) => [q[0] + Math.cos(t) * q[2], q[1], Math.sin(t) * q[3]], N = t => [Math.cos(t), sl - Math.cos(t) * (b[0] - a[0]) / Math.max(0.1, b[1] - a[1]), Math.sin(t) * a[2] / a[3]]; for (let k = 0; k < n; k++){ const s = k / n * 6.28319, t = (k + 1) / n * 6.28319; g.triS(P(a, s), P(a, t), P(b, t), N(s), N(t), N(t), tag); g.triS(P(a, s), P(b, t), P(b, s), N(s), N(t), N(s), tag); } } }
+const ggTub = (K, f, z, y, r, hh, o = {}) => { K.drum(f, z, y - (o.drop || 0.5), y, r * (o.cone || 0.6), r, {seg:30, tag:o.tag || 'super', bottom:true}); K.C.g.with(M4.T(K.X(f), y, z), () => splinterShield(K.C.g, r, hh, 0, Math.PI * 2, 32, o.tag || 'super')); };
+// director post KDP-6: round house on a trainable ring with a 6 m rangefinder through it
+const ggDirector = (K, f, z, y, s = 1, len = 6) => { const g = K.C.g, x = K.X(f), T = 'super'; g.cyl(x, y, z, 1.35 * s, 1.35 * s, 0.35, 28, T); g.cyl(x, y + 0.35, z, 1.7 * s, 1.62 * s, 1.7 * s, 30, T, {bottom:true}); g.cyl(x, y + 0.35 + 1.7 * s, z, 1.62 * s, 0.7 * s, 0.3, 30, T); g.tube([x, y + 1.35 * s, z - len / 2], [x, y + 1.35 * s, z + len / 2], 0.27, 0.27, 14, T); for (const e of [1, -1]){ g.box(x, y + 1.35 * s - 0.36, z + e * (len / 2 - 0.15), 0.72, 0.72, 0.5, T); g.box(x + 0.37, y + 1.35 * s - 0.15, z + e * (len / 2 - 0.15), 0.03, 0.3, 0.3, COL.glass); } g.box(x + 1.66 * s, y + 1.15, z, 0.1, 0.3, 1.5 * s, COL.bore); };
+// anchor recess of the clipper bow: dark pocket with the anchor lying in it
+function ggPocket(C, f, y, sd, r){ const {g, h, L, st} = C, n = 26, P = (a, q, e) => { const u = Math.cos(a) * r * 0.78 * q, v = Math.sin(a) * r * 1.15 * q, ff = f - u / L, yy = y + v; return [xOf(ff, L) + endOffset(1 - ff, yy, h, st), yy, (sectionZ(1 - ff, yy, h, st) + e) * sd]; };
+  for (let k = 0; k < n; k++){ const a = k / n * 6.28319, b = (k + 1) / n * 6.28319; g.tri(P(0, 0, 0.03), P(a, 1, 0.03), P(b, 1, 0.03), COL.bore, [0, 0, sd]); g.quad(P(a, 1, 0.05), P(b, 1, 0.05), P(b, 1.1, 0.05), P(a, 1.1, 0.05), 'hull', [0, 0, sd]); } stocklessAnchor(C, f, y + 0.35, sd, 0.95, 0.15); }
+const GG_CANVAS = hex('#93978f'); Geo.KIND.set(GG_CANVAS, [MK.CANVAS, 0, 0.95, 1]); // bridge screens of 1934, little lighter than the paint in the photograph
+// round hawse with a heavy lip (1915)
+function ggHawse(C, f, y, sd){ const {g, h, L, st} = C, at = (q, v) => [xOf(q, L) + endOffset(1 - q, v, h, st), v, sectionZ(1 - q, v, h, st) * sd], p = at(f, y), q = at(f + 0.01, y), a = Math.atan2(Math.abs(q[2]) - Math.abs(p[2]), p[0] - q[0]); g.with(M4.mul(M4.T(...p), M4.mul(M4.Ry(sd * a), M4.Rx(sd * Math.PI / 2))), () => { g.cyl(0, -0.3, 0, 1.0, 0.84, 0.45, 26, 'hull', {ez:0.8}); g.cyl(0, 0.15, 0, 0.62, 0.62, 0.03, 22, COL.bore, {ez:0.8}); }); }
+// hull fittings all three versions share: rows of scuttles, discharge pipes, rubbing line, the two shafts a side are under water
+function ggSides(K, C, r){ const {g, gd, h, L, st} = C, F = ggF(r), at = (s, y, e, sd) => { const f = F(s); return [xOf(f, L) + endOffset(1 - f, y, h, st), y, (sectionZ(1 - f, y, h, st) + e) * sd]; }, near = s => GG_BAYS.some(([q, d]) => d > 0 ? s > q - 1.8 && s < q + 6.6 : s < q + 1.8 && s > q - 6.6);
+  for (const sd of [1, -1]){ for (let s = r ? 20 : 12; s < 151; s += 3.1) if (!near(s)){ const p = at(s, 4.35, 0.02, sd); gd.with(M4.mul(M4.T(...p), M4.Rx(sd * Math.PI / 2)), () => { gd.cyl(0, -0.02, 0, 0.23, 0.23, 0.05, 12, 'hull', {top:false}); gd.cyl(0, 0, 0, 0.18, 0.18, 0.01, 12, COL.glass); }); }
+    for (let s = 2; s < 176; s += 3){ const a = at(s, 2.5, 0.05, sd), b = at(s + 3, 2.5, 0.05, sd); g.tube(a, b, 0.07, 0.07, 6, 'hull', false); } // top of the main belt, seen as a line in every photograph
+    for (const s of [62, 88, 97, 121, 129]) for (let k = 0; k < 2; k++) g.tube(at(s, 0.3 + k * 1.1, 0.06, sd), at(s, 1.4 + k * 1.1, 0.06, sd), 0.12, 0.12, 7, 'hull', false);
+    for (let s = 157; s < 176; s += 3.4){ const w = lerpTab(GG_UP, s); gd.with(M4.mul(M4.T(K.X(F(s)), 4.7, (w + 0.03) * sd), M4.Rx(sd * Math.PI / 2)), () => gd.cyl(0, 0, 0, 0.19, 0.19, 0.03, 12, COL.glass)); } } }
+function ggDeck(K, C, r, war){ const F = ggF(r), s0 = r ? 4 : 0, f = s => F(s);
+  cvDeckGear(K, C, {chains:[[[f(7), 1.7], [f(19), 1.35], [f(25), 1.5, 0.3]], [[f(7), -1.7], [f(19), -1.35], [f(25), -1.5, 0.3]]], pipes:[[f(7), 1.7], [f(7), -1.7], [f(27.5), 1.6], [f(27.5), -1.6]], caps:[[f(20.5), 2.4], [f(20.5), -2.4], [f(172), 0, 0.8]], bitts:[f(12), f(30), f(62), f(122), f(140)],
+    hatches:[[f(24), 0, 1.7, 1.5], [f(31.5), 4.8, 1.4, 1.2], [f(31.5), -4.8, 1.4, 1.2], [f(84.5), 5.2, 2.2, 1.6], [f(84.5), -5.2, 2.2, 1.6], [f(101.5), 3.6, 1.8, 1.4], [f(101.5), -3.6, 1.8, 1.4], [f(122), 5.5, 2, 1.5], [f(122), -5.5, 2, 1.5], [f(161), 0, 2.2, 1.6], [f(167), 0, 1.6, 1.3]], drums:[[f(15), 3.1, 0.5, 0.8], [f(15), -3.1, 0.5, 0.8], [f(156), 5.2, 0.5, 0.8], [f(156), -5.2, 0.5, 0.8]]});
+  const {g, h} = C; for (const [s, z, k] of [[36.5, 7.6, 0.8], [56, 8.6, 1], [67, 7.8, 1], [87, 7.9, 1.05], [99.5, 7.2, 1.05], [121, 9, 0.9], [139.5, 7.5, 0.9]]) for (const e of [1, -1]){ const x = K.X(f(s)), y = walkAt(f(s), h, z); g.cyl(x, y, e * z, 0.36 * k, 0.33 * k, 1.05 * k, 14, 'super', {top:false}); g.cyl(x, y + 0.95 * k, e * z, 0.62 * k, 0.6 * k, 0.22 * k, 18, 'super', {bottom:true}); g.cyl(x, y + 1.17 * k, e * z, 0.6 * k, 0.2 * k, 0.16 * k, 18, 'super'); K.keep(f(s), z, 0.8); } }
+// round funnel with hoops, and the brigade's colored band of 1912-17
+const GG_BAND = {red:'#a3282a', blue:'#2f4f86'};
+function ggFunnel(K, C, s, r, rad, y1, o = {}){ const f = ggF(r)(s), x = K.X(f), g = C.g; K.funnel(f, 5.6, y1, rad, rad, {hoops:o.hoops, rim:[0.1, 0.32], pipes:o.pipes, plats:o.plats}); if (o.band && GG_BAND[o.band]){ g.cyl(x, y1 - 2.35, 0, rad + 0.045, rad + 0.045, 1.15, 40, hex(GG_BAND[o.band]), {top:false}); } }
+const ggBoatsBare = (K, L, col = null) => { for (const [s, z, len, b, k, F] of L){ K.boats(F(s), z, 6.75, len, b, k, 0, col); K.keep(F(s), z, len / 2); } };
+// deckhouse doors, ready-use lockers, hose reels, winches, skylights and cable reels along the upper deck; places are ESTIMATES, only the kinds are usual
+function ggFittings(K, C, F, S, war){ const {g, h} = C, T = 'super', Y = (s, z) => walkAt(F(s), h, z), two = fn => { for (const e of [1, -1]) fn(e); };
+  const locker = (s, z, l, w, hh) => two(e => { const x = K.X(F(s)), y = Y(s, z); g.box(x, y, e * z, l, hh, w, T); g.box(x, y + hh, e * z, l + 0.08, 0.06, w + 0.08, T); for (const q of [-0.3, 0.3]) g.box(x + q * l, y + hh * 0.55, e * (z + w / 2 + 0.02), 0.08, 0.14, 0.04, COL.dark); K.keep(F(s), z, Math.max(l, w) * 0.6); });
+  const reel = (s, z) => two(e => { const x = K.X(F(s)), y = Y(s, z) + 0.62; for (const q of [-0.45, 0.45]){ g.tube([x, y, e * z + q], [x, y, e * z + q + 0.06], 0.5, 0.5, 18, T); g.box(x, y - 0.62, e * z + q * 1.25, 0.12, 0.7, 0.08, T); } g.tube([x, y, e * z - 0.42], [x, y, e * z + 0.42], 0.3, 0.3, 18, COL.rope, false); K.keep(F(s), z, 0.8); });
+  const winch = (s, z) => two(e => { const x = K.X(F(s)), y = Y(s, z); g.box(x, y, e * z, 1.5, 0.12, 1.9, T); g.box(x - 0.35, y + 0.12, e * z, 0.55, 0.7, 0.9, T); g.tube([x + 0.25, y + 0.62, e * z - 0.7], [x + 0.25, y + 0.62, e * z + 0.7], 0.26, 0.26, 18, COL.metal); for (const q of [-0.95, 0.75]) g.tube([x + 0.25, y + 0.62, e * z + q], [x + 0.25, y + 0.62, e * z + q + 0.2], 0.4, 0.4, 18, COL.metal); K.keep(F(s), z, 1.2); });
+  const cowl = (s, z, k0) => two(e => { const k = k0 * 0.72; const x = K.X(F(s)), y = Y(s, z), r = 0.34 * k; g.cyl(x, y, e * z, r * 1.2, r * 1.15, 0.12, 18, T); g.cyl(x, y, e * z, r, r, 1.35 * k, 18, T, {top:false}); const A = k2 => { const a = k2 / 5 * 1.45; return [x + Math.sin(a) * 0.5 * k - 0.0, y + 1.35 * k + (1 - Math.cos(a)) * 0.0 + Math.sin(a) * 0.45 * k, r * (1 + k2 * 0.13)]; }; for (let q = 0; q < 5; q++){ const a = A(q), b = A(q + 1); g.tube([a[0], a[1], e * z], [b[0], b[1], e * z], a[2], b[2], 18, T, false); } const t = A(5); g.tube([t[0], t[1], e * z], [t[0] + 0.12 * k, t[1] + 0.02, e * z], t[2] * 1.05, t[2] * 1.05, 20, T); g.tube([t[0] + 0.121 * k, t[1] + 0.02, e * z], [t[0] + 0.13 * k, t[1] + 0.02, e * z], t[2] * 0.92, t[2] * 0.92, 18, COL.dark); K.keep(F(s), z, 0.9); });
+  S.forEach((s, k) => { locker(s, 11 - (s > 125 ? 1.1 : 0), 1.3, 0.75, 0.95); if (k % 2) reel(s + 1.9, 10.6 - (s > 125 ? 1.2 : 0)); else locker(s + 2.1, 6.6, 1.0, 0.7, 0.8); });
+  winch(102.2, 7.4); winch(138.4, 4.6); winch(29.4, 3.4); cowl(68.2, 5.2, 1.15); cowl(87.6, 5.4, 1.25); cowl(99.4, 4.6, 1.25); cowl(120, 6.2, 1.1); cowl(66.4, 9.2, 0.95); cowl(140.6, 3.4, 0.95);
+  for (const [s, z] of [[27, 5.6], [40, 9.4], [83.4, 8.2], [103.4, 9.6], [119, 4.2], [157.6, 3.2]]) two(e => { const x = K.X(F(s)), y = Y(s, z); g.box(x, y, e * z, 1.5, 0.5, 1.1, T); g.quad([x - 0.75, y + 0.5, e * z - 0.55], [x + 0.75, y + 0.5, e * z - 0.55], [x + 0.75, y + 0.85, e * z], [x - 0.75, y + 0.85, e * z], T, [0, 1, -0.5]); g.quad([x - 0.75, y + 0.5, e * z + 0.55], [x + 0.75, y + 0.5, e * z + 0.55], [x + 0.75, y + 0.85, e * z], [x - 0.75, y + 0.85, e * z], T, [0, 1, 0.5]); for (const q of [-0.4, 0, 0.4]) for (const u of [-1, 1]) g.with(M4.mul(M4.T(x + q, y + 0.69, e * z + u * 0.28), M4.Rx(u * 0.566)), () => g.cyl(0, 0, 0, 0.13, 0.13, 0.03, 12, COL.glass)); K.keep(F(s), z, 1); });
+  // small deck plates over the bunkers, awning stanchions along the edge, drip strips over the scuttles, rungs on the funnels
+  for (let s = 58; s < 128; s += 3.6) two(e => { const z = 7.4 + (Math.round(s * 10) % 3) * 0.9; if (S.some(q => Math.abs(q - s) < 1.6)) return; g.cyl(K.X(F(s)), Y(s, z), e * z, 0.36, 0.34, 0.06, 20, T); g.cyl(K.X(F(s)), Y(s, z) + 0.06, e * z, 0.12, 0.12, 0.03, 10, COL.metal); });
+  for (let s = 30; s < 151; s += 5.2) two(e => { if (GG_BAYS.some(([q]) => Math.abs(q - s) < 1.4)) return; const z = C.deckEdge(F(s)) - 0.32, x = K.X(F(s)), y = edgeAt(F(s), h); g.cyl(x, y, e * z, 0.11, 0.09, 0.14, 10, T); g.cyl(x, y + 0.14, e * z, 0.05, 0.04, 2.1, 8, T); });
+  for (let s = 20; s < 151; s += 3.1) two(e => { const f = F(s), z = sectionZ(1 - f, 4.68, h, C.st) + 0.03, x = K.X(f); if (GG_BAYS.some(([q, d]) => d > 0 ? s > q - 2 && s < q + 6.8 : s < q + 2 && s > q - 6.8)) return; for (let k = 0; k < 6; k++){ const a = 0.35 + k * 0.407, b = a + 0.407; g.tube([x + Math.cos(a) * 0.36, 4.38 + Math.sin(a) * 0.32, z * e], [x + Math.cos(b) * 0.36, 4.38 + Math.sin(b) * 0.32, z * e], 0.032, 0.032, 5, 'hull', false); } });
+  for (const [s, y1] of [[94, 19]]) for (let k = 0; k < 30; k++) two(e => g.box(K.X(F(s)) + 0.9, 7.4 + k * 0.38, e * 2.52, 0.42, 0.035, 0.1, 'funnel')); for (const s of [38, 60, 97, 121, 137]) two(e => { const z = C.deckEdge(F(s)) - 0.2, x = K.X(F(s)), y = edgeAt(F(s), h) + 0.62; for (let k = 0; k < 14; k++){ const a = k / 14 * 6.2832, b = (k + 1) / 14 * 6.2832; g.tube([x + Math.cos(a) * 0.33, y + Math.sin(a) * 0.33, e * z], [x + Math.cos(b) * 0.33, y + Math.sin(b) * 0.33, e * z], 0.065, 0.065, 7, k % 4 ? COL.white : COL.red, false); } }); // life buoys on the rails
+  // accommodation ladder stowed along the side, boat booms, rungs up the side
+  two(e => { const at = (s, y, q) => { const f = F(s); return [K.X(f), y, (sectionZ(1 - f, y, h, C.st) + q) * e]; }; g.tube(at(130.5, 5.1, 0.25), at(121.5, 4.7, 0.25), 0.16, 0.16, 6, T); g.tube(at(29, 4.9, 0.2), at(20.5, 4.6, 0.2), 0.13, 0.09, 10, T); for (const s of [58.5, 90.5, 124]) for (let k = 0; k < 11; k++){ const p = at(s, 0.9 + k * 0.42, 0.07); g.box(p[0], p[1], p[2], 0.45, 0.04, 0.13, 'hull'); } }); }
+// lattice girder of two chords with bracing
+const ggTruss = (C, p, q, d, r, n, tag = 'super') => { const g = C.g, at = (t, e) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t + e * d, p[2] + (q[2] - p[2]) * t]; g.tube(at(0, 0), at(1, 0), r, r, 8, tag, false); g.tube(at(0, 1), at(1, 1), r, r, 8, tag, false); for (let k = 0; k < n; k++) g.tube(at(k / n, k % 2), at((k + 1) / n, (k + 1) % 2), r * 0.6, r * 0.6, 6, tag, false); };
+
+// ---- June 1915 ----
+function ggBuild15(K, C, d){ const {g, gd, I, L, h} = C, F = ggF(0), X = K.X, T = 'super', D = 5.68, two = fn => { for (const e of [1, -1]) fn(e); }, P = l => l.map(([s, z]) => [X(F(s)), z]), band = d.look.ggBand || 'red', line = (a, b, r, t = 'mast', r2 = r) => K.line([F(a[0]), a[1], a[2]], [F(b[0]), b[1], b[2]], r, t, r2);
+  ggSides(K, C, 0); ggDeck(K, C, 0);
+  ggHawse(C, F(8.6), 4.1, 1); ggHawse(C, F(4.8), 4.1, 1); ggHawse(C, F(6.4), 4.1, -1); stocklessAnchor(C, F(4.8), 3.7, 1, 0.85, 0.2); stocklessAnchor(C, F(6.4), 3.7, -1, 0.85, 0.2);
+  // torpedo nets: rolled along a shelf at the top of the belt, booms triced up against the side
+  { const at = (s, y, e, sd) => { const f = F(s); return [xOf(f, L) + endOffset(1 - f, y, h, C.st), y, (sectionZ(1 - f, y, h, C.st) + e) * sd]; }; two(sd => { for (let s = 24; s < 164; s += 3.5){ const a = at(s, 2.72, 0.32, sd), b = at(s + 3.5, 2.72, 0.32, sd); if (GG_BAYS.some(([q, k]) => s + 3.5 > q - (k > 0 ? 1.6 : 6.4) && s < q + (k > 0 ? 6.4 : 1.6) && s < 150)) continue; g.tube(a, b, 0.17, 0.17, 10, 'hull', false); for (const t of [0.3, 0.68]) g.tube([0, 1, 2].map(q => a[q] + (b[q] - a[q]) * t), [0, 1, 2].map(q => a[q] + (b[q] - a[q]) * (t + 0.03)), 0.195, 0.195, 12, COL.wire, false); for (const t of [0.15, 0.5, 0.85]) g.box(a[0] + (b[0] - a[0]) * t, 2.44, a[2] + (b[2] - a[2]) * t - sd * 0.12, 0.12, 0.1, 0.55, 'hull'); } for (let k = 0; k < 13; k++){ const s = 26 + k * 10.6; g.tube(at(s, 0.75, 0.16, sd), at(s + 9.4, 2.2, 0.2, sd), 0.1, 0.075, 8, 'hull'); I.rod(at(s + 9.4, 2.2, 0.2, sd), at(s + 5, 5.5, 0.1, sd), 0.02, COL.wire); } }); }
+  // ---- conning tower, canvas-screened bridges round and behind it, rangefinder on top
+  K.drum(F(52.8), 0, D, 14.1, 1.85, 1.85, {tag:'ct', seg:48}); K.ring(F(52.8), 0, 13.45, 0.18, 1.87); K.drum(F(52.8), 0, 14.1, 14.45, 1.85, 1.4, {tag:'ct', seg:48});
+  K.house(K.pl([[F(54.6), 1.5], [F(55.3), 2.5], [F(61), 2.5]]), D, 8.85, {pitch:1.8}); two(e => gd.box(X(F(58.6)), D + 0.1, e * 2.53, 0.8, 1.8, 0.08, COL.dark));
+  K.plat(P([[53.6, 3.4], [54.6, 4.2], [60.8, 4.2], [61.4, 3.3]]), 9.1, {screen:'steel', hh:1.25}); K.house(K.pl([[F(55), 2.3], [F(60.6), 2.3]]), 9.1, 11.35, {win:true, wh:0.65});
+  const B = P([[48.6, 1.6], [49.2, 3.1], [51, 4.6], [53.2, 6.9], [56.2, 6.9], [57, 4.6], [60.6, 4.2]]); K.plat(B, 11.55, {screen:'steel', hh:1.45, wood:true}); two(e => { for (const [s, z] of [[50.5, 4], [54.6, 6.5], [59.8, 3.9]]) g.cyl(X(F(s)), D, e * z, 0.1, 0.1, 11.45 - D, 10, T, {top:false}); line([51.5, 9.4, e * 2.3], [54.6, 11.4, e * 6.2], 0.08, T); });
+  K.house(K.pl([[F(55.4), 1.1], [F(56), 1.75], [F(59.6), 1.75]]), 11.55, 13.95, {win:true, wh:0.75, wy:0.62});
+  const U = P([[56.2, 2.2], [57, 4.1], [60.4, 4.1], [61, 2.6]]); K.plat(U, 14.05, {screen:'steel', hh:1.05}); K.lights(F(59.4), 3.1, 14.05, 1.2, 1.0); K.lights(F(50.6), 3.9, 11.55, 0.8, 0.7);
+  K.drum(F(52.8), 0, 14.4, 14.8, 1.4, 2.5, {seg:34, bottom:true}); g.with(M4.T(X(F(52.8)), 14.8, 0), () => splinterShield(g, 2.5, 1.1, 0, Math.PI * 2, 34)); K.rf(F(52.8), 0, 14.8, 6.0, 0, 1.0); two(e => g.box(X(F(52.8)), 15.0, e * 1.75, 1.0, 1.1, 1.9, T, {tx:0.7, tz:0.85}));
+  g.cyl(X(F(57.0)), 14.05, 1.6, 0.18, 0.15, 1.05, 12, COL.brass); two(e => { txStair(C, [X(F(62.2)), D, e * 3.3], [X(F(59.4)), 9.05, e * 3.3], 0.65); txStair(C, [X(F(60.4)), 9.1, e * 2.9], [X(F(58.0)), 11.5, e * 2.9], 0.6); });
+  C.bTop = 11.55; C.wingY = 11.55; C.wingX = X(F(54.6)); C.wing = 13; C.bridgeEye = [X(F(49.4)), 13.3, 0]; K.keep(F(56), 0, 7);
+  // ---- foremast: one pole with a small covered top, close ahead of the funnel
+  const mast = (s, y0, yt, y1, r) => { line([s, y0, 0], [s, yt, 0], r, 'mast', r * 0.72); line([s, yt - 0.5, 0], [s, y1, 0], r * 0.42, 'mast', 0.05); };
+  mast(58, D, 31, 45.8, 0.55); K.drum(F(58), 0, 29.4, 30.1, 0.4, 1.25, {tag:'mast', seg:28, bottom:true}); K.drum(F(58), 0, 30.1, 31.2, 1.25, 1.3, {tag:'mast', seg:30}); for (let k = 0; k < 8; k++){ const a = k / 8 * 6.283; g.tube([X(F(58)) + Math.cos(a) * 1.25, 31.1, Math.sin(a) * 1.25], [X(F(58)) + Math.cos(a) * 1.25, 32, Math.sin(a) * 1.25], 0.04, 0.04, 5, 'mast', false); } K.drum(F(58), 0, 32, 32.35, 1.45, 0.5, {tag:'mast', seg:28, bottom:true});
+  K.yard(F(57.7), 29.6, 7.2, 0.13); K.yard(F(57.7), 18.6, 8.7, 0.14, {quiet:true}); K.yard(F(58), 41.6, 3.8, 0.07, {quiet:true}); two(e => { line([57.7, 29.6, e * 6.8], [58, 31.5, e * 0.3], 0.02, COL.wire); line([57.7, 18.4, e * 8.2], [58, 22.4, 0], 0.025, COL.wire); for (const [s, z] of [[62.5, 5.6], [65.5, 6.4], [55.5, 6.2]]) I.rod([X(F(58)), 27.4, 0], [X(F(s)), D, e * z], 0.028, COL.wire); for (let k = 0; k < 4; k++) I.rod([X(F(57.7)), 27.6, e * (2.4 + k * 1.2)], [X(F(59.5)), 14, e * (2.6 + k * 0.35)], 0.016, COL.rope); });
+  C.foreTop = 45.4; C.xfo = X(F(58)); C.stackX = C.xfo;
+  // ---- funnels: round, a colored brigade band near the top; the after one has a gallery and stands on a square casing
+  const pipe = (y, a) => [[a, 7, y, 0.17], [-a, 7, y, 0.17]];
+  K.loft(K.rect(F(61.2), F(66), 2.5), D, 7.1, T); ggFunnel(K, C, 63.7, 0, 2.38, 19.5, {hoops:[0.3, 0.55, 0.8], band, pipes:pipe(19.8, 2.5)});
+  K.loft(K.rect(F(90.6), F(97.4), 3.4), D, 7.2, T); ggFunnel(K, C, 94, 0, 2.62, 19.4, {hoops:[0.2, 0.62, 0.8], band, pipes:pipe(19.7, 0.45), plats:[[10.7, 1.15]]}); for (let k = 0; k < 10; k++){ const a = k / 10 * 6.283; g.tube([X(F(94)) + Math.cos(a) * 2.62, 9.3, Math.sin(a) * 2.62], [X(F(94)) + Math.cos(a) * 3.6, 10.7, Math.sin(a) * 3.6], 0.06, 0.06, 5, T, false); } K.lights(F(94), 3.2, 10.9, Math.PI / 2, 0.7);
+  // ---- mainmast against the after conning tower, four searchlights on a ring
+  mast(130.6, D, 21.6, 35, 0.42); K.drum(F(130.6), 0, 20.6, 21.3, 0.35, 1.2, {tag:'mast', seg:24, bottom:true}); railing(I, circPts(X(F(130.6)), 21.3, 0, 1.15, 10), 0.95, 'detail', true); K.yard(F(130.6), 21.1, 6.2, 0.11); K.yard(F(130.6), 31, 3.8, 0.07, {quiet:true});
+  K.drum(F(130.6), 0, 14.7, 14.95, 1.2, 3.1, {seg:32, bottom:true}); railing(I, circPts(X(F(130.6)), 14.95, 0, 3.0, 20), 1.0, 'detail', true); for (const a of [0.75, 2.4, -0.75, -2.4]) K.light(F(130.6 - Math.cos(a) * 2.15), Math.sin(a) * 2.15, 14.95, a, 1.0); two(e => { for (const s of [128.6, 132.6]) line([130.6, 12.6, e * 0.3], [s, 14.75, e * 1.9], 0.07, T); for (const [s, z] of [[135, 6], [126, 6.5]]) I.rod([X(F(130.6)), 20.4, 0], [X(F(s)), D, e * z], 0.028, COL.wire); });
+  K.drum(F(136), 0, D, 12.2, 1.85, 1.85, {tag:'ct', seg:48}); K.drum(F(136), 0, 11.9, 12.2, 1.9, 2.6, {seg:40, bottom:true}); g.with(M4.T(X(F(136)), 12.2, 0), () => splinterShield(g, 2.6, 1.15, 0, Math.PI * 2, 34)); K.drum(F(136), 0, 12.2, 13.0, 1.7, 1.6, {tag:'ct', seg:32}); K.ring(F(136), 0, 11.4, 0.17, 1.87); K.rf(F(136), 0, 13.0, 3.4, 0, 0.7);
+  K.house(K.rect(F(128.4), F(133.6), 2.3), D, 8.1, {pitch:1.7}); K.drum(F(133), 0, 8.1, 10, 0.55, 0.55, {seg:16}); K.keep(F(132.5), 0, 4.6); C.mainTop = 35; C.xm = X(F(130.6));
+  // ---- two derricks aft, topped up, and the boats
+  for (const [s, t, z, y] of [[103.6, 108.2, 6.6, 14.2], [139.6, 144.4, 5.6, 14.4]]){ line([s, D, z], [t, y, z], 0.2, T, 0.12); g.cyl(X(F(s)), D, z, 0.42, 0.36, 0.7, 16, T); I.rod([X(F(t)), y, z], s < 110 ? [X(F(96)), 14.5, 2.2] : [X(F(130.6)), 19.6, 0], 0.03, COL.wire); I.rod([X(F(t)), y, z], [X(F(t)), y - 3.4, z], 0.022, COL.wire); g.box(X(F(t)), y - 3.8, z, 0.26, 0.45, 0.22, COL.dark); K.keep(F(s), Math.abs(z), 0.9); }
+  ggFittings(K, C, F, [56, 63, 90, 98, 119, 127, 133]);
+  ggBoatsBare(K, [[88.6, 9.4, 12.2, 3.0, 'pinnace', F], [100.4, 9.9, 9.6, 2.5, 'cutter', F], [122.6, 9.6, 10.4, 2.6, 'pinnace', F], [132.8, 9.0, 8.5, 2.2, 'cutter', F]]);
+  K.put('ru_a76l', [[F(163.5), 0, null, {yaw:Math.PI}]]); K.keep(F(163.5), 0, 1.5); }
+
+// ---- August 1934 and June 1944: the rebuilt ship ----
+function ggBuild34(K, C, d, war){ const {g, gd, I, L, h} = C, F = ggF(1), X = K.X, T = 'super', D = 5.68, two = fn => { for (const e of [1, -1]) fn(e); }, P = l => l.map(([s, z]) => [X(F(s)), z]), line = (a, b, r, t = 'mast', r2 = r) => K.line([F(a[0]), a[1], a[2]], [F(b[0]), b[1], b[2]], r, t, r2), rd = (s0, s1, w, dp, bk) => K.round(F(s0), F(s1), w, dp, bk);
+  ggSides(K, C, 1); ggDeck(K, C, 1, war); two(e => ggPocket(C, F(13.5), 3.9, e, 1.95));
+  { const x = X(0.1605) + 0.02, w = C.deckEdge(0.1605); g.quad([x, D, -w], [x, D, w], [x, 6.24, w * 0.99], [x, 6.24, -w * 0.99], T, [-1, 0, 0]); two(e => txStair(C, [x - 1.1, D, e * 4.4], [x - 0.1, 6.2, e * 4.4], 0.8)); } // step at the end of the new forecastle
+  // ---- forward tower: conning tower, deckhouse, two glazed bridges, conical control level, platform, then the stem
+  K.drum(F(52.8), 0, D, 11.4, 1.85, 1.85, {tag:'ct', seg:48}); K.ring(F(52.8), 0, 10.7, 0.17, 1.87); K.house(K.pl([[F(54.2), 2.0], [F(54.9), 3.3], [F(62.6), 3.3]]), D, 9.4, {pitch:1.9}); two(e => { gd.box(X(F(58)), D + 0.1, e * 3.33, 0.85, 1.85, 0.08, COL.dark); for (const [s, z] of [[50.6, 3.6], [54.5, 4.7], [60.5, 4.5]]) g.cyl(X(F(s)), D, e * z, 0.12, 0.12, 5, 9.7, T, {top:false}); });
+  K.plat(rd(53.2, 62.4, 4.3, 2.2), 9.45, {screen:'steel', hh:0.95});
+  const lev = (y, s0, w, hw) => { const o = rd(s0, 61.8, w, 4.0); K.loft(o, y - 0.18, y, T, {bottom:true, deck:true}); K.loft(o, y - 0.1, y + 1.35, war ? T : GG_CANVAS, {top:null}); K.loft(o.map(([x, z]) => [x - 0.07, Math.max(0, z - 0.07)]), y, y + 1.35, T, {top:null}); const i = rd(s0 + 0.9, 61.6, w - 0.8, 3.6); K.loft(i, y, y + hw, T); K.panes(i, y + 1.42, 0.78, 0.95, {fill:0.72}); for (let k = 0; k < 9; k++){ const q = o[Math.min(o.length - 1, k)]; two(e => q[1] > 0.1 && g.tube([q[0], y, e * q[1]], [q[0], y + hw, e * q[1]], 0.05, 0.05, 6, T, false)); } two(e => { for (const s of [54.5, 57, 59.5]) g.tube([X(F(s)), y, e * w], [X(F(s)), y + hw, e * w], 0.05, 0.05, 6, T, false); }); };
+  lev(11.4, 49.2, 4.45, 2.45); lev(13.9, 49.4, 4.4, 2.45); { const o = rd(49.3, 61.9, 4.5, 4.0); K.loft(o, 16.3, 16.5, T, {bottom:true, deck:true}); K.rail(o, 16.5); }
+  ggTub(K, F(52.4), 0, 16.95, 2.75, 1.05, {drop:0.5, cone:0.9}); K.rf(F(52.4), 0, 16.95, 4.2, 0, 0.8);
+  { const c0 = rd(53.8, 61.6, 3.7, 3.4), c1 = c0.map(([x, z]) => [X(F(57.8)) + (x - X(F(57.8))) * 0.66, z * 0.64]); for (let i = 0; i < c0.length - 1; i++) two(e => { const n = k => { const a = c0[Math.max(0, k - 1)], b = c0[Math.min(c0.length - 1, k + 1)]; return [Math.abs(a[1] - b[1]) + 0.01, 0.8, Math.abs(a[0] - b[0]) * e]; }, v = (p, y) => [p[0], y, p[1] * e]; g.triS(v(c0[i], 16.4), v(c0[i + 1], 16.4), v(c1[i + 1], 20.3), n(i), n(i + 1), n(i + 1), T); g.triS(v(c0[i], 16.4), v(c1[i + 1], 20.3), v(c1[i], 20.3), n(i), n(i + 1), n(i), T); }); const a = c0[c0.length - 1], b = c1[c1.length - 1]; g.quad([a[0], 16.4, -a[1]], [a[0], 16.4, a[1]], [b[0], 20.3, b[1]], [b[0], 20.3, -b[1]], T, [-1, 0.2, 0]); K.panes(c1.map(([x, z]) => [x + 0.25, z + 0.3]), 19.4, 0.2, 0.9, {fill:0.6}); }
+  const pf = K.pl([[F(52.8), 1.2], [F(53.6), 2.6], [F(55.4), 3.6], [F(61.4), 3.6], [F(62.4), 2.4]]); K.plat(pf, 20.75, {fascia:0.5}); two(e => { ggTub(K, F(55.2), e * 3.3, 20.8, 1.15, 1.15, {drop:0.9}); });
+  // stem with its searchlight pods and the fire-control top
+  K.drum(F(57.6), 0, 20.1, 29, 1.7, 1.35, {tag:T, seg:36}); two(e => { const pod = (s, z, y, r, hh) => { K.drum(F(s), e * z, y - 1.2, y, r * 0.55, r, {seg:26, bottom:true}); g.with(M4.T(X(F(s)), y, e * z), () => splinterShield(g, r, hh, 0, Math.PI * 2, 28)); }; pod(55.7, 1.75, 25.7, 1.35, 1.45); K.light(F(55.7), e * 1.75, 25.75, e * 0.5, 1.2); pod(58.9, 2.35, 25.7, 1.3, 1.45); K.light(F(58.9), e * 2.35, 25.75, e * 1.8, 1.2); g.box(X(F(56.6)), 23.1, e * 1.6, 2.3, 1.6, 1.6, T, {tx:0.9}); gd.box(X(F(55.45)) + 0.03, 23.9, e * 1.6, 0.05, 0.4, 1.0, COL.glass); });
+  K.yard(F(58.4), 28.2, 8.4, 0.12); K.yard(F(58.2), 25.2, 6.2, 0.1, {quiet:true}); two(e => { line([58.4, 28.2, e * 8], [57.8, 29.3, e * 1.6], 0.05, 'mast'); line([58.2, 25.2, e * 5.8], [57.8, 23.6, e * 1.5], 0.06, 'mast'); for (let k = 0; k < 5; k++) I.rod([X(F(58.4)), 28.1, e * (3.4 + k)], [X(F(60.6)), 21.8, e * (2.4 + k * 0.25)], 0.016, COL.rope); });
+  const top = K.pl([[F(53.9), 0.9], [F(54.4), 2.0], [F(55.6), 2.9], [F(58.6), 2.9], [F(60.4), 1.9]]); K.loft(top.map(([x, z]) => [X(F(57.3)) + (x - X(F(57.3))) * 0.62, z * 0.6]), 28.1, 29.05, T, {taper:1.5, top:null, bottom:true}); K.loft(top, 29, 30.45, T, {bottom:true}); K.loft(K.pl([[F(57.5), 2.0], [F(60.3), 2.0]]), 30.4, 32.3, T); K.panes(top, 29.95, 0.24, 1.0, {fill:0.55}); ggDirector(K, F(56.2), 0, 30.45, 1.0, 6);
+  if (war){ line([59.9, 30.4, 0], [60.3, 40.6, 0], 0.17, 'mast', 0.07); K.yard(F(60.1), 36, 2.6, 0.06, {quiet:true}); two(e => I.rod([X(F(60.2)), 37, 0], [X(F(59.4)), 32.3, e * 1.9], 0.025, COL.wire)); C.foreTop = 40.4; if (K.C.d.radar.includes('uk279')) K.radar('uk279', F(60.3), 38, {up:0}); } else { line([59.6, 32.2, 0], [59.6, 36.6, 0], 0.07, 'mast', 0.04); C.foreTop = 36.4; }
+  C.xfo = X(F(58)); C.stackX = X(F(59.6)); C.bTop = 13.9; C.wingY = 16.5; C.wingX = X(F(56)); C.wing = 8.6; C.bridgeEye = [X(F(49.7)), 15.75, 0]; K.keep(F(56), 0, 7);
+  two(e => { txStair(C, [X(F(64)), D, e * 3.9], [X(F(61.2)), 9.4, e * 3.9], 0.65); K.line([F(61.9), 9.5, e * 3.0], [F(61.9), 20.6, e * 3.0], 0.07, COL.metal); });
+  // ---- forward funnel, bent sharply aft away from the tower
+  { const Q = [[63.8, 5.6, 2.3, 2.3], [63.8, 11.6, 2.3, 2.3], [63.95, 12.4, 2.4, 2.3], [64.4, 13.3, 2.62, 2.28], [65.1, 14.3, 2.9, 2.26], [70.8, 22.5, 3.15, 2.22]].map(([s, y, a, b]) => [X(F(s)), y, a, b]); ggSweep(g, Q, 'funnel', 40); const t = Q[5], q = Q[4]; ggSweep(g, [[t[0] + 0.15, t[1] - 0.35, t[2] + 0.1, t[3] + 0.1], [t[0], t[1] + 0.02, t[2] + 0.12, t[3] + 0.12]], 'funnel', 40); g.cyl(t[0], t[1] - 0.12, 0, t[2] * 0.95, t[2] * 0.95, 0.02, 36, COL.bore, {ez:t[3] / t[2]}); for (let k = -2; k <= 2; k++) I.rod([t[0] + k * 0.95, t[1] + 0.03, -Math.sqrt(1 - k * k / 9.2) * 2.1], [t[0] + k * 0.95, t[1] + 0.03, Math.sqrt(1 - k * k / 9.2) * 2.1], 0.045, COL.dark);
+    for (const u of [0.2, 0.45, 0.7]){ const m = k => q[k] + (t[k] - q[k]) * u; ggSweep(g, [[m(0) + 0.06, m(1) - 0.08, m(2) + 0.07, m(3) + 0.07], [m(0) - 0.06, m(1) + 0.08, m(2) + 0.07, m(3) + 0.07]], 'funnel', 36); } for (const y of [7.6, 9.6, 11.4]) g.cyl(X(F(63.8)), y, 0, 2.37, 2.37, 0.13, 36, 'funnel'); two(e => { const a = [X(F(66.2)), 11.8, e * 1.2], b = [t[0] - 2.7, 22.0, e * 1.2]; g.tube([a[0], 6, a[2]], a, 0.12, 0.12, 8, 'funnel', false); g.tube(a, b, 0.12, 0.12, 8, 'funnel'); C.out.steamPipes.push(b); for (const s of [63.6, 65.4]) line([61.7, s < 64 ? 13 : 16.5, e * 2.4], [s, s < 64 ? 12.6 : 15.6, e * 2.1], 0.08, T); });
+    C.out.funnelTops.push([t[0], t[1], 0, 2.6]); }
+  // ---- after funnel: straight and plain
+  K.loft(K.rect(F(90.8), F(97.2), 3.2), D, 7.0, T); ggFunnel(K, C, 94, 1, 2.62, 19.5, {hoops:[0.16, 0.3, 0.44, 0.58, 0.72, 0.86], pipes:[[0.4, 7, 19.8, 0.17], [-0.4, 7, 19.8, 0.17], [2.6, 7, 19.4, 0.12]]}); two(e => { g.box(X(F(94)), 7.0, e * 2.75, 1.5, 2.2, 0.35, T); gd.box(X(F(94)), 7.9, e * 2.94, 0.9, 0.7, 0.04, COL.glass); });
+  // ---- mainmast, moved forward in the rebuild, and the after tower
+  line([123, D, 0], [123, 27.6, 0], 0.52, 'mast', 0.34); line([123, 27, 0], [123, 36.8, 0], 0.16, 'mast', 0.05); ggTub(K, F(123), 0, 20.6, 1.65, 1.05, {drop:0.7, tag:'mast'}); K.drum(F(123), 0, 25.7, 26.2, 0.6, 1.25, {tag:'mast', seg:26, bottom:true}); K.drum(F(123), 0, 26.2, 28, 1.25, 1.25, {tag:'mast', seg:28}); K.ring(F(123), 0, 27.4, 0.3, 1.27); K.yard(F(123), 25.5, 7.6, 0.11); K.yard(F(123), 30, 4.4, 0.07, {quiet:true}); two(e => { line([123, 25.5, e * 7.2], [123, 28, e * 0.5], 0.03, COL.wire); I.rod([X(F(123)), 25, 0], [X(F(117.5)), D, e * 8.5], 0.03, COL.wire); }); C.mainTop = 36.8; C.xm = X(F(123));
+  { K.house(K.pl([[F(127.6), 1.6], [F(128.4), 2.6], [F(135), 2.6]]), D, 19.0, {pitch:2.1}); K.drum(F(137), 0, D, 13.2, 1.85, 1.85, {tag:'ct', seg:48}); K.ring(F(137), 0, 12.5, 0.17, 1.87); K.drum(F(137), 0, 13.2, 17.4, 1.2, 1.2, {seg:26});
+    const lv = (y, a, b, w, bk) => K.plat(K.pl([[F(a), w * 0.55], [F(a + 1), w], [F(b), w]].concat([[F(b + bk * 0.5), w * 0.86], [F(b + bk), w * 0.35]])), y, {screen:'steel', hh:1.05, fascia:0.2}); lv(10.6, 129.5, 137.4, 3.3, 2.6); lv(13.4, 128, 137.6, 3.5, 2.8); lv(16.4, 126.6, 137.4, 3.4, 3); lv(19.1, 126.2, 136.4, 3.3, 2.6); ggDirector(K, F(131.6), 0, 19.6, 1.05, 6); if (!war) K.lights(F(136.6), 2.3, 13.4, 2.2, 0.95); K.lights(F(128.6), 2.4, 16.4, 1.3, 0.95); K.keep(F(132.5), 0, 6);
+    if (war){ for (const [y, w, hh] of [[18.9, 1.9, 1.5], [16.0, 1.5, 1.0]]){ const q = K.pl([[F(121.6), w * 0.8], [F(122.4), w], [F(127), w]]); K.loft(q, y - 0.3, y, T, {bottom:true}); K.loft(q, y, y + hh - 0.3, T, {top:null}); K.loft(q.map(([x, z]) => [x - 0.07, z - 0.07]), y, y + hh - 0.3, T, {top:null}); } line([123.2, 14, 0], [126.6, 18.4, 0], 0.12, T); }
+    two(e => txStair(C, [X(F(125.4)), D, e * 2.2], [X(F(129.4)), 10.55, e * 2.2], 0.65)); }
+  if (!war) two(e => { // two lattice crane frames a side, standing beside the tower and reaching forward and outboard
+      for (const [s, z, ts, tz] of [[131.4, 5.8, 122.2, 5.8], [131.2, 3.1, 121.8, 3.1]]){ const R = y => [X(F(s)), y, e * z], tip = [X(F(ts)), 19.4, e * tz], el = [X(F(s - 0.3)), 11.6, e * (z + 0.1)]; ggTruss(C, R(D), R(18.4), 0, 0.17, 1); g.tube(R(D), R(18.6), 0.2, 0.17, 10, T, false); g.tube([X(F(s + 1.5)), D, e * (z - 0.6)], [X(F(s + 0.2)), 16.8, e * z], 0.15, 0.13, 8, T, false); for (let k = 0; k < 7; k++) g.tube([X(F(s + 1.5 - k * 0.18)), D + 0.6 + k * 1.55, e * (z - 0.6 + k * 0.08)], R(D + 1.4 + k * 1.6), 0.06, 0.06, 5, T, false);
+        g.tube(R(18.4), tip, 0.17, 0.15, 9, T); g.tube(el, tip, 0.19, 0.15, 10, T, false); const at = t => [R(18.4)[0] + (tip[0] - R(18.4)[0]) * t, 18.4 + (tip[1] - 18.4) * t, R(18.4)[2] + (tip[2] - R(18.4)[2]) * t], lo = t => el.map((v, k) => v + (tip[k] - v) * t); for (let k = 0; k < 6; k++){ g.tube(at(k / 6), lo((k + 0.6) / 6.6), 0.075, 0.075, 6, T, false); g.tube(lo((k + 0.6) / 6.6), at((k + 1) / 6), 0.06, 0.06, 6, T, false); }
+        g.box(tip[0], tip[1] - 0.3, tip[2], 1.0, 0.95, 0.95, COL.dark); I.rod(tip, [tip[0], 13.5, tip[2]], 0.035, COL.wire); g.box(tip[0], 12.9, tip[2], 0.35, 0.6, 0.3, COL.dark); K.keep(F(s), z, 1.4); } });
+  else two(e => { // curved cranes from the unfinished cruiser Petropavlovsk, stowed raised and pointing aft beside the tower
+      const z = 6.6, Q = [[124.8, 7.4, z], [126.2, 11.2, z], [128.2, 14.8, z], [131, 17.9, z], [134.8, 20, z], [139.4, 21.4, z - 0.3]].map(([s, y, w]) => [X(F(s)), y, e * w]); g.cyl(X(F(124.8)), D, e * z, 1.25, 1.1, 0.9, 28, T); g.cyl(X(F(124.8)), 6.5, e * z, 1.0, 0.95, 1.6, 26, T); g.box(X(F(124.0)), 6.8, e * z, 1.5, 1.7, 1.7, T); for (let k = 0; k < Q.length - 1; k++){ const a = Q[k], b = Q[k + 1], r = 0.62 - k * 0.06, q = r - 0.06; g.tube(a, b, r, q, 4, T); if (k) g.tube([a[0], a[1], a[2]], [a[0] + 0.01, a[1] + 0.01, a[2]], r + 0.03, r + 0.03, 4, T); } const t = Q[5]; g.tube([t[0], t[1], t[2] - 0.35], [t[0], t[1], t[2] + 0.35], 0.4, 0.4, 14, COL.metal); I.rod(t, [t[0], 16.5, t[2]], 0.03, COL.wire); g.box(t[0], 15.9, t[2], 0.34, 0.6, 0.3, COL.dark); K.keep(F(124.8), z, 1.8); });
+  // ---- boats, davits, paravanes
+  ggBoatsBare(K, war ? [[99.4, 9.6, 9.6, 2.5, 'cutter', F], [120.5, 10.2, 9, 2.4, 'cutter', F]] : [[88.8, 9.4, 12.2, 3.0, 'pinnace', F], [99.6, 9.9, 9.6, 2.5, 'cutter', F], [122.4, 9.8, 11, 2.7, 'pinnace', F], [133.4, 9.3, 8.5, 2.2, 'cutter', F]], hex('#7b8385'));
+  two(e => { for (const s of [86.2, 91]){ line([s, D, e * 11.6], [s, 8.6, e * 11.6], 0.11, COL.metal); line([s, 8.6, e * 11.6], [s, 9.2, e * 12.7], 0.09, COL.metal); } g.with(M4.T(X(F(31)), D + 0.75, e * 8.2), () => { g.tube([-1.7, 0, 0], [-0.9, 0, 0], 0.12, 0.36, 12, T); g.tube([-0.9, 0, 0], [0.9, 0, 0], 0.36, 0.36, 12, T); g.tube([0.9, 0, 0], [1.7, 0, 0], 0.36, 0.08, 12, T); g.box(0.2, -0.1, 0, 0.7, 0.08, 2.1, T); for (const q of [-0.8, 0.8]) g.box(q, -0.75, 0, 0.14, 0.45, 0.7, COL.wood); }); K.keep(F(31), 8.2, 1.9); });
+  ggFittings(K, C, F, [66, 90, 98, 118.5, 127, 139.5], war);
+  // ---- light guns
+  if (!war){ C.turretDrawn = {ru_a76l:6}; K.put('ru_45', [[F(60.8), 3.2, 16.52], [F(129.2), 2.5, 19.12]]); }
+  else { C.turretDrawn = {ru_a76:6, ru_37:6}; const ledge = 3.27; two(e => { const x = X(F(160.6)); g.cyl(x, ledge, e * 8.5, 1.5, 1.5, 0.12, 26, T); });
+    K.put('ru_a76t', [[F(160.6), 8.5, ledge + 0.1, {yaw:null}], [F(16.5), 0, null, {yaw:0}]].map(q => q[3].yaw == null ? [q[0], q[1], q[2]] : q)); K.keep(F(16.5), 0, 2); K.put('ru_37q', [[F(164.5), 0, null, {yaw:Math.PI}]]); K.keep(F(164.5), 0, 2.2);
+    K.put('ru_37', [[F(60.2), 3.4, 16.52], [F(60.6), 2.6, 20.77], [F(135.4), 2.4, 16.42], [F(137.2), 2.0, 13.42], [F(110), 8.6, null]]); K.put('ru_12', [[F(137.6), 1.9, 10.62], [F(54.6), 2.6, 9.47]]); K.put('ru_12t', [[F(128), 2.4, 19.12]]); K.put('ru_12q', [[F(66.8), 5.6, null]]); K.rafts(F(134), 3.05, 7.4, 1); K.rafts(F(59.6), 3.75, 7.2, 1); }
+}
+// ways below for the crew: estimates, on clear deck near the drawn hatches; no deck plan of her was found
+const ggAccess = r => ({below:[[24.5, 2.8], [33.5, 7.6], [62, 9.2], [70, 9.5], [96, 7.6], [106, 8.6], [114, 8.6], [130, 7.6], [144, 8.6], [166, 2.6]].flatMap(([s, z]) => [[ggF(r)(s), z], [ggF(r)(s), -z]]), doors:[], gang:[]});
+const GGM = (snap, o) => Object.assign({ownFd:true, ownDeck:true, ownBoom:true, trueBox:true, bags:false, tb:[6.35, 6.35, 6.35, 6.35], lanes:[0.27, 0.8], when:d => snap === d.meta.snap || !['1915', '1934', '1944'].includes(d.meta.snap)}, o);
+SHIP_MODELS.gangut = {
+ '1915':GGM('1915', {access:ggAccess(0), hull:ggHull(0), tur:{id:'ru305'}, zone:[ggF(0)(49), ggF(0)(66), 5, 9.0], gaff:[ggF(0)(131), 22.5, 4.0, 25.5], cas:ggCas(0, [0, 1, 2, 3, 4, 5, 6, 7]), build:ggBuild15}),
+ '1934':GGM('1934', {access:ggAccess(1), hull:ggHull(1), tur:{id:'ru305', set:{drape:hex('#858a87')}}, onTurret:ggTurret34, zone:[ggF(1)(49), ggF(1)(67), 5, 9.4], gaff:[ggF(1)(123.6), 21.4, 4.0, 24.6], cas:ggCas(1, [0, 1, 2, 3, 4, 5, 6, 7]), build:(K, C, d) => ggBuild34(K, C, d, false)}),
+ '1944':GGM('1944', {access:ggAccess(1), hull:ggHull(1), tur:{id:'ru305', set:{drape:hex('#6f736e')}}, onTurret:ggTurret44, zone:[ggF(1)(49), ggF(1)(67), 5, 9.4], gaff:[ggF(1)(123.6), 21.4, 4.0, 24.6], cas:ggCas(1, [0, 1, 2, 3, 6]), build:(K, C, d) => { for (const k of [4, 5, 7]){ const [s, e, o] = GG_BAYS[k]; ggBay(C, ggF(1)(s), e, Object.assign({}, o, {empty:true})); } ggBuild34(K, C, d, true); }})};
+
 SHIP_MODELS.bayern = {
  '1916':{ownFd:true, ownDeck:true, ownBoom:true, trueBox:true, access:BYD_ACCESS, hull:{plan:BY_PLAN, fine:0.28, bow:'set', rk:-0.16, uk:0.3, sr:0.03, pipe:0, anch:0, noBelt:true, scut:[], jack:7,
    dk:[[0, 7.5], [0.13, 6.9], [0.147, 6.88], [0.172, 4.5 - 0.2 * 0.004 / 0.627], [0.795, 4.3], [1, 4.6]], fc:{y:BY_HI, pts:BY_WALL.pts, roof:BY_WALL0}},
@@ -14804,6 +15097,7 @@ addTurret('ng16_1920', {name:'41 cm twin, Nagato as built', navy:'JP', year:1920
 addTurret('ng16_tosa', {name:'41 cm twin, Tosa class (Nagato 1936)', navy:'JP', year:1935, gun:'jp16_45', n:[2], size:[[12.6, 10.1]], dia:[10.5], drawn:true, t:[1020], tEst:true, el:[43, 43], src:NWP + 'WNJAP_161-45_3ns.php (one weight for both turrets); sizes from the plan of Kaga and Tosa, 1918', mount:NG_MOUNT_T, on:ngJacket});
 addTurret('it305', {name:'305 mm triple and twin, Cavour class as built', navy:'IT', year:1915, gun:'it12_46', n:[3, 2], size:[[10.4, 9.9], [9.7, 8.9]], dia:[9.9, 9.9], t:[681, 508], el:[20, 20], src:NWP + 'WNIT_12-46_m1909.php', mount:{gh:'cv', plan:'rect', drape:hex('#23262a'), face:0.32, side:0.04, chamf:0.1, rear:'flat', hoods:'none', low:0.86, rR:4.95, gsp:2.29, trunX:1.7, muz:0.74, br:0.86}});
 addTurret('it320', {name:'320 mm triple and twin, Cavour class rebuilt', navy:'IT', year:1937, gun:'it126', n:[3, 2], size:[[10.4, 9.9], [9.7, 8.9]], dia:[9.9, 9.9], t:[745, 548], el:[27, 27], src:NWP + 'WNIT_126-44_m1934.php', mount:{gh:'cv', plan:'rect', drape:hex('#23262a'), face:0.32, side:0.04, chamf:0.1, rear:'flat', hoods:'none', low:0.88, rR:4.95, gsp:2.29, trunX:1.7, muz:0.74, br:0.86}, on:cvTurret37});
+addTurret('ru305', {name:'305 mm triple, Gangut class', navy:'RU', year:1914, gun:'ru12_52', n:[3], size:[[11.5, 9.9]], dia:[9.2], t:[780], el:[25, 40], src:NWP + 'WNRussian_12-52_m1907.php (weight; the 40 degree version was only on Sevastopol); outline from Brassey’s 1912, barbette and barrel spacing measured on it and on a photograph', mount:GG_MOUNT});
 addTurret('fr305', {name:'305 mm twin, Courbet class', navy:'FR', year:1913, gun:'fr12_45', n:[2], size:[[9.9, 8.8]], dia:[8.6], t:[561], el:[12, 23], src:NWP + 'WNFR_12-45_m1906.php', mount:CB_MOUNT});
 addTurret('us14_triple', {name:'14-inch/45 triple, Pennsylvania class', navy:'US', year:1916, gun:'us14_45', n:[3], size:[[12.2, 9.6]], dia:[9.5], t:[743], el:[15, 30], src:'claude/research-pennsylvania.md (725 to 760 t; shape of 1944)', mount:PA_MOUNT});
 addTurret('us14_50', {name:'14-inch/50 triple, New Mexico and Tennessee classes', navy:'US', year:1917, gun:'us14_50', n:[3], size:[[12.6, 10.3]], dia:[9.7], t:[null], el:[15, 30], src:'claude/research-tennessee.md (no weight found; shape of 1944)', mount:TN_MOUNT(3)});
@@ -14885,6 +15179,7 @@ const SEC_CASEMATES = {
   uk_c55:{name:'5.5-inch, as in Hood', sh:1.1, port:'square', b:[[0.5, 2.5, 0.2, 0.18], [2.5, 5.0, 0.16, 0.125], [5.0, 5.4, 0.125, 0.14]], bore:0.07},
   jp_c6:{name:'15 cm 41st Year, as in Kong\u014d', sh:1.22, port:'oval', b:[[0.9, 2.2, 0.2, 0.185], [2.2, 4.1, 0.165, 0.14], [4.1, 5.95, 0.135, 0.105], [5.95, 6.2, 0.125, 0.125]], bore:0.076},
   de_c15:{name:'15 cm L/45, as in Derfflinger', sh:1.22, port:'square', b:[[1.1, 1.75, 0.25, 0.22], [1.75, 3.3, 0.185, 0.165], [3.3, 5.0, 0.15, 0.115], [5.0, 5.25, 0.115, 0.145]], bore:0.075},
+  ru_c120:{name:'120 mm, as in Gangut', sh:1.15, port:'square', b:[[0.9, 2.1, 0.185, 0.17], [2.1, 3.9, 0.145, 0.12], [3.9, 5.2, 0.115, 0.085], [5.15, 5.32, 0.105, 0.105]], bore:0.06},
   it_c120:{name:'120 mm, as in Cavour', sh:1.15, port:'oval', b:[[0.9, 2.0, 0.175, 0.165], [2.0, 3.7, 0.145, 0.125], [3.7, 5.75, 0.115, 0.085], [5.7, 5.92, 0.115, 0.115]], bore:0.06},
   fr_c138:{name:'138.6 mm, as in Courbet', sh:1.1, port:'oval', b:[[0.4, 1.6, 0.22, 0.2], [1.6, 3.4, 0.165, 0.145], [3.4, 6.4, 0.125, 0.095], [6.35, 6.6, 0.125, 0.125]], bore:0.069}
 };
@@ -15140,7 +15435,7 @@ function paintTab(d){
   for (const k in MARK_DEF) if (lk[k] == null) lk[k] = lookOf(d, k);
   const nf = SC.built ? SC.built.funnelTops.length : d.deck.funnels;
   h += `<h4>Clocks, awards and rings</h4>` + (ownMarks(d) ? '<div class=note>This version’s range clocks and turret scales come from photos of her and are part of the model.</div>' : sel('look.clock', 'Range clocks', CLOCKS, false) + sel('look.scale', 'Bearing scales on turrets', SCALES, false)) + sel('look.eTur', 'Gunnery “E” on turrets', ETUR, false) + (lk.eTur !== 'none' ? rng('look.eBars', 'Repeat bars under the “E”', 0, 3, 1, intS) : '')
-    + sel('look.eFun', '“E” on the funnel', EFUN, false) + rng('look.rings', 'White funnel rings', 0, 3, 1, intS) + (lk.rings > 0 && nf > 1 ? rng('look.ringF', 'Ringed funnel, from the bow', 1, nf, 1, intS) : '')
+    + sel('look.eFun', '“E” on the funnel', EFUN, false) + rng('look.rings', 'White funnel rings', 0, 3, 1, intS) + (lk.rings > 0 && nf > 1 ? rng('look.ringF', 'Ringed funnel, from the bow', 1, nf, 1, intS) : '') + (d.meta.template === 'gangut' && d.year < 1925 ? sel('look.ggBand', 'Brigade band on the funnels', [{v:'red', label:'Red: 1st Battleship Brigade'}, {v:'blue', label:'Blue: 2nd Battleship Brigade'}, {v:'none', label:'None'}], false) : '')
     + `<details class="mk"><summary>What these marked</summary><p>Range clocks showed the ship’s gun range to the ships ahead and astern, and turret scales showed the bearing. Navies used them from the First World War. Texas still had her after clock in June 1940.</p><p>The Navy painted a white “E” on turrets for gunnery from 1906, and awarded others for engineering. Repeat bars came in about 1938. Letter sizes here are estimates.</p><p>French battleships wore white rings from 1914: how many showed the division, and which funnel showed the ship’s place in line. In July 1925 Courbet had two on her after funnel.</p></details>`;
   if (rows){ h += `<h3>Worn by ${esc(T ? T.name : 'this ship')}</h3><div class="pr">` + rows.map(([w, v, dk, fd, l, tp, mk], i) => { const on = lk.camo === v && lk.deck === dk && Math.abs((lk.fade || 0) - fd) < 0.01 && lk.tops === (tp || 'none') && ['clock', 'rings'].every(k => lk[k] === ((mk || {})[k] != null ? mk[k] : defOf(d, k)));
       return `<button data-paint="${i}" aria-pressed="${on}"><span class="pd">${esc(w)}</span><span>${esc(l)}</span>${thumbs(byV(CAMO, v), fd)}</button>`; }).join('') + `</div><div class="note">${esc(PAINT_NOTE[d.meta.template])}</div>`; }
@@ -15162,6 +15457,7 @@ const SHELLS = {
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
   fr12_45:[432, 783], fr134:[555, 794], fr13_50:[560, 870], fr15_45:[884, 830],
   de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820],
+  ru12_52:[470.9, 762], ru12_52m:[470.9, 762], // m: the same shell, served faster after the 1931-34 rebuild
   it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850]
 };
 const CD_M = [[0, 0.120], [0.7, 0.120], [0.9, 0.140], [1.0, 0.380], [1.2, 0.400], [1.5, 0.360], [2.0, 0.300], [2.5, 0.262], [3.0, 0.240], [4.0, 0.225]];
@@ -15868,7 +16164,7 @@ function renderTab(){
   if (ST.tab === 'sens'){
     h += `<h3>Fire control</h3>` + sel('fc.level', 'Fire-control system', FC_LEVELS, false) + sel('fc.rf', 'Rangefinder base length', RANGEFINDERS, true);
     h += `<h3>Radar</h3>`;
-    const rv = RADARS.filter(r => d.radar.includes(r.v) || !r.hide && (r.nation === d.nation || d.foreign));
+    const rv = RADARS.filter(r => d.radar.includes(r.v) || !r.hide && (r.nation === d.nation || d.foreign || ggLend(r, d)));
     h += rv.length ? rv.map(r => { const av = available(r, d), on = d.radar.includes(r.v);
       return `<label class="chk"><input type="checkbox" data-radar="${r.v}" ${on ? 'checked' : ''} ${!av.ok && !on ? 'disabled' : ''}> ${esc(r.label)} <span class="note" style="margin:0">${r.year}${!av.ok ? ' · ' + (av.why === 'foreign' ? 'foreign' : 'not yet') : ''}</span></label>`; }).join('') : `<div class="note">This navy fitted no radar of its own on battleships. Allow foreign equipment on the Start tab to fit British or American sets.</div>`;
     h += `<h3>Aircraft</h3>` + sel('air.plane', 'Floatplane', PLANES, false) + rng('air.count', 'Aircraft carried', 0, 4, 1, intS) + sel('air.cat', 'Catapult', CATAPULTS, false);
@@ -15927,7 +16223,7 @@ function renderTab(){
 }
 function renderHeader(){
   $('#dname').value = ST.d.meta.name; $('#dname').readOnly = !!LN.on;
-  const t = tagInfo(); const el = $('#tag'); el.textContent = t.t; el.className = 'tag ' + t.cls; $('#cls').textContent = `${ST.d.meta.cls} · ${byV(NATIONS, ST.d.nation).navy} · `;
+  const t = tagInfo(); const el = $('#tag'); el.textContent = t.t; el.className = 'tag ' + t.cls; $('#cls').textContent = `${ST.d.meta.cls} · ${ggNavy(ST.d.nation, ST.d.year)} · `;
   $('#undo').disabled = !ST.undo.length || undoOff(); $('#redo').disabled = !ST.redo.length || undoOff();
 }
 function renderStrip(){
@@ -15962,6 +16258,7 @@ function applyField(el){
   let v = t === 'num' ? Number(el.value) : t === 'bool' ? el.checked : el.value;
   beginEdit(); set(ST.d, k, v); if (k === 'sec.type') delete ST.d.sec.nudge; if (/^main\.(gun|n|elev|tur)$/.test(k)) settleTurret(k);
   if (k === 'nation' && !ST.d.meta.template){ ST.d.meta.cls = 'Custom design'; }
+  if (k === 'year') ggRename(ST.d);
   if (k === 'air.cat' && v === 'none'){ ST.d.air.count = 0; }
 }
 function wireEvents(){
@@ -17876,11 +18173,12 @@ W.run(apply);return{P,W,C}}
 return {SHIPS, refit:refitScene, launch(D,Q){ key=Q.key; scene(D,Q); return {P,W,notes:`<h3>What is known about this launch</h3><p class="note">${Q.known}</p><h3>What is made up</h3><p class="note">${Q.made}</p><h3>The yard</h3><p class="note">${Q.place}</p>`}; }};
 }
 // ---------- Shipyard screen: launch day and refits, played with the ship on the table ----------
-const YARD_OF = {US:'texas', UK:'warspite', JP:'kongo', IT:'cavour', DE:'bayern', FR:'courbet'};
+const YARD_OF = {US:'texas', UK:'warspite', JP:'kongo', IT:'cavour', DE:'bayern', FR:'courbet', RU:'courbet'};
 // Ships with a researched launch. Six more, with full texts, are in SHIPS inside yardKit. Add new ones here.
 const LAUNCHES = {
   nevada:{key:'texas', t:'USS Nevada', keel:[1912,11,4], launch:[1914,7,11], comm:[1916,3,11], yard:'Fore River Shipbuilding, Quincy, Massachusetts', src:['https://en.wikipedia.org/wiki/USS_Nevada_(BB-36)','Wikipedia, USS Nevada'], more:'Eleanor Anne Seibert, niece of Governor Tasker Oddie, christened her.', place:'She was built at Quincy, Massachusetts. The yard shown is Newport News, which stands in for every American yard.'},
   kirishima:{key:'kongo', t:'Kirishima', keel:[1912,3,17], launch:[1913,12,1], comm:[1915,4,19], yard:'Mitsubishi, Nagasaki', src:['https://en.wikipedia.org/wiki/Japanese_battleship_Kirishima','Wikipedia, Kirishima'], place:'She was built by Mitsubishi at Nagasaki. The scene shown stands in for every Japanese yard.'},
+  gangut:{key:'courbet', look:{camo:'ru_ww1'}, t:'Gangut', keel:[1909,6,16], launch:[1911,10,20], comm:[1915,1,11], yard:'Admiralty Works, Saint Petersburg', src:['https://en.wikipedia.org/wiki/Russian_battleship_Gangut_(1911)','Wikipedia, Gangut'], more:'It does not describe the ceremony.', place:'She was built at the Admiralty Works in Saint Petersburg. The yard shown is Lorient in France, which stands in for every Russian yard.'},
   fuso:{key:'kongo', t:'Fusō', keel:[1912,3,11], launch:[1914,3,28], comm:[1915,11,8], yard:'Kure Naval Arsenal', src:['https://en.wikipedia.org/wiki/Japanese_battleship_Fus%C5%8D','Wikipedia, Fusō'], place:'She was built at Kure. The scene shown stands in for every Japanese yard.'},
   seydlitz:{key:'bayern', look:{camo:'de_imp2'}, t:'Seydlitz', keel:[1911,2,4], launch:[1912,3,30], comm:[1913,5,22], yard:'Blohm & Voss, Hamburg', src:['https://en.wikipedia.org/wiki/SMS_Seydlitz','Wikipedia, SMS Seydlitz'], more:'The cavalry general Karl Wilhelm Heinrich von Kleist christened her.', place:'She was built in Hamburg. The yard shown is Kiel, which stands in for every German yard.'},
   colorado:{key:'texas', t:'USS Colorado', keel:[1919,5,29], launch:[1921,3,22], comm:[1923,8,30], yard:'New York Shipbuilding, Camden, New Jersey', src:['https://www.history.navy.mil/research/histories/ship-histories/danfs/c/colorado-iii.html','Naval History and Heritage Command, Colorado III'], more:'Mrs. M. Melville sponsored her.', place:'She was built at Camden. The yard shown is Newport News, which stands in for every American yard.'},
@@ -17930,7 +18228,10 @@ const LAUNCH_BY_NAVY = {
   JP:{c:{ball:1, cord:1, bunt:1}, w:[[0,'A decorated ball hangs under the bow.'],[.4,'The name is read out.'],[.66,'The cord on the table is cut.']]},
   IT:{c:{clergy:1, bottle:1, ribbon:1, name:'sparkling wine', trumpet:1, smoke:1, bunt:1}, w:[[0,'The bishop and his clergy are on the stand with the guests.'],[.4,'The sponsor takes the bottle, which hangs on a ribbon.'],[.62,'It shatters on the bow, to applause.'],[.82,'A trumpet call, and the props come away.']]},
   DE:{c:{guard:1, speech:1, bottle:1, name:'champagne', cloth:1, hats:1, bunt:1}, w:[[0,'An honor guard forms up. The ship’s name is still covered.'],[.3,'A guest of honor gives the speech.'],[.62,'The bottle breaks, and the name is uncovered.']]},
-  FR:{c:{axe:1, chains:1, bunt:1}, w:[[0,'Bands play on either side of the stand.'],[.38,'Workers with heavy mallets knock out the wedges and blocks under the hull.'],[.72,'One thick hemp hawser still holds her. Axes are raised.']]}};
+  FR:{c:{axe:1, chains:1, bunt:1}, w:[[0,'Bands play on either side of the stand.'],[.38,'Workers with heavy mallets knock out the wedges and blocks under the hull.'],[.72,'One thick hemp hawser still holds her. Axes are raised.']]},
+  RU:{c:{clergy:1, axe:1, bunt:1}, w:[[0,'Priests hold a service at the bow and bless the ship with holy water.'],[.38,'The order is given, and workers knock away the supports.'],[.72,'The last ropes are cut with axes.']]}};
+// after the Revolution: no clergy. Like the Imperial one this is the general pattern, not a sourced account
+const GG_LAUNCH_SOV = {c:{speech:1, axe:1, bunt:1}, w:[[0,'Workers and sailors fill the yard under red banners.'],[.3,'Speeches come first.'],[.6,'The order is given, and the last supports are knocked away.']]};
 const YD = {kit:null, W:null, P:null, mode:'launch', token:0};
 // ---------- Sound in the shipyard: sound.js makes the noises, this follows the scene's clock ----------
 // A cue is [step, how far into it, what to do]. Cues play only while the scene runs past them; pausing holds everything, and a jump starts clean.
@@ -18009,7 +18310,7 @@ async function yardPlay(){
   } catch (e){ console.error(e); if (me === YD.token) say(window.THREE ? 'This scene could not be drawn in this browser.' : 'The 3D library could not be loaded. Check the connection and try again.'); }
 }
 function yardLaunchText(d, T){
-  const nav = LAUNCH_BY_NAVY[d.nation] || LAUNCH_BY_NAVY.US, own = T && d.meta.name === TPL_REF(T.id, T.snaps[0].s).meta.name, y = d.buildYear, key = YARD_OF[d.nation] || 'texas', name = d.meta.name, bare = name.replace(/^(USS|HMS|SMS|HIJMS|IJN|RN|FS) /, '');
+  const nav = d.nation === 'RU' && d.buildYear >= 1918 ? GG_LAUNCH_SOV : LAUNCH_BY_NAVY[d.nation] || LAUNCH_BY_NAVY.US, own = T && T.snaps.some(q => d.meta.name === TPL_REF(T.id, q.s).meta.name), y = d.buildYear, key = YARD_OF[d.nation] || 'texas', name = d.meta.name, bare = name.replace(/^(USS|HMS|SMS|HIJMS|IJN|RN|FS) /, '');
   const k = own ? LAUNCHES[T.id] : null; if (own && !k && YD.kit.SHIPS[T.id]) return {key:T.id, ...YD.kit.SHIPS[T.id]};
   const base = {t:name, board:bare.toUpperCase().slice(0, 24), key, keel:[y - 3, 11, 1], launch:[y - 1, 1, 15], comm:[y, 7, 1], yard:YD.kit.SHIPS[key].yard.split(',').slice(0, key === 'kongo' ? 1 : 9).join(','), c:nav.c, christen:nav.w, slide:[[0,'The last supports go. She hesitates, then gathers speed.'],[.4,'She runs down the greased ways and plunges in, stern first.'],[.74,'Afloat. The tugs take her in hand.']],
     known:'This ship has no launch on record here, so she gets the ceremony that was usual in her navy.', made:'The dates, the yard and the people.', place:'Each navy has one yard, built from its best-documented photographs. Sizes and positions are estimates.'};

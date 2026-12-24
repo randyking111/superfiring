@@ -15,6 +15,7 @@ const SHELLS = {
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
   fr12_45:[432, 783], fr134:[555, 794], fr13_50:[560, 870], fr15_45:[884, 830],
   de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820],
+  ru12_52:[470.9, 762], ru12_52m:[470.9, 762], // 305 mm/52 Pattern 1907, shell of 1911 (NavWeaps); m: the same shell, served faster after the 1931-34 rebuild
   it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850]
 };
 // Loading (rules 4). Per gun: [load, lo, hi, rate]: seconds from firing to loaded with the barrel at a loading angle; lowest and highest
@@ -29,6 +30,7 @@ const LOADING = {
   fr13_50:[34.3, -5, 15, 6], fr15_45:[36.4, ...ANY, 5.5],
   de12_50:[21.5, 5, 5, 4], de15_45:[17.5, 2.5, 2.5, 5], de11_54:[15.1, 2, 2, 8], de15_52:[25.5, 2.5, 2.5, 6],
   it12_46:[30, ...ANY, 5], it15_50:[43.5, 15, 15, 6],
+  ru12_52:[33.3, -5, 15, 3.5], ru12_52m:[20, -3, 15, 3.5], // 1.8 rounds a minute as built (NavWeaps); 3 after the rebuild, 2 above 15 degrees (alternathistory.ru)
   // ESTIMATES, from the nearest gun of the same navy or general reference
   us12_45:[25, 0, 0, 4], us12_50:[25, 0, 0, 4], us16_45b:[29.2, 5, 5, 12], uk12_50:[40, ...ANY, 3], jp12_45:[40, ...ANY, 3], jp12_50:[40, ...ANY, 3],
   fr12_45:[40, ...ANY, 4], fr134:[34.3, ...ANY, 4], de11_45:[17.5, 5, 5, 4], de11_50:[17.5, 5, 5, 4], it126:[28, 5, 5, 5]
