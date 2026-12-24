@@ -211,8 +211,8 @@ const flashRisk = d => d.nation === 'UK' ? (d.year <= 1916 ? 3.0 : 1.0) : d.nati
 // Surface detection range of each radar against a battleship (m) and whether it can range and spot fall of shot
 const RADAR_SURF = {sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
   jp22:[20000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
-  // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family from Type 79, FuMO 27 from FuMO 23
-  uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true]};
+  // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family and Type 960 from Type 79, FuMO 27 from FuMO 23
+  uk960:[12000, false], uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true]};
 const RADAR_NEW = ['uk274', 'uk277', 'uk279', 'uk279b', 'uk279m', 'de27']; // did nothing under rules 1
 
 // How far (m) each set can direct main guns at a target nobody on board can see. Game values: Mk 8 and Mk 3 fitted to when each
