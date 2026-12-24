@@ -211,8 +211,8 @@ const flashRisk = d => d.nation === 'UK' ? (d.year <= 1916 ? 3.0 : 1.0) : d.nati
 // Surface detection range of each radar against a battleship (m) and whether it can range and spot fall of shot
 const RADAR_SURF = {sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
   jp22:[20000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
-  // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family from Type 79, FuMO 27 from FuMO 23
-  uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true]};
+  // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family and Type 960 from Type 79, FuMO 27 from FuMO 23
+  uk960:[12000, false], uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true]};
 const RADAR_NEW = ['uk274', 'uk277', 'uk279', 'uk279b', 'uk279m', 'de27']; // did nothing under rules 1
 
 // How far (m) each set can direct main guns at a target nobody on board can see. Game values: Mk 8 and Mk 3 fitted to when each
@@ -249,19 +249,19 @@ const SMALL = {
       main:{gun:'sm_de203', n:2, elev:37, rounds:140, turrets:[tur(0.175,0,1), tur(0.245,1,1), tur(0.735,1,-1), tur(0.805,0,-1)]}, armor:{scheme:'inc', belt:83, beltH:3.8, upper:0, deck:32, turret:159, barbette:80, ct:150},
       fc:{level:'fc3', rf:23}, radar:['de23'], deck:{fore:'tower', main:'pole', bridge:'b1940', funnels:1, gap:12, bridgeF:0.31, foreF:0.34, funnelF:0.47, mainF:0.62, boats:4, lights:4}, look:{camo:'de_km', deck:'teak'}},
     torp:{type:'de_g7a', n:12, salvo:6, beam:true}, look:{bow:9, tiers:[[0.36,40,14,3.2],[0.335,20,12,6.2],[0.325,12,9,10.5],[0.62,34,12,3.2],[0.60,14,9,6]], tower:[0.33,4.2,22], funnels:[[0.47,4.4,15,1.5]], masts:[[0.40,30],[0.60,24]], mounts:[[0.40,8.6],[0.47,9],[0.58,8.6]], tubes:[[0.43,3,9.0],[0.55,3,9.0]]}},
-  uk_m:{cls:3, label:'Admiralty M class (destroyer, 1916)', std:914, norm:1000, kn:34, GM:0.75, hp:0.5, rof:10, gap:10, aa:0, fa:0.3, fb:0.7,
+  uk_m:{model:'ddm', cls:3, label:'Admiralty M class (destroyer, 1916)', std:914, norm:1000, kn:34, GM:0.75, hp:0.5, rof:10, gap:10, aa:0, fa:0.3, fb:0.7,
     gun:{cal:4, kg:14.1, mv:722, year:1912, nation:'UK', label:'4-inch QF Mk IV'},
     d:{year:1916, buildYear:1915, nation:'UK', hull:{L:83.3, B:8.1, T:2.6, F:2.4, cb:0.5, build:'light', bulge:0, sheer:0.8}, mach:{boiler:'oil', engine:'turb_dd', shp:25000, shafts:3, fuel:260},
       main:{gun:'sm_uk4', n:1, elev:20, rounds:120, turrets:[tur(0.10,0,1), tur(0.50,0,-1), tur(0.90,0,-1)]}, armor:{scheme:'inc', belt:0, beltH:1, upper:0, deck:0, turret:3, barbette:0, ct:0},
       fc:{level:'fc1', rf:3}, radar:[], deck:{fore:'pole', main:'pole', bridge:'b1914', funnels:3, gap:9, bridgeF:0.22, foreF:0.25, funnelF:0.40, mainF:0.62, boats:2, lights:1}, look:{camo:'uk_ww1', deck:'steel'}},
     torp:{type:'uk_mk2', n:4, salvo:2}, look:{bow:1.5, fcl:[0.26,2.1], tiers:[[0.215,6,5.4,2.3],[0.21,4,4.4,4.4]], funnels:[[0.32,0.95,6.8,1],[0.41,0.95,6.4,1],[0.475,0.95,6.2,1]], masts:[[0.27,16]], tubes:[[0.62,2,0],[0.74,2,0]]}},
-  de_v25:{cls:3, label:'V25 type (torpedo boat, 1916)', std:812, norm:975, kn:33.5, GM:0.7, hp:0.5, rof:12, gap:10, aa:0, fa:0.3, fb:0.7,
+  de_v25:{model:'ddv25', cls:3, label:'V25 type (torpedo boat, 1916)', std:812, norm:975, kn:33.5, GM:0.7, hp:0.5, rof:12, gap:10, aa:0, fa:0.3, fb:0.7,
     gun:{cal:3.465, kg:10, mv:650, year:1912, nation:'DE', label:'8.8 cm SK L/45'},
     d:{year:1916, buildYear:1914, nation:'DE', hull:{L:78.5, B:8.33, T:3.4, F:2.3, cb:0.5, build:'light', bulge:0, sheer:0.8}, mach:{boiler:'oil', engine:'turb_dd', shp:23200, shafts:2, fuel:220},
       main:{gun:'sm_de88', n:1, elev:25, rounds:100, turrets:[tur(0.11,0,1), tur(0.60,0,-1), tur(0.91,0,-1)]}, armor:{scheme:'inc', belt:0, beltH:1, upper:0, deck:0, turret:3, barbette:0, ct:0},
       fc:{level:'fc1', rf:3}, radar:[], deck:{fore:'pole', main:'pole', bridge:'b1914', funnels:2, gap:14, bridgeF:0.24, foreF:0.27, funnelF:0.42, mainF:0.62, boats:2, lights:1}, look:{camo:'de_imp', deck:'steel'}},
     torp:{type:'de_g7', n:6, salvo:3}, look:{bow:1.2, fcl:[0.20,2.0], tiers:[[0.235,5.5,4.8,2.2],[0.235,3.6,3.8,4.0]], funnels:[[0.34,1.15,6.6,1],[0.50,1.15,6.4,1]], masts:[[0.28,17],[0.78,13]], tubes:[[0.68,2,0],[0.80,2,0]]}},
-  us_fletcher:{cls:3, label:'Fletcher class (destroyer, 1944)', std:2083, norm:2540, kn:35, GM:1.0, hp:0.8, rof:15, gap:8, aa:30, fa:0.3, fb:0.7,
+  us_fletcher:{model:'ddfletcher', cls:3, label:'Fletcher class (destroyer, 1944)', std:2083, norm:2540, kn:35, GM:1.0, hp:0.8, rof:15, gap:8, aa:30, fa:0.3, fb:0.7,
     gun:{cal:5, kg:25, mv:792, year:1934, nation:'US', label:'5-inch/38'},
     d:{year:1944, buildYear:1943, nation:'US', hull:{L:114.8, B:12.0, T:4.0, F:3.0, cb:0.5, build:'light', bulge:0, sheer:3.0}, mach:{boiler:'oil_hp', engine:'turb_hp', shp:60000, shafts:2, fuel:490},
       main:{gun:'sm_us538', n:1, elev:45, rounds:100, turrets:[tur(0.125,0,1), tur(0.185,1,1), tur(0.655,1,-1), tur(0.775,1,-1), tur(0.85,0,-1)]}, armor:{scheme:'inc', belt:13, beltH:2, upper:0, deck:13, turret:6, barbette:0, ct:0},
@@ -2510,7 +2510,7 @@ body.bhide .hx>*:not(#hxMsg),body.bhide .bcams,body.bhide .blabels{display:none!
 .hxs{display:flex;justify-content:space-between;gap:8px;color:var(--muted);white-space:nowrap;margin-top:4px}.hxs>:first-child{overflow:hidden;text-overflow:ellipsis}.hxs>:last-child{flex:none}
 .hx .dbar{height:8px;border-radius:4px;margin-top:4px}.hx .dbar.aim{height:4px}.hx .dbar.aim i{background:#f2f4f2}
 .hxg{display:flex;gap:4px;margin-top:4px}.hxg i{flex:1;height:8px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.hxg b{display:block;height:100%;background:#a3afb6}.hxg .ready b{background:#7fd48a}.hxg .train b{background:#f0b54a}.hxg .no{opacity:.4}.hxg .out b{background:#ff8080}
-.hxh .to{white-space:nowrap}body.bfull.bglass .bglassm::before,body.bfull.bglass .bglassm::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}body.bfull.bglass .bglassm::before{width:56px;height:1px;background:linear-gradient(90deg,#fff 36%,transparent 36% 64%,#fff 64%)}body.bfull.bglass .bglassm::after{width:1px;height:56px;background:linear-gradient(#fff 36%,transparent 36% 64%,#fff 64%)}
+.bsoft,.bsoft *{cursor:none!important}.hxh .to{white-space:nowrap}body.bfull.bglass .bglassm::before,body.bfull.bglass .bglassm::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}body.bfull.bglass .bglassm::before{width:56px;height:1px;background:linear-gradient(90deg,#fff 36%,transparent 36% 64%,#fff 64%)}body.bfull.bglass .bglassm::after{width:1px;height:56px;background:linear-gradient(#fff 36%,transparent 36% 64%,#fff 64%)}
 #hxTar .hxn::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--warn);flex:none}
 #hxFleet{left:12px;top:116px;width:232px;max-height:calc(100% - 340px);overflow-y:auto;padding:8px}#hxFleet:empty{display:none}
 #hxFleet h4{display:flex;justify-content:space-between;margin:0 4px 4px;font:600 13px/16px var(--cond);color:var(--muted)}
@@ -3086,7 +3086,7 @@ function aarHTML(){
 const FULL = () => document.body.classList.contains('bfull');
 // The mouse looks around while the pointer is locked; a tap of Ctrl, or Esc, frees it. Left click fires, right click lays the guns on the enemy looked at.
 // Captain's Log and Standard: Tab steps through the enemies too. Full gunnery: she must be in the middle of the binoculars, or marked on the plot.
-// Fire control always works out the lead. Where the pointer cannot be locked (touch, some frames), dragging looks around and clicking a ship picks her.
+// Fire control always works out the lead. Where the browser won't lock the pointer it is hidden and followed instead (softLock). With a free pointer or on a touch screen, dragging looks around and clicking a ship picks her.
 const HARD = S => S.set.gunnery === 'full';
 const SPEEDS = [1, 2, 5, 10, 30];
 const KEYS0 = {fwd:'w', back:'s', left:'a', right:'d', p45:'q', s45:'e', full:'r', gun:'Shift', free:'Control', mark:'x', next:'Tab', s1:'1', s2:'2', cease:'h', s3:'3', s4:'4', s5:'5', s6:'6', s7:'7', s8:'8', s9:'9', s10:'0', prevShip:'[', nextShip:']', orders:'o', ship:'c', log:'l', map:'m', view:'p', names:'v', glass:'b', gaze:'g', pause:' ', slower:'-', faster:'=', mute:'n', screen:'f'};
@@ -3154,12 +3154,16 @@ function gunView(){
 // ---- the mouse as the player's head ----
 const canvas3 = () => $('#view');
 function lockMouse(){
-  if (HX.noLock || HX.locked || !FULL() || BT.ui !== 'run' || BT.replay) return; const c = canvas3(); HX.want = true; if (!c.requestPointerLock) return lockFail('sandbox');
+  if (HX.locked || !FULL() || BT.ui !== 'run' || BT.replay) return; const c = canvas3(); HX.want = true; if (HX.noLock || !c.requestPointerLock) return softLock(true);
   try { const q = c.requestPointerLock(); if (q && q.catch){ HX.prom = true; q.catch(err => lockFail(err && err.message)); } } catch(err){ lockFail(err && err.message); }
 }
-// some frames never allow it; a refusal just after Esc is only the browser's pause
-function lockFail(m){ if (HX.locked) return; HX.want = false; HX.fails = (HX.fails || 0) + 1; if (/sandbox|permission/i.test(m || '') || HX.fails > 3) HX.noLock = true; if (HX.noLock) toast('This window keeps the mouse free: drag to look around, click an enemy to pick her, click her again to fire.', 7000); }
-function freeMouse(keep){ if (!keep) HX.want = false; if (HX.locked) document.exitPointerLock(); }
+// Refused (some frames never allow it, and browsers pause a moment after Esc): hide the pointer, follow its movement, and go on turning at the window's edge
+function lockFail(m){ if (HX.locked) return; if (!/exit/i.test(m || '')) HX.noLock = true; if (HX.want && FULL() && BT.ui === 'run' && !BT.win && !BT.plotBig) softLock(true); }
+function softLock(on){ HX.soft = HX.locked = on; HX.edge = null; document.body.classList.toggle('bsoft', on); BT.lastUI = 0; }
+function edgeAt(e){ const w = innerWidth, h = innerHeight, x = e.clientX < 28 ? -1 : e.clientX > w - 28 ? 1 : 0, y = e.clientY < 12 ? -1 : e.clientY > h - 12 ? 1 : 0; HX.edge = x || y ? [x, y, performance.now()] : null; }
+function edgeTurn(dt){ const q = HX.edge; if (!HX.soft || !q || HX.out && performance.now() - q[2] > 2000) return; HX.nud = 99; HX.nudT = performance.now(); const k = BT.cam === 'bridge' && BT.look.gl ? 500 : 420; lookBy(q[0] * k * dt, q[1] * k * 0.5 * dt); }
+const freeSay = () => toast(`The mouse is free. Click the sea or tap ${keyLabel(HX.keys.free)} to look around again.`);
+function freeMouse(keep){ if (!keep) HX.want = false; if (HX.soft){ softLock(false); if (!keep && FULL() && BT.S && !BT.S.over) freeSay(); } else if (HX.locked) document.exitPointerLock(); }
 function lookBy(dx, dy){
   const k = HX.sens; dx = clamp(dx, -200, 200); dy = clamp(dy, -200, 200);
   if (BT.cam !== 'bridge'){ CAM.goal = null; CAM.yaw += dx * 0.0022 * k; CAM.pitch = clamp(CAM.pitch + dy * 0.0018 * k, CAM.minPitch ?? 0, 1.45); return; }
@@ -3221,7 +3225,7 @@ function hxDo(a, e){
   else if (a === 'screen'){ if (document.fullscreenElement) document.exitFullscreen(); else { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p) p.catch(() => toast('Full screen is not allowed here.')); else toast('Full screen is not available here.'); } }
   else if (a === 'leave') return leaveBattle(); else if (a === 'close') hxWin('');
   else if (a === 'keys0'){ HX.keys = Object.assign({}, KEYS0); LS.set('bsd.keys2', HX.keys); HX.bind = null; HX.html.clear(); keysHTML(); }
-  else if (a === 'hint'){ $('#hxHint').hidden = true; LS.set('bsd.hudHint2', 1); BT.paused = false; if (e && e.type === 'click') lockMouse(); }
+  else if (a === 'hint'){ $('#hxHint').hidden = true; LS.set('bsd.hudHint3', 1); BT.paused = false; if (e && e.type === 'click') lockMouse(); }
   if (HX.locked && (BT.win || BT.plotBig)) freeMouse(true); else if (HX.want && !HX.locked && !BT.win && !BT.plotBig && ['orders', 'ship', 'log', 'fleet', 'view', 'menu', 'keys', 'map', 'close'].includes(a)) lockMouse();
   BT.lastUI = 0; updateBattlePanel(true);
 }
@@ -3240,7 +3244,7 @@ const ENG = ['Stop', '¼', '½', '¾', 'Full'];
 const engMax = u => Math.ceil(helmBase(u).vmax0 / KN), engAt = (u, v) => v / engMax(u) * 4;
 function engine(d){ const u = mine(); if (!u) return; const q = engAt(u, helmBase(u).ordV), n = clamp(d > 0 ? Math.floor(q + 0.15) + 1 : Math.ceil(q - 0.15) - 1, 0, 4); command('speed', Math.round(engMax(u) * n / 4)); toast(n ? `${['', 'One quarter', 'Half', 'Three quarters', 'Full'][n]} ahead` : 'Stop engines'); }
 function helmTick(ts){
-  HX.t = ts; const S = BT.S, u = mine(), id = u && HX.man && !u.target ? u.id : -1;
+  edgeTurn(clamp((ts - HX.t) / 1000, 0, 0.1)); HX.t = ts; const S = BT.S, u = mine(), id = u && HX.man && !u.target ? u.id : -1;
   // the ship you command waits for your click; one you leave goes back to firing as she loads
   if (!BT.replay && !S.over && id !== HX.manId){ const o = S.ships[HX.manId]; if (o && alive(o)) order(S, o.id, {k:'manual', v:0}, true); if (id >= 0) order(S, id, {k:'manual', v:1}, true); HX.manId = id; }
   if (HX.locked && (S.over || BT.replay || BT.win || BT.plotBig)) freeMouse(true);
@@ -3259,7 +3263,7 @@ function pickShip(cx, cy){
 // left click picks, right click attacks; a click on your own ship takes command of her
 function clickSea(cx, cy, right){
   const S = BT.S, e = pickShip(cx, cy); if (!e) return; if (e.side === S.player){ if (!right && e.id !== BT.sel){ BT.sel = e.id; updateBattlePanel(true); } return; }
-  if (HARD(S)) return toast('Full Simulation: put her in the middle of the binoculars, or mark her on the plot.'); const again = BT.tar === e.id; BT.tar = e.id; BT.lastUI = 0; if (right) attack(e); else if (again && HX.noLock) fireGuns();
+  if (HARD(S)) return toast('Full Simulation: put her in the middle of the binoculars, or mark her on the plot.'); const again = BT.tar === e.id; BT.tar = e.id; BT.lastUI = 0; if (right) attack(e); else if (again) fireGuns();
 }
 
 // ---- drawing the HUD ----
@@ -3270,7 +3274,7 @@ function hxBuild(){
     <div class="hxf" id="hxLog" title="Open the log"></div><button id="hxX" data-hx="map">Close plot</button>
     <div id="hxRow"><div class="hxf" id="hxHelm"></div><div class="hxf" id="hxBar" role="toolbar" aria-label="Orders"></div><div class="hxf" id="hxMicro"></div></div>
     <div id="hxMsg" role="status"></div><div class="hxf" id="hxHint" hidden></div>`;
-  if (!LS.get('bsd.hudHint2', 0) && !BT.replay){ const h = $('#hxHint'), H = HARD(BT.S), k = a => keyLabel(HX.keys[a]); h.hidden = false; BT.paused = true;
+  if (!LS.get('bsd.hudHint3', 0) && !BT.replay){ const h = $('#hxHint'), H = HARD(BT.S), k = a => keyLabel(HX.keys[a]); h.hidden = false; BT.paused = true;
     h.innerHTML = `<b>At the helm</b><table><tbody><tr><td>${k('fwd')} ${k('back')}</td><td>Engines, a step at a time</td></tr><tr><td>${k('left')} ${k('right')}</td><td>Hold for rudder. Let go and she steadies</td></tr><tr><td>Mouse</td><td>Look around. Tap ${k('free')} to free the pointer</td></tr><tr><td>${k('gun')}</td><td>Gun view, and back</td></tr>${H ? '' : `<tr><td>${k('next')}</td><td>Pick an enemy</td></tr>`}<tr><td>${k('mark')} or right click</td><td>Guns on the enemy you look at${H ? ', in the middle of the gun view' : ''}</td></tr><tr><td>Left click</td><td>Fire. Fire control works out the lead</td></tr>${ownLive(BT.S).length > 1 ? `<tr><td>${k('prevShip')} ${k('nextShip')}</td><td>Command another of your ships</td></tr>` : ''}</tbody></table><button data-hx="hint">Take the helm</button>`; }
 }
 function hxDraw(){
@@ -3308,10 +3312,10 @@ function wireHUD(){
   hx.addEventListener('wheel', e => { if (e.target.id !== 'bMini') return; e.preventDefault(); BT.plotZoom = clamp(BT.plotZoom * Math.pow(1.0015, -e.deltaY), 0.3, 12); }, {passive:false});
   tb.addEventListener('input', e => { if (e.target.id !== 'hxSens') return; HX.sens = +e.target.value; LS.set('bsd.mouse', HX.sens); e.target.parentNode.querySelector('output').textContent = Math.round(HX.sens * 100) + '%'; });
   // pointer locked: the mouse turns the head and its buttons work the guns. Nothing else on the page sees these events
-  document.addEventListener('pointerlockchange', () => { const was = HX.locked; HX.locked = document.pointerLockElement === cv; if (HX.locked) HX.fails = 0; else if (was){ if (BT.S && BT.ui === 'run' && !BT.win && !BT.plotBig){ HX.want = false; if (!BT.S.over) toast(`The mouse is free. Click the sea or tap ${keyLabel(HX.keys.free)} to look around again.`); } } BT.lastUI = 0; });
+  document.addEventListener('pointerlockchange', () => { if (HX.soft) return; const was = HX.locked; HX.locked = document.pointerLockElement === cv; if (!HX.locked && was){ if (BT.S && BT.ui === 'run' && !BT.win && !BT.plotBig){ HX.want = false; if (!BT.S.over) freeSay(); } } BT.lastUI = 0; });
   document.addEventListener('pointerlockerror', () => { if (!HX.prom) lockFail(''); });
   const held = (t, f) => document.addEventListener(t, e => { if (!HX.locked || !e.isTrusted) return; e.stopImmediatePropagation(); if (t !== 'pointermove') e.preventDefault(); if (f && BT.S) f(e); }, true);
-  held('pointermove', e => lookBy(e.movementX || 0, e.movementY || 0)); held('pointerdown', e => { if (e.button === 0) fireGuns(); else if (e.button === 2) markAhead(); }); held('pointerup'); held('click'); held('contextmenu');
+  held('pointermove', e => { lookBy(e.movementX || 0, e.movementY || 0); if (HX.soft){ HX.out = false; edgeAt(e); } }); document.documentElement.addEventListener('pointerleave', () => { HX.out = true; }); held('pointerdown', e => { if (e.button === 0) fireGuns(); else if (e.button === 2) markAhead(); }); held('pointerup'); held('click'); held('contextmenu');
   // with several buttons down the browser sends only moves for the later ones
   document.addEventListener('mousedown', e => { if (!HX.locked) return; e.stopImmediatePropagation(); e.preventDefault(); if (BT.S && e.buttons & (e.buttons - 1)){ if (e.button === 0) fireGuns(); else if (e.button === 2) markAhead(); } }, true);
   // pointer free: a click on the sea locks it again
@@ -3335,7 +3339,7 @@ function wireHUD(){
     if (k === 'Shift' || k === 'Control'){ if (!e.repeat) HX.tapK = k; return; } HX.tapK = null;
     if (e.altKey && e.code === 'KeyZ'){ eat(); const h = document.body.classList.toggle('bhide'); return toast(h ? 'Everything is hidden. Alt+Z or Esc brings it back.' : ''); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (k === 'Escape'){ eat(); if (['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName)) f.blur(); if (document.body.classList.contains('bhide')) document.body.classList.remove('bhide'); else if (!$('#hxHint').hidden) hxDo('hint'); else if (BT.plotBig) hxDo('map'); else if (BT.win) hxDo(BT.win); else if (BT.look.gl && BT.cam === 'bridge') hxDo('glass'); else if (foeOK(BT.S.ships[BT.tar])) BT.tar = null; else { hxDo('menu'); $('#bbody .bwh button').focus({preventScroll:true}); } BT.lastUI = 0; return; }
+    if (k === 'Escape'){ eat(); if (HX.soft) return freeMouse(); if (['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName)) f.blur(); if (document.body.classList.contains('bhide')) document.body.classList.remove('bhide'); else if (!$('#hxHint').hidden) hxDo('hint'); else if (BT.plotBig) hxDo('map'); else if (BT.win) hxDo(BT.win); else if (BT.look.gl && BT.cam === 'bridge') hxDo('glass'); else if (foeOK(BT.S.ships[BT.tar])) BT.tar = null; else { hxDo('menu'); $('#bbody .bwh button').focus({preventScroll:true}); } BT.lastUI = 0; return; }
     if (f.tagName === 'TEXTAREA' || f.tagName === 'SELECT' || f.tagName === 'INPUT' && f.type !== 'checkbox' && (f.type !== 'range' || ARROWS[k])) return;
     if ((k === 'Tab' || k === ' ') && f !== document.body && f !== cv && (tb.contains(f) || hx.contains(f) || $('#bcams').contains(f) || $('#bAlert').contains(f))) return;
     const a = ARROWS[k] || Object.keys(HX.keys).find(q => HX.keys[q] === k); if (!a) return; eat();
