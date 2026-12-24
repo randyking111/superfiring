@@ -439,6 +439,8 @@ function applyOrder(S, u, o){
     case 'shell': u.shell = o.v; break;
     case 'smoke': u.smoke = !!o.v; if (o.n) S.smokeCap = Math.max(S.smokeCap, 20 + 60 * Math.min(o.n, 10)); logE(S, u, `${u.name} ${o.v ? 'makes smoke' : 'stops making smoke'}`); break;
     case 'lights': u.lights = !!o.v; break;
+    case 'manual': u.fcm.man = !!o.v; u.fcm.trig = 0; break; // the player fires her main guns himself
+    case 'fire': u.fcm.trig = S.t + 1.5; break; // every loaded turret that is laid on the target, at once
     case 'hold': u.fcm.hold = !!o.v || !!u.target; break;
     case 'turnAway': { const e = nearestEnemy(S, u, true); const rb = e ? n180(brgOf(u, e) - u.hdg) : 90;
       const turn = rb >= 0 ? -90 : 90; (o.div ? div : [u]).forEach(x => { x.follow = false; x.discretion = false; x.ordC = n360(x.hdg + turn); });
@@ -766,6 +768,7 @@ function aimAndFire(S, u, dt){
   const ready = u.turrets.filter(t => t.ok === 'ok' && arcOK(t.arc, t.side, rb, t.cross) && Math.abs(n180(rb - t.train)) < 1.5 && t.load <= 0 && (!R4 || Math.abs(t.elev - fd.elev) < 0.25) && (S.set.supply === 'off' || t.ap + t.he > 0));
   const bearing = u.turrets.filter(t => t.ok === 'ok' && arcOK(t.arc, t.side, rb, t.cross) && (S.set.supply === 'off' || t.ap + t.he > 0));
   if (!ready.length) return;
+  if (F.man){ if (!(F.trig > S.t) || u.small && S.t - (F.lastFire || -999) < u.small.gap) return; F.trig = 0; F.wait = 0; return fireSalvo2(S, u, T, ready, r, fd, false); }
   // ranging salvos wait to see the fall of the previous one; once on target, fire as fast as the guns load
   F.wait = (F.wait || 0) + dt;
   // doctrine: fire, watch the fall of shot, correct; go to rapid fire only while straddling
@@ -1929,16 +1932,26 @@ function gunMats(e, i, base){ const u = e.u, mt = e.m.turrets[i], tu = u.turrets
 // ---- sound: sound.js beside the page makes the noises, this decides what is heard, when and from where ----
 // Each sound sets out from its ship and is heard when it has crossed the distance to the camera at 340 m/s, on the battle's own clock:
 // pausing holds it and faster speeds bring it sooner. It only listens; nothing here may change S or use S.rnd.
-const SND = {K:null, q:[], clk:0, alert:0, guns:[], heard:0,
+const SND = {K:null, q:[], clk:0, alert:0, guns:[], heard:0, came:new Set(),
   opt:Object.assign({on:true, vol:70, small:false}, LS.get('bsd.sound', null) || {}),
   apply(){ const K = this.K; if (!K) return; K.volume(this.opt.on ? clamp(this.opt.vol, 0, 100) / 100 : 0); K.smallSpeakers(!!this.opt.small); },
   save(){ LS.set('bsd.sound', this.opt); this.apply(); document.querySelectorAll('#bMute').forEach(b => { b.setAttribute('aria-pressed', !!this.opt.on); b.textContent = this.opt.on ? 'Sound on' : 'Sound off'; }); },
   // called from the click that starts a battle, since browsers allow sound only after one
-  start(S){ this.stop(); this.clk = 0; this.alert = 0;
+  start(S){ this.stop(); this.clk = 0; this.alert = 0; this.came.clear();
     try { if (!this.K && window.BSD_SOUND){ const A = window.AudioContext || window.webkitAudioContext; if (A) this.K = window.BSD_SOUND(new A()); }
       if (!this.K) return; if (this.K.ctx.state !== 'running') this.K.ctx.resume().catch(() => {}); this.apply();
       this.K.prepare(S.ships.slice().sort((a, b) => (b.side === S.player) - (a.side === S.player)).flatMap(u => [u.G.cal * 25.4, u.secGuns ? u.SEC.cal * 25.4 : 0]).filter(x => x > 0)); } catch(e){ console.error(e); this.K = null; } },
-  stop(){ this.q.length = 0; this.guns.length = 0; if (this.K) this.K.clear(); },
+  stop(){ this.q.length = 0; this.guns.length = 0; if (this.K){ this.K.clear(); this.K.quiet && this.K.quiet(); } },
+  // sea, wind, rain and the engines of the nearest ship, as heard from the camera. They stop while the battle is paused.
+  background(S){ const K = this.K, c = BT.camAbs; if (!K.quiet || !c) return; if (BT.paused || BT.ui !== 'run'){ K.quiet(); return; }
+    const low = 1 / (1 + Math.max(0, c[1] - 15) / 220); K.sea((0.22 + 0.19 * clamp(seaNow(S), 0, 4)) * low, clamp((S.windV || 0) / 17, 0, 1) * (0.5 + 0.5 * low));
+    let wet = 0; if (S.squalls) for (const p of S.squalls) wet = Math.max(wet, clamp((p.r - Math.hypot(p.x - c[0], p.y + c[2])) / 500, 0, 1)); K.rain(wet);
+    let u = null, best = 600; for (const w of S.ships){ if (!alive(w) || w.sinking) continue; const d = Math.hypot(Math.max(0, Math.hypot(w.x - c[0], -w.y - c[2]) - w.L * 0.35), c[1]); if (d < best){ best = d; u = w; } }
+    if (u) K.engine(clamp(u.v / u.vmax0, 0, 1), Math.pow(1 - best / 600, 1.5), !!(u.d && u.d.mach && u.d.mach.engine === 'vte')); else K.engine(0, 0); },
+  // Heavy shells about to fall near the camera are heard coming, one sound for a salvo, timed to end as the splash is heard.
+  incoming(S){ const c = BT.camAbs; if (!c || BT.paused || BT.ui !== 'run' || BT.speed >= 10 || c[1] > 500) return; const now = S.t + BT.acc;
+    for (const e of S.shells){ if (!e.main || this.came.has(e.sid)) continue; const left = (e.t0 + e.tof - now) / BT.speed; if (left > 2.6 || left < 0.25) continue; const dx = e.x1 - c[0], dz = -e.y1 - c[2], flat = Math.hypot(dx, dz); if (flat > 700) continue;
+      this.came.add(e.sid); const r = BT.camRight || [1, 0, 0]; if (this.K.incoming({sec:left + flat / 340 / BT.speed, dist:Math.hypot(flat, c[1]), pan:flat > 1 ? (dx * r[0] + dz * r[2]) / flat * Math.min(1, flat / 60) : 0})) this.heard++; } },
   // what happened since the last frame. A ship's turrets firing together are one salvo; shells falling close together one splash.
   take(S){ if (!this.K || !S.fx.length) return; const fire = {}, spl = [], add = (kind, x, y, o, max) => { if (this.q.length < 400) this.q.push({kind, x, y, o, max, t:this.clk}); };
     for (const e of S.fx){ const u = S.ships[e.id];
@@ -1954,6 +1967,7 @@ const SND = {K:null, q:[], clk:0, alert:0, guns:[], heard:0,
   step(S, dt){ if (!this.K) return; const run = BT.paused ? 0 : dt * BT.speed; this.clk += run; const K = this.K, now = K.ctx.currentTime, fast = BT.speed >= 10;
     if (S.alert && S.alert.n !== this.alert){ this.alert = S.alert.n; if (BT.ui === 'run') K.alarm(); }
     if (K.ctx.state !== 'running'){ this.q.length = 0; return; } // blocked or asleep: do not save it all up
+    this.background(S); this.incoming(S);
     this.guns = this.guns.filter(t => t > now); const c = BT.camAbs, r = BT.camRight || [1, 0, 0];
     this.q = this.q.filter(e => { const dx = e.x - c[0], dz = -e.y - c[2], flat = Math.hypot(dx, dz), d = Math.hypot(flat, c[1]), late = this.clk - e.t - d / 340; if (late < 0) return this.clk - e.t < 400; if (late > run + 1.5 || d > e.max) return false;
       const gun = e.kind === 'gun' || e.kind === 'sec'; if (fast && (e.kind === 'sec' || e.kind === 'secHit' || e.kind === 'splash')) return false;
@@ -2096,7 +2110,7 @@ function glassHUD(){
     const P = (a, v) => $(`[data-bgl="${a}"]`).setAttribute('aria-pressed', v); P('up', up); P('tgt', L.lock === -1); P('sway', !!BT.sway); $('[data-bgl="pow"]').textContent = Math.round(L.mag) + '×'; }
   if (!up || !BT.eyeRel) return;
   const [w, h] = viewSize(), r = Math.min(w, h) * GLASS / 2, el = $('#bglass'), rk = Math.round(r); if (el.dataset.r !== '' + rk){ el.dataset.r = rk; el.style.setProperty('--r', rk + 'px'); }
-  const e = shipAlong(lookDir(L.cb, L.cp), Math.atan(EYE_T / L.mag) * 0.35), u = S.ships[BT.sel], b = Math.round(n360(L.cb * 180 / Math.PI)) % 360, tx = `Bearing ${String(b).padStart(3, '0')}°` + (e && u ? ` · ${shortName(e.name)} · ${(distOf(u, e) / 1000).toFixed(1)} km` : '');
+  const e = shipAlong(lookDir(L.cb, L.cp), Math.atan(EYE_T / L.mag) * 0.35), u = S.ships[BT.sel], b = Math.round(n360(L.cb * 180 / Math.PI)) % 360, tx = `Bearing ${String(b).padStart(3, '0')}°` + (e && u ? ` · ${shortName(e.name)} · ${(distOf(u, e) / 1000).toFixed(1)} km` : '') + (FULL() && u && u.side === S.player && foeOK(S.ships[u.fcm.tgt]) ? (g => g.ready ? ` · ${g.ready} of ${g.l.length} turrets ready` : g.train ? ' · training' : g.load ? ` · loading ${g.wait} s` : ' · no turret bears')(gunState(u, S.ships[u.fcm.tgt])) : '');
   const o = $('#bglassT'); if (o.textContent !== tx) o.textContent = tx;
 }
 // In the bridge view the mouse and fingers turn the head; the page's own orbit controls never see these events
@@ -2129,7 +2143,7 @@ function battleCamera(a, t){
   const S = BT.S, sel = S.ships[BT.sel] || S.ships.find(alive), mode = BT.cam;
   let focus = sel, fpos = null, eye = null, at = null, fov = 0.8;
   const poseOf = u => shipPose(u, a);
-  if (sel && FULL()){ const h = poseOf(sel).h * Math.PI / 180; if (mode === 'follow' && BT.camH && BT.camH[1] === mode) CAM.yaw += wrapA(h - BT.camH[0]); BT.camH = [h, mode]; }
+  if (sel && FULL()){ const h = poseOf(sel).h * Math.PI / 180; if (mode === 'follow' && !HX.locked && BT.camH && BT.camH[1] === mode) CAM.yaw += wrapA(h - BT.camH[0]); BT.camH = [h, mode]; }
   if (mode === 'target' && sel && S.ships[sel.fcm.tgt]) focus = S.ships[sel.fcm.tgt];
   if (mode === 'shell'){
     let best = null; for (const sh of S.shells) if (sh.from === (sel ? sel.id : -1) && sh.main && (!best || sh.t0 > best.t0)) best = sh;
@@ -2494,6 +2508,8 @@ body.bhide .hx>*:not(#hxMsg),body.bhide .bcams,body.bhide .blabels{display:none!
 .hxn{display:flex;align-items:center;gap:8px;font:600 16px/20px var(--cond)}.hxn b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.hxn span{font-variant-numeric:tabular-nums;white-space:nowrap}
 .hxs{display:flex;justify-content:space-between;gap:8px;color:var(--muted);white-space:nowrap;margin-top:4px}.hxs>:first-child{overflow:hidden;text-overflow:ellipsis}.hxs>:last-child{flex:none}
 .hx .dbar{height:8px;border-radius:4px;margin-top:4px}.hx .dbar.aim{height:4px}.hx .dbar.aim i{background:#f2f4f2}
+.hxg{display:flex;gap:4px;margin-top:4px}.hxg i{flex:1;height:8px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.hxg b{display:block;height:100%;background:#a3afb6}.hxg .ready b{background:#7fd48a}.hxg .train b{background:#f0b54a}.hxg .no{opacity:.4}.hxg .out b{background:#ff8080}
+.hxh .to{white-space:nowrap}body.bfull.bglass .bglassm::before,body.bfull.bglass .bglassm::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}body.bfull.bglass .bglassm::before{width:56px;height:1px;background:linear-gradient(90deg,#fff 36%,transparent 36% 64%,#fff 64%)}body.bfull.bglass .bglassm::after{width:1px;height:56px;background:linear-gradient(#fff 36%,transparent 36% 64%,#fff 64%)}
 #hxTar .hxn::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--warn);flex:none}
 #hxFleet{left:12px;top:116px;width:232px;max-height:calc(100% - 340px);overflow-y:auto;padding:8px}#hxFleet:empty{display:none}
 #hxFleet h4{display:flex;justify-content:space-between;margin:0 4px 4px;font:600 13px/16px var(--cond);color:var(--muted)}
@@ -2748,7 +2764,7 @@ function enterBattle(){
   $('#drawer').classList.remove('open'); $('#tView').setAttribute('aria-pressed', 'false'); renderBattlePanel(true);
 }
 // back to the designer's own view of the open ship
-function endView(){ document.body.classList.remove('bbridge', 'bglass', 'bfull', 'bmap', 'bhide'); delete document.body.dataset.bwin; BT.win = ''; $('#bhx').innerHTML = ''; BT.glassKey = ''; SND.stop(); const had = !!BT.S; BT.S = null; BT.replay = null; BT.ui = 'setup'; BT.alertOn = false; $('#bAlert').hidden = true;
+function endView(){ freeMouse(); HX.held.clear(); document.body.classList.remove('bbridge', 'bglass', 'bfull', 'bmap', 'bhide'); delete document.body.dataset.bwin; BT.win = ''; $('#bhx').innerHTML = ''; BT.glassKey = ''; SND.stop(); const had = !!BT.S; BT.S = null; BT.replay = null; BT.ui = 'setup'; BT.alertOn = false; $('#bAlert').hidden = true;
   BT.plotBig = false; $('#bplotBig').style.display = 'none'; $('[data-bcam="plot"]').setAttribute('aria-pressed', 'false'); CAM.maxDist = 1100; CAM.push = 0;
   if (had){ CAM.dist = Math.min(CAM.dist, 1100); camPreset('overview'); Object.assign(CAM, CAM.goal, {goal:null}); } }
 function leaveBattle(){
@@ -2767,7 +2783,7 @@ function startBattle(sc, set, seed, rec){
   const own = BT.S.ships.find(u => u.side === BT.S.player);
   BT.sel = own ? own.id : 0; BT.cam = 'follow';
   Object.assign(CAM, {yaw:2.2, pitch:0.18, dist:own ? own.L * 1.6 : 350, goal:null, push:0, maxDist:40000});
-  BT.tar = null; BT.miniE = 0; BT.camH = null; HX.steer = null; renderBattlePanel(true); if (FULL() && own) behind(own);
+  BT.tar = null; BT.miniE = 0; BT.camH = null; HX.manId = -1; HX.shotT = 0; HX.view = null; renderBattlePanel(true); if (FULL() && own) behind(own);
 }
 function startFromSetup(){
   const st = BSETUP(); LS.set('bsd.battleSetup', st);
@@ -2932,7 +2948,8 @@ const say = t => { const el = $('#bMsg'); if (el) el.textContent = t; if (t) toa
 function command(k, v){
   const S = BT.S, u = S && S.ships[BT.sel]; if (!u || BT.replay || S.over || u.side !== S.player || !alive(u) || u.sinking) return true;
   const kind = scopeOf(S, u), list = scopeShips(S, u), send = (l, f) => l.forEach(x => order(S, x.id, f(x), true)); say('');
-  if (k === 'turn') send(guides(S, u), x => ({k:'course', v:n360(x.ordC + v)}));
+  if (k === 'rudder') send(guides(S, u), x => ({k:'course', v:Math.round(n360(x.hdg + (v ? v * 100 : clamp(x.turn * Math.abs(x.rud) / 6, -15, 15)))) % 360})); // hard over while held; let go and she steadies where the easing rudder leaves her
+  else if (k === 'turn') send(guides(S, u), x => ({k:'course', v:n360(x.ordC + v)}));
   else if (k === 'course' || k === 'speed' ) send(guides(S, u), () => ({k, v}));
   else if (k === 'turnTogether') divsOf(movers(S, u)).forEach(d => order(S, d[0].id, {k, v}, true));
   else if (k === 'turnAway'){ if (kind === 'ship') order(S, u.id, {k}, true); else divsOf(movers(S, u)).forEach(d => order(S, d[0].id, {k, div:true}, true)); }
@@ -3024,7 +3041,7 @@ function alertBox(){
   const key = A.n + (BT.paused ? 'p' : 'r'); if (el.dataset.n === key) return; el.dataset.n = key; el.hidden = false;
   const who = A.many ? `${esc(shortName(A.name))}'s division` : esc(shortName(A.name));
   el.innerHTML = `<b>Torpedoes, bearing ${String(A.brg).padStart(3, '0')}°</b>${A.km.toFixed(1)} km from ${esc(shortName(A.name))}. ${BT.replay ? '' : A.auto ? `The captain is turning ${who} away. Carry on to leave it to him, or give the order yourself.` : `You have the helm of ${who}.`}`
-    + (BT.replay ? '' : `<div class="row"><button class="btn sm${A.auto ? '' : ' pri'}" data-bal="away">Turn away</button><button class="btn sm" data-bal="hold">Hold course</button><button class="btn sm${A.auto ? ' pri' : ''}" data-bal="ok">Carry on</button></div>`);
+    + (BT.replay ? '' : `<div class="row"><button class="btn sm${A.auto ? '' : ' pri'}" data-bal="away">Turn away${FULL() ? ` (${keyLabel(HX.keys.s5)})` : ''}</button><button class="btn sm" data-bal="hold">Hold course</button><button class="btn sm${A.auto ? ' pri' : ''}" data-bal="ok">Carry on${FULL() ? ` (${keyLabel(HX.keys.pause)})` : ''}</button></div>`);
 }
 function battleHUD(ts){
   const S = BT.S; if (!S) return;
@@ -3062,22 +3079,23 @@ function aarHTML(){
   return h;
 }
 
-// ---- HUD: full screen, with World of Warcraft's controls (Randy, 24 Dec 2026). Drawing and controls only ----
+// ---- HUD: full screen, with World of Warships style controls (Randy, 24 Dec 2026). Drawing and controls only ----
 // Unit frames top left, fleet under them, plot top right, log lower left, helm, action bar and window buttons along the bottom.
 // Lessons keep the panel layout and its keys, because their steps point at it.
 const FULL = () => document.body.classList.contains('bfull');
-// Targeting. Captain's Log and Standard: Tab or a click picks an enemy, 1 or a right click opens fire on her.
-// Full gunnery: no picking at sea. Put her in the middle of the binoculars and press 1, or mark her on the plot.
+// The mouse looks around while the pointer is locked; a tap of Ctrl, or Esc, frees it. Left click fires, right click lays the guns on the enemy looked at.
+// Captain's Log and Standard: Tab steps through the enemies too. Full gunnery: she must be in the middle of the binoculars, or marked on the plot.
+// Fire control always works out the lead. Where the pointer cannot be locked (touch, some frames), dragging looks around and clicking a ship picks her.
 const HARD = S => S.set.gunnery === 'full';
 const SPEEDS = [1, 2, 5, 10, 30];
-const KEYS0 = {fwd:'w', back:'s', left:'a', right:'d', p45:'q', s45:'e', steady:'x', full:'r', next:'Tab', s1:'1', s2:'2', s3:'3', s4:'4', s5:'5', s6:'6', s7:'7', s8:'8', s9:'9', s10:'0', prevShip:'[', nextShip:']', orders:'o', ship:'c', log:'l', map:'m', view:'p', names:'v', glass:'b', gaze:'g', pause:' ', slower:'-', faster:'=', mute:'n', screen:'f'};
-const KEY_NAME = {fwd:'Speed up (hold)', back:'Slow down (hold)', left:'Turn to port (hold)', right:'Turn to starboard (hold)', p45:'45° to port', s45:'45° to starboard', steady:'Steady on this heading', full:'Full ahead', next:'Next enemy (Shift: the one before)', s1:'Attack the target', s2:'Cease or open fire', s3:'Change shell', s4:'Smoke', s5:'Turn away', s6:'Rejoin the line', s7:'Captain takes over', s8:'Torpedoes', s9:'Launch spotter', s10:'Searchlights', prevShip:'Your previous ship', nextShip:'Your next ship', orders:'Orders', ship:'Condition of the ship', log:'Log', map:'Large plot', view:'Camera and display', names:'Names over ships', glass:'Binoculars', gaze:'Look at the gun target from the bridge', pause:'Pause', slower:'Slower', faster:'Faster', mute:'Sound on or off', screen:'Full screen'};
+const KEYS0 = {fwd:'w', back:'s', left:'a', right:'d', p45:'q', s45:'e', full:'r', gun:'Shift', free:'Control', mark:'x', next:'Tab', s1:'1', s2:'2', cease:'h', s3:'3', s4:'4', s5:'5', s6:'6', s7:'7', s8:'8', s9:'9', s10:'0', prevShip:'[', nextShip:']', orders:'o', ship:'c', log:'l', map:'m', view:'p', names:'v', glass:'b', gaze:'g', pause:' ', slower:'-', faster:'=', mute:'n', screen:'f'};
+const KEY_NAME = {fwd:'Engines, one step up', back:'Engines, one step down', left:'Rudder to port (hold)', right:'Rudder to starboard (hold)', p45:'45° to port', s45:'45° to starboard', full:'Full ahead', gun:'Gun view (tap)', free:'Free or lock the mouse (tap)', mark:'Guns on the enemy you look at', next:'Next enemy (Shift: the one before)', s1:'Fire', s2:'Fire as they load, on or off', cease:'Cease or open fire', s3:'Change shell', s4:'Smoke', s5:'Turn away', s6:'Rejoin the line', s7:'Captain takes over', s8:'Torpedoes', s9:'Launch spotter', s10:'Searchlights', prevShip:'Your previous ship', nextShip:'Your next ship', orders:'Orders', ship:'Condition of the ship', log:'Log', map:'Large plot', view:'Camera and display', names:'Names over ships', glass:'Binoculars', gaze:'Look at the gun target from the bridge', pause:'Pause', slower:'Slower', faster:'Faster', mute:'Sound on or off', screen:'Full screen'};
 const ARROWS = {ArrowUp:'fwd', ArrowDown:'back', ArrowLeft:'left', ArrowRight:'right'};
-const HX = {keys:Object.assign({}, KEYS0), held:new Set(), dc:0, ds:0, t:0, tap:0, sent:0, down:false, steer:null, msgT:0, bind:null, rects:[], wheel:0, html:new Map()};
+const HX = {keys:Object.assign({}, KEYS0), held:new Set(), t:0, down:false, locked:false, want:false, noLock:false, man:true, manId:-1, sens:1, tapK:null, nud:0, nudT:0, shotT:0, view:null, msgT:0, bind:null, rects:[], wheel:0, html:new Map()};
 const keyOf = e => /^Digit\d$/.test(e.code) ? e.code[5] : e.key.length === 1 ? e.key.toLowerCase() : e.key;
-const keyLabel = k => k === ' ' ? 'Space' : !k ? 'None' : k === '-' ? '−' : k.length === 1 ? k.toUpperCase() : k;
+const keyLabel = k => k === ' ' ? 'Space' : k === 'Control' ? 'Ctrl' : !k ? 'None' : k === '-' ? '−' : k.length === 1 ? k.toUpperCase() : k;
 const kb = a => HX.keys[a] ? `<kbd>${esc(keyLabel(HX.keys[a]))}</kbd>` : '';
-const hxIc = {atk:bIcon('<circle cx="12" cy="12" r="6"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>'), cease:bIcon('<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>'), shell:bIcon('<path d="M8 20V10c0-3 2-6 4-7 2 1 4 4 4 7v10zM8 16h8"/>'), smoke:bIcon('<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 0 9z"/>'), away:bIcon('<path d="M18 20v-8a6 6 0 0 0-12 0v5M3 14l3 3 3-3"/>'), line:bIcon('<path d="m8 9 4-5 4 5M8 15l4-5 4 5M8 21l4-5 4 5"/>'), cap:bIcon('<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 3v7.500M12 13.500V21M3 12h7.500M13.500 12H21M6 6l5 5M13 13l5 5M18 6l-5 5M11 13l-5 5"/>'), torp:bIcon('<path d="M3 12c0-2 2-3 4-3h11v6H7c-2 0-4-1-4-3zM18 9l3-2v10l-3-2M14 9v6"/>'), plane:bIcon('<path d="M12 3v15M3 10h18M8 18h8"/>'), lamp:bIcon('<path d="M4 9h5v6H4zM9 9l11-5v16L9 15M6 15v5"/>'), up:bIcon('<path d="m6 15 6-6 6 6"/>'), dn:bIcon('<path d="m6 9 6 6 6-6"/>'), play:bIcon('<path d="M8 5v14l11-7z"/>')};
+const hxIc = {auto:bIcon('<path d="M19 12a7 7 0 0 1-12.500 4.300M5 12a7 7 0 0 1 12.500-4.300M18 3v5h-5M6 21v-5h5"/>'), atk:bIcon('<circle cx="12" cy="12" r="6"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>'), cease:bIcon('<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>'), shell:bIcon('<path d="M8 20V10c0-3 2-6 4-7 2 1 4 4 4 7v10zM8 16h8"/>'), smoke:bIcon('<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 0 9z"/>'), away:bIcon('<path d="M18 20v-8a6 6 0 0 0-12 0v5M3 14l3 3 3-3"/>'), line:bIcon('<path d="m8 9 4-5 4 5M8 15l4-5 4 5M8 21l4-5 4 5"/>'), cap:bIcon('<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 3v7.500M12 13.500V21M3 12h7.500M13.500 12H21M6 6l5 5M13 13l5 5M18 6l-5 5M11 13l-5 5"/>'), torp:bIcon('<path d="M3 12c0-2 2-3 4-3h11v6H7c-2 0-4-1-4-3zM18 9l3-2v10l-3-2M14 9v6"/>'), plane:bIcon('<path d="M12 3v15M3 10h18M8 18h8"/>'), lamp:bIcon('<path d="M4 9h5v6H4zM9 9l11-5v16L9 15M6 15v5"/>'), up:bIcon('<path d="m6 15 6-6 6 6"/>'), dn:bIcon('<path d="m6 9 6 6 6-6"/>'), play:bIcon('<path d="M8 5v14l11-7z"/>')};
 function hxPut(id, h){ const el = $('#' + id); if (!el || HX.down || HX.html.get(id) === h) return; HX.html.set(id, h); const f = el.contains(document.activeElement) ? document.activeElement.dataset : null, k = f && Object.keys(f)[0]; el.innerHTML = h; if (k){ const b = el.querySelector(`[data-${k}="${f[k]}"]`); if (b) b.focus({preventScroll:true}); } }
 function toast(t, ms){ const el = $('#hxMsg'); if (!el || !FULL()) return; if (t) el.textContent = t; el.classList.toggle('on', !!t); clearTimeout(HX.msgT); if (t) HX.msgT = setTimeout(() => el.classList.remove('on'), ms || 3500); }
 // what this ship may be told: nothing in a replay, after the end, or once she is lost
@@ -3087,7 +3105,7 @@ const foeOK = e => { const S = BT.S; return !!e && e.side !== S.player && alive(
 function curTarget(){ const S = BT.S, u = S.ships[BT.sel]; if (foeOK(S.ships[BT.tar])) return S.ships[BT.tar]; const g = u && u.side === S.player && S.ships[u.fcm.tgt]; return foeOK(g) ? g : null; }
 // Tab: the nearest enemy in front of the camera, then the next nearest
 function nextEnemy(d){
-  const S = BT.S, u = S.ships[BT.sel]; if (!u) return; if (HARD(S)) return toast('Full Simulation: find her in the binoculars, or mark her on the plot.');
+  const S = BT.S, u = S.ships[BT.sel]; if (!u) return; if (HARD(S)) return toast(`Full Simulation: find her in the gun view and press ${keyLabel(HX.keys.mark)}, or mark her on the plot.`);
   const all = S.ships.filter(e => foeOK(e) && !e.sinking), look = BT.cam === 'bridge' ? BT.look.cb : camBearing(), front = all.filter(e => Math.abs(wrapA(Math.atan2(e.x - u.x, e.y - u.y) - look)) < 0.9);
   const l = (front.length ? front : all).sort((a, b) => knows(u, b) - knows(u, a) || distOf(u, a) - distOf(u, b)); // ships she sees herself come first
   if (!l.length) return toast('No enemy in sight.');
@@ -3100,8 +3118,52 @@ function attack(e){
   if (!e) return toast(HARD(S) ? 'Find an enemy in the binoculars first.' : 'No target. Tab picks the nearest enemy.');
   BT.tar = e.id; const l = scopeShips(S, u), one = l.length === 1, n = shortName(e.name), same = l.every(x => x.fcm.tgt === e.id && x.fcm.lock), held = l.some(x => x.fcm.hold);
   if (!same) command('target', e.id); if (held) command('hold', false);
-  if (one){ const r = distOf(u, e); if (!same) logE(S, u, `${u.name} engages ${e.name}`); toast(!knows(u, e) ? `${n} is out of sight from here.` : r > u.tab.max ? `${n} is out of range: ${(r / 1000).toFixed(1)} km, guns reach ${(u.tab.max / 1000).toFixed(1)}.` : same && !held ? `Already firing at ${n}.` : `Guns on ${n}.`); }
+  if (one){ const r = distOf(u, e); if (!same) logE(S, u, `${u.name} engages ${e.name}`); toast(!knows(u, e) ? `${n} is out of sight from here.` : r > u.tab.max ? `${n} is out of range: ${(r / 1000).toFixed(1)} km, guns reach ${(u.tab.max / 1000).toFixed(1)}.` : HX.man ? `Guns on ${n}. ${HX.locked ? 'Click' : keyLabel(HX.keys.s1)} to fire.` : same && !held ? `Already firing at ${n}.` : `Guns on ${n}.`); }
   updateBattlePanel(true);
+}
+// each main turret against target T, for the marks under the ship's name: out, no (cannot bear), load, train or ready
+function gunState(u, T){
+  const rb = T ? n180(brgOf(u, T) - u.hdg) : null, r = T ? distOf(u, T) : 0, fd = T && r <= u.tab.max ? atRange(u.tab, r) : null, full = u.gl.load / (u.crewK || 1);
+  const l = u.turrets.map(t => t.ok !== 'ok' ? {k:'out', v:1} : T && !arcOK(t.arc, t.side, rb, t.cross) ? {k:'no', v:clamp(1 - t.load / full, 0, 1)} : t.load > 0 ? {k:'load', v:clamp(1 - t.load / full, 0, 1), t:t.load} : T && (Math.abs(n180(rb - t.train)) >= 1.5 || fd && Math.abs(t.elev - fd.elev) >= 0.25) ? {k:'train', v:1} : {k:'ready', v:1});
+  const n = k => l.filter(q => q.k === k).length, ld = l.filter(q => q.k === 'load'); return {l, ready:n('ready'), train:n('train'), load:ld.length, wait:ld.length ? Math.ceil(Math.min(...ld.map(q => q.t))) : 0};
+}
+// left click or 1: every loaded turret that bears fires at the target. Fire control has worked out the lead
+function fireGuns(){
+  const S = BT.S, u = mine(); if (!u) return; if (!HX.man) return attack(); if (S.t - HX.shotT < 0.4 && S.t >= HX.shotT) return;
+  let T = curTarget(); if (!T){ if (HARD(S)) attack(); else markAhead(); T = S.ships[BT.tar]; if (!foeOK(T)) return; }
+  const laid = u.fcm.tgt === T.id && u.fcm.lock, n = shortName(T.name), r = distOf(u, T), g = gunState(u, T); if (!laid) command('target', T.id); if (u.fcm.hold) command('hold', false); BT.tar = T.id;
+  if (!knows(u, T)) toast(`${n} is out of sight from here.`); else if (r > u.tab.max) toast(`${n} is out of range: ${(r / 1000).toFixed(1)} km, guns reach ${(u.tab.max / 1000).toFixed(1)}.`);
+  else { HX.shotT = S.t; order(S, u.id, {k:'fire'}, true); toast(g.ready ? '' : g.train ? `Guns are training on ${n}.` : g.load ? `Loading: ${g.wait} s.` : 'No turret bears: turn the ship.'); }
+  BT.lastUI = 0;
+}
+// right click or X: guns on the enemy in the middle of the view
+function markAhead(){
+  const S = BT.S, u = mine(); if (!u) return; if (HARD(S)) return attack(); let e = null;
+  if (BT.cam === 'bridge' && BT.eyeRel) e = shipAlong(lookDir(BT.look.cb, BT.look.cp), Math.atan(BT.look.f) * 0.5);
+  if (!foeOK(e)){ const b = BT.cam === 'bridge' ? BT.look.cb : camBearing(), off = x => Math.abs(wrapA(Math.atan2(x.x - u.x, x.y - u.y) - b)), l = S.ships.filter(x => foeOK(x) && !x.sinking && off(x) < 0.35).sort((a, c) => off(a) - off(c)); e = l[0]; }
+  if (!e) return toast('No enemy where you are looking.'); attack(e);
+}
+// Shift: the binoculars, straight on the gun target; again: back to the view behind the ship, looking the same way
+function gunView(){
+  const S = BT.S, L = BT.look, u = S.ships[BT.sel]; if (!u) return;
+  if (BT.cam === 'bridge' && L.gl){ const b = L.cb, v = HX.view; setCam('follow'); L.gl = false; CAM.goal = null; CAM.yaw = b + Math.PI / 2; if (v){ CAM.dist = v[0]; CAM.pitch = v[1]; } return; }
+  const on = BT.cam === 'bridge', b = on ? L.cb : camBearing(), T = curTarget(), t = T && (!HARD(S) || u.fcm.tgt === T.id) ? T : null; if (BT.plotBig) setCam('plot'); if (!on){ if (BT.cam === 'follow') HX.view = [CAM.dist, CAM.pitch]; setCam('bridge'); }
+  const c = t ? Math.atan2(t.x - u.x, t.y - u.y) : b; Object.assign(L, {uid:u.id, h:u.hdg * Math.PI / 180, brg:c, cb:c, pit:-0.005, cp:-0.005, lock:!t ? null : u.fcm.tgt === t.id ? -1 : t.id, gl:true, spot:null, off:null, bk:null});
+}
+// ---- the mouse as the player's head ----
+const canvas3 = () => $('#view');
+function lockMouse(){
+  if (HX.noLock || HX.locked || !FULL() || BT.ui !== 'run' || BT.replay) return; const c = canvas3(); HX.want = true; if (!c.requestPointerLock) return lockFail('sandbox');
+  try { const q = c.requestPointerLock(); if (q && q.catch){ HX.prom = true; q.catch(err => lockFail(err && err.message)); } } catch(err){ lockFail(err && err.message); }
+}
+// some frames never allow it; a refusal just after Esc is only the browser's pause
+function lockFail(m){ if (HX.locked) return; HX.want = false; HX.fails = (HX.fails || 0) + 1; if (/sandbox|permission/i.test(m || '') || HX.fails > 3) HX.noLock = true; if (HX.noLock) toast('This window keeps the mouse free: drag to look around, click an enemy to pick her, click her again to fire.', 7000); }
+function freeMouse(keep){ if (!keep) HX.want = false; if (HX.locked) document.exitPointerLock(); }
+function lookBy(dx, dy){
+  const k = HX.sens; dx = clamp(dx, -200, 200); dy = clamp(dy, -200, 200);
+  if (BT.cam !== 'bridge'){ CAM.goal = null; CAM.yaw += dx * 0.0022 * k; CAM.pitch = clamp(CAM.pitch + dy * 0.0018 * k, CAM.minPitch ?? 0, 1.45); return; }
+  const L = BT.look; if (L.lock !== null){ const n = performance.now(); if (n - HX.nudT > 400) HX.nud = 0; HX.nudT = n; HX.nud += Math.abs(dx) + Math.abs(dy); if (HX.nud < 24) return; L.lock = null; L.brg = L.cb; L.pit = L.cp; } // a small nudge doesn't lose the target
+  const q = 2 * L.f / viewSize()[1] * 1.2 * k; L.brg = wrapA(L.brg + dx * q); L.pit = clamp(L.pit - dy * q, -1, 0.5);
 }
 function torpKey(){
   const S = BT.S, u = mine(); if (!u) return; const kind = scopeOf(S, u);
@@ -3114,8 +3176,8 @@ function torpKey(){
 function slots(){
   const S = BT.S, u = mine(); if (!u) return []; const l = scopeShips(S, u), T = curTarget(), st = f => l.every(f) ? 'true' : l.some(f) ? 'mixed' : 'false', shell = l.every(x => x.shell === 'HE') ? 'HE' : l.every(x => x.shell === 'AP') ? 'AP' : 'Mixed';
   return [
-    {k:'s1', ic:'atk', t:'Attack', on:T && l.every(x => x.fcm.tgt === T.id && x.fcm.lock && !x.fcm.hold) ? 'true' : 'false', tip:'Lay the main guns on the target and open fire'},
-    {k:'s2', ic:'cease', t:'Hold fire', on:st(x => x.fcm.hold), tip:'Cease fire, or open fire again'},
+    HX.man ? {k:'s1', ic:'atk', t:'Fire', tip:'Fire every loaded turret that bears. Left click does the same'} : {k:'s1', ic:'atk', t:'Attack', on:T && l.every(x => x.fcm.tgt === T.id && x.fcm.lock && !x.fcm.hold) ? 'true' : 'false', tip:'Lay the main guns on the target and open fire'},
+    {k:'s2', ic:'auto', t:'Auto fire', on:'' + !HX.man, tip:'The guns fire as they load, instead of when you click'},
     S.set.supply === 'full' && {k:'s3', ic:'shell', t:shell + ' shell', tip:'Change between armor-piercing and high-explosive shell'},
     {k:'s4', ic:'smoke', t:'Smoke', on:st(x => x.smoke), tip:'Make smoke, or stop'},
     {k:'s5', ic:'away', t:'Turn away', tip:'Turn 90° away from the nearest enemy'},
@@ -3127,10 +3189,15 @@ function slots(){
 }
 function hxDo(a, e){
   const S = BT.S, u = mine(), l = u ? scopeShips(S, u) : [], flip = (k, f) => { if (u) command(k, !l.every(f)); };
-  if (HX.held.size && !['fwd', 'back', 'left', 'right'].includes(a)) helmSend();
-  if (a === 'next') nextEnemy(e && e.shiftKey ? -1 : 1);
-  else if (a === 's1') attack();
-  else if (a === 's2') flip('hold', x => x.fcm.hold);
+  if (a === 's5' || a === 'pause'){ const b = !$('#bAlert').hidden && !BT.replay && $(`#bAlert [data-bal="${a === 's5' ? 'away' : 'ok'}"]`); if (b){ b.click(); BT.lastUI = 0; return; } }
+  if (a === 'fwd' || a === 'back') engine(a === 'fwd' ? 1 : -1);
+  else if (a === 'gun') gunView();
+  else if (a === 'free'){ if (HX.locked) freeMouse(); else { hxWin(''); if (BT.plotBig) setCam('plot'); lockMouse(); } }
+  else if (a === 'mark') markAhead();
+  else if (a === 'next') nextEnemy(e && e.shiftKey ? -1 : 1);
+  else if (a === 's1') fireGuns();
+  else if (a === 's2'){ HX.man = !HX.man; LS.set('bsd.clickFire', HX.man); toast(HX.man ? 'You fire the main guns.' : 'The main guns fire as they load.'); }
+  else if (a === 'cease') flip('hold', x => x.fcm.hold);
   else if (a === 's3'){ if (u && S.set.supply === 'full') command('shell', l.every(x => x.shell === 'AP') ? 'HE' : 'AP'); }
   else if (a === 's4') flip('smoke', x => x.smoke);
   else if (a === 's5'){ if (u) command('turnAway'); }
@@ -3140,7 +3207,6 @@ function hxDo(a, e){
   else if (a === 's9'){ if (u && S.set.aircraft === 'standard' && l.some(x => x.planes.state === 'deck' && x.planes.n > 0)) command('launch'); }
   else if (a === 's10'){ if (S.night) flip('lights', x => x.lights); }
   else if (a === 'p45' || a === 's45'){ if (u) command('turn', a === 'p45' ? -45 : 45); }
-  else if (a === 'steady'){ if (u) command('course', Math.round(u.hdg) % 360); }
   else if (a === 'full'){ if (u) command('speed', Math.ceil(Math.max(...guides(S, u).map(x => x.vmax0), u.vmax0) / KN)); }
   else if (a === 'prevShip' || a === 'nextShip') stepShip(a === 'nextShip' ? 1 : -1);
   else if (['orders', 'ship', 'log', 'fleet', 'view', 'menu', 'keys'].includes(a)) hxWin(a);
@@ -3153,31 +3219,31 @@ function hxDo(a, e){
   else if (a === 'mute'){ SND.opt.on = !SND.opt.on; SND.save(); toast(SND.opt.on ? 'Sound on' : 'Sound off'); }
   else if (a === 'screen'){ if (document.fullscreenElement) document.exitFullscreen(); else { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p) p.catch(() => toast('Full screen is not allowed here.')); else toast('Full screen is not available here.'); } }
   else if (a === 'leave') return leaveBattle(); else if (a === 'close') hxWin('');
-  else if (a === 'keys0'){ HX.keys = Object.assign({}, KEYS0); LS.set('bsd.keys', HX.keys); HX.bind = null; HX.html.clear(); keysHTML(); }
-  else if (a === 'hint'){ $('#hxHint').hidden = true; LS.set('bsd.hudHint', 1); BT.paused = false; }
+  else if (a === 'keys0'){ HX.keys = Object.assign({}, KEYS0); LS.set('bsd.keys2', HX.keys); HX.bind = null; HX.html.clear(); keysHTML(); }
+  else if (a === 'hint'){ $('#hxHint').hidden = true; LS.set('bsd.hudHint2', 1); BT.paused = false; if (e && e.type === 'click') lockMouse(); }
+  if (HX.locked && (BT.win || BT.plotBig)) freeMouse(true); else if (HX.want && !HX.locked && !BT.win && !BT.plotBig && ['orders', 'ship', 'log', 'fleet', 'view', 'menu', 'keys', 'map', 'close'].includes(a)) lockMouse();
   BT.lastUI = 0; updateBattlePanel(true);
 }
 const WIN_T = {orders:'Orders', ship:'Condition', log:'Log', fleet:'Fleet', menu:'Menu', keys:'Keys'};
 // one window at a time; the same button or Esc closes it
 function hxWin(w){ BT.win = w && BT.win !== w ? w : ''; HX.bind = null; const b = document.body; if (BT.win) b.dataset.bwin = BT.win; else delete b.dataset.bwin; if (BT.win === 'keys') keysHTML(); hxTitle(); $('#bbody').scrollTop = 0; }
 function hxTitle(){ const S = BT.S, u = S && S.ships[BT.sel], el = $('#bwT'); if (!el || !u) return; const n = shortName(u.name), t = BT.win === 'orders' ? 'Orders: ' + ({ship:n, div:n + "'s division", fleet:'whole fleet'}[scopeOf(S, u)]) : BT.win === 'ship' ? n : WIN_T[BT.win] || ''; if (el.textContent !== t) el.textContent = t; }
-function keysHTML(){ const el = $('#bKeys'); if (el) el.innerHTML = `<div class="note" style="margin-top:12px;display:block">Click a key, then press the new one. Arrow keys always steer. Drag to look around; drag with the right button to look and steer.</div><div class="keys">${Object.keys(KEYS0).map(a => `<div><span>${KEY_NAME[a]}</span><button class="btn sm" data-hbind="${a}" aria-pressed="${HX.bind === a}">${HX.bind === a ? 'Press a key' : esc(keyLabel(HX.keys[a]))}</button></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-hx="keys0">Back to the usual keys</button></div>`; }
+function keysHTML(){ const el = $('#bKeys'); if (el) el.innerHTML = `<div class="note" style="margin-top:12px;display:block">Click a key, then press the new one. Arrow keys always steer. The mouse looks around; left click fires, right click lays the guns on the enemy you look at.</div><div class="f" style="margin-top:12px"><label for="hxSens">Mouse speed <output>${Math.round(HX.sens * 100)}%</output></label><input type="range" id="hxSens" min="0.3" max="3" step="0.1" value="${HX.sens}"></div><div class="keys">${Object.keys(KEYS0).map(a => `<div><span>${KEY_NAME[a]}</span><button class="btn sm" data-hbind="${a}" aria-pressed="${HX.bind === a}">${HX.bind === a ? 'Press a key' : esc(keyLabel(HX.keys[a]))}</button></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-hx="keys0">Back to the usual keys</button></div>`; }
 
-// ---- helm: hold to sweep the ordered course or speed; the ship follows ----
+// ---- helm: hold for rudder, engine orders by steps. The ship answers as slowly as ever ----
 const camBearing = () => CAM.yaw - Math.PI / 2; // true bearing the camera looks along, radians
 const behind = u => { CAM.yaw = u.hdg * Math.PI / 180 + Math.PI / 2; CAM.pitch = 0.2; };
-function hold(a, on){ if (on){ if (HX.held.has(a) || !mine()) return; HX.held.add(a); HX.tap = 0; if (a === 'left' || a === 'right') HX.dc += a === 'left' ? -5 : 5; else HX.ds += a === 'back' ? -1 : 1; } else if (HX.held.delete(a) && !HX.held.size) helmSend(); BT.lastUI = 0; }
+function hold(a, on){ if (on){ if (HX.held.has(a) || !mine()) return; HX.held.clear(); HX.held.add(a); command('rudder', a === 'left' ? -1 : 1); } else if (HX.held.delete(a) && mine()) command('rudder', 0); BT.lastUI = 0; }
 const helmBase = u => { const S = BT.S, gs = guides(S, u), g = gs.includes(guideOf(S, u)) || !gs.length ? u : gs[0]; return g; };
-function helmSend(){
-  const u = mine(), dc = Math.round(HX.dc), ds = Math.round(HX.ds); HX.sent = 0; if (!u){ HX.dc = HX.ds = 0; return; }
-  if (dc){ command('turn', dc); HX.dc -= dc; } if (ds){ const g = helmBase(u); command('speed', clamp(Math.round(g.ordV) + ds, 0, Math.ceil(g.vmax0 / KN))); HX.ds -= ds; } if (!HX.held.size) HX.dc = HX.ds = 0;
-}
+const ENG = ['Stop', '¼', '½', '¾', 'Full'];
+const engMax = u => Math.ceil(helmBase(u).vmax0 / KN), engAt = (u, v) => v / engMax(u) * 4;
+function engine(d){ const u = mine(); if (!u) return; const q = engAt(u, helmBase(u).ordV), n = clamp(d > 0 ? Math.floor(q + 0.15) + 1 : Math.ceil(q - 0.15) - 1, 0, 4); command('speed', Math.round(engMax(u) * n / 4)); toast(n ? `${['', 'One quarter', 'Half', 'Three quarters', 'Full'][n]} ahead` : 'Stop engines'); }
 function helmTick(ts){
-  const dt = clamp((ts - HX.t) / 1000, 0, 0.1); HX.t = ts; if (!HX.held.size) return; const u = mine(); if (!u){ HX.held.clear(); return; }
-  HX.tap += dt; HX.sent += dt; if (HX.tap < 0.3) return; const h = HX.held, lead = n180(u.ordC + HX.dc - u.hdg), g = helmBase(u);
-  if (h.has('left') && lead > -170) HX.dc -= 45 * dt; if (h.has('right') && lead < 170) HX.dc += 45 * dt;
-  if (h.has('fwd')) HX.ds = Math.min(HX.ds + 8 * dt, Math.ceil(g.vmax0 / KN) - g.ordV); if (h.has('back')) HX.ds = Math.max(HX.ds - 8 * dt, -g.ordV);
-  if (HX.sent > 0.3) helmSend();
+  HX.t = ts; const S = BT.S, u = mine(), id = u && HX.man && !u.target ? u.id : -1;
+  // the ship you command waits for your click; one you leave goes back to firing as she loads
+  if (!BT.replay && !S.over && id !== HX.manId){ const o = S.ships[HX.manId]; if (o && alive(o)) order(S, o.id, {k:'manual', v:0}, true); if (id >= 0) order(S, id, {k:'manual', v:1}, true); HX.manId = id; }
+  if (HX.locked && (S.over || BT.replay || BT.win || BT.plotBig)) freeMouse(true);
+  if (!HX.held.size) return; if (!u){ HX.held.clear(); return; } const sg = HX.held.has('left') ? -1 : 1; if (guides(S, u).some(x => sg * n180(x.ordC - x.hdg) < 45)) command('rudder', sg); // keep the rudder over
 }
 
 // ---- which ship is under the pointer: her name plate first, then her hull ----
@@ -3192,40 +3258,41 @@ function pickShip(cx, cy){
 // left click picks, right click attacks; a click on your own ship takes command of her
 function clickSea(cx, cy, right){
   const S = BT.S, e = pickShip(cx, cy); if (!e) return; if (e.side === S.player){ if (!right && e.id !== BT.sel){ BT.sel = e.id; updateBattlePanel(true); } return; }
-  if (HARD(S)) return toast('Full Simulation: put her in the middle of the binoculars, or mark her on the plot.'); BT.tar = e.id; BT.lastUI = 0; if (right) attack(e);
+  if (HARD(S)) return toast('Full Simulation: put her in the middle of the binoculars, or mark her on the plot.'); const again = BT.tar === e.id; BT.tar = e.id; BT.lastUI = 0; if (right) attack(e); else if (again && HX.noLock) fireGuns();
 }
 
 // ---- drawing the HUD ----
 function hxBuild(){
-  HX.html.clear(); HX.held.clear(); HX.dc = HX.ds = 0; const el = $('#bhx');
+  HX.html.clear(); HX.held.clear(); const el = $('#bhx');
   el.innerHTML = `<div id="hxUnits"><div class="hxf" id="hxMe"></div><div class="hxf" id="hxTar"></div></div><div class="hxf" id="hxFleet"></div>
     <div class="hxf" id="hxMap"><canvas id="bMini" aria-label="Tactical plot. Click a ship to pick her, right click an enemy to attack"></canvas><div id="hxZoom"><button data-pz="1.4" aria-label="Zoom the plot in">+</button><button data-pz="0.7" aria-label="Zoom the plot out">−</button></div><div id="hxTime"></div></div>
     <div class="hxf" id="hxLog" title="Open the log"></div><button id="hxX" data-hx="map">Close plot</button>
     <div id="hxRow"><div class="hxf" id="hxHelm"></div><div class="hxf" id="hxBar" role="toolbar" aria-label="Orders"></div><div class="hxf" id="hxMicro"></div></div>
     <div id="hxMsg" role="status"></div><div class="hxf" id="hxHint" hidden></div>`;
-  if (!LS.get('bsd.hudHint', 0) && !BT.replay){ const h = $('#hxHint'), H = HARD(BT.S), k = a => keyLabel(HX.keys[a]); h.hidden = false; BT.paused = true;
-    h.innerHTML = `<b>At the helm</b><table><tbody><tr><td>${k('fwd')} ${k('back')} ${k('left')} ${k('right')}</td><td>Speed and course</td></tr><tr><td>Drag</td><td>Look around; with the right button, steer too</td></tr>${H ? `<tr><td>${k('glass')}, then ${k('s1')}</td><td>Find an enemy in the binoculars, then fire on her</td></tr>` : `<tr><td>${k('next')} or click</td><td>Pick an enemy</td></tr><tr><td>${k('s1')} or right click</td><td>Attack her</td></tr>`}${ownLive(BT.S).length > 1 ? `<tr><td>${k('prevShip')} ${k('nextShip')}</td><td>Command another of your ships</td></tr>` : ''}<tr><td>${k('map')}, Esc</td><td>Large plot, menu and all keys</td></tr></tbody></table><button data-hx="hint">Take the helm</button>`; }
+  if (!LS.get('bsd.hudHint2', 0) && !BT.replay){ const h = $('#hxHint'), H = HARD(BT.S), k = a => keyLabel(HX.keys[a]); h.hidden = false; BT.paused = true;
+    h.innerHTML = `<b>At the helm</b><table><tbody><tr><td>${k('fwd')} ${k('back')}</td><td>Engines, a step at a time</td></tr><tr><td>${k('left')} ${k('right')}</td><td>Hold for rudder. Let go and she steadies</td></tr><tr><td>Mouse</td><td>Look around. Tap ${k('free')} to free the pointer</td></tr><tr><td>${k('gun')}</td><td>Gun view, and back</td></tr>${H ? '' : `<tr><td>${k('next')}</td><td>Pick an enemy</td></tr>`}<tr><td>${k('mark')} or right click</td><td>Guns on the enemy you look at${H ? ', in the middle of the gun view' : ''}</td></tr><tr><td>Left click</td><td>Fire. Fire control works out the lead</td></tr>${ownLive(BT.S).length > 1 ? `<tr><td>${k('prevShip')} ${k('nextShip')}</td><td>Command another of your ships</td></tr>` : ''}</tbody></table><button data-hx="hint">Take the helm</button>`; }
 }
 function hxDraw(){
   const S = BT.S, u = S.ships[BT.sel]; if (!u) return; const own = u.side === S.player, seen = own || knowsAny(S, u), bar = (v, c) => `<span class="dbar ${c ?? wear3(v)}"><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%"></i></span>`;
   const state = x => x.sunk ? 'Sunk' : x.sinking ? 'Sinking' : x.dmg.out ? 'Wrecked' : x.dmg.fires.length ? 'On fire' : x.brokeOff ? 'Breaking off' : '';
-  { const v = 1 - shipState(u), ok = u.turrets.filter(t => t.ok === 'ok'), rd = ok.filter(t => t.load <= 0).length, wait = ok.length ? Math.min(...ok.map(t => Math.max(0, t.load))) : 0;
-    hxPut('hxMe', `<div class="hxn"><b>${esc(shortName(u.name))}</b><span>${seen ? Math.round(clamp(v, 0, 1) * 100) + '%' : ''}</span></div>${bar(v)}<div class="hxs"><span>${state(u) || esc(u.cls || '')}</span><span>${!own || u.target ? '' : !ok.length ? 'Guns out' : u.fcm.hold ? 'Holding fire' : rd ? `${rd} of ${u.turrets.length} ready` : `Loading ${Math.ceil(wait)} s`}</span></div>`); }
+  { const v = 1 - shipState(u), ok = u.turrets.filter(t => t.ok === 'ok'), gs = gunState(u, own ? curTarget() : null), wait = gs.wait;
+    hxPut('hxMe', `<div class="hxn"><b>${esc(shortName(u.name))}</b><span>${seen ? Math.round(clamp(v, 0, 1) * 100) + '%' : ''}</span></div>${bar(v)}<div class="hxs"><span>${state(u) || esc(u.cls || '')}</span><span>${!own || u.target ? '' : !ok.length ? 'Guns out' : u.fcm.hold ? 'Holding fire' : gs.train && !gs.ready ? 'Guns training' : !gs.ready && !gs.load ? 'No turret bears' : gs.ready ? `${gs.ready} of ${u.turrets.length} ready` : `Loading ${Math.ceil(wait)} s`}</span></div>${own && !u.target ? `<div class="hxg" aria-hidden="true">${gs.l.map(q => `<i class="${q.k}"><b style="width:${Math.round(q.v * 20) * 5}%"></b></i>`).join('')}</div>` : ''}`); }
   const T = curTarget(); if (!T) hxPut('hxTar', ''); else { const H = HARD(S), v = 1 - shipState(T), on = own && u.fcm.tgt === T.id, q = on && S.set.gunnery !== 'simple' ? u.fcm.q : null, r = distOf(u, T);
     hxPut('hxTar', `<div class="hxn"><b>${esc(shortName(T.name))}</b><span>${(r / 1000).toFixed(1)} km</span></div>${H ? '' : bar(v)}<div class="hxs"><span>${state(T) || esc(T.cls || '')}</span><span>${!own ? '' : !on ? r > u.tab.max ? 'Out of range' : 'Not under fire' : u.fcm.hold ? 'Holding fire' : r > u.tab.max ? 'Out of range' : q === null ? 'Guns on her' : u.fcm.lastStraddle ? 'Straddling' : `Aim ${Math.round(q * 100)}%`}</span></div>${q === null ? '' : bar(q / 0.85, 'aim')}`); }
   { const l = S.ships.filter(x => x.side === S.player), sc = own && !BT.replay ? scopesFor(S, u) : [], k = own ? scopeOf(S, u) : 'ship';
     hxPut('hxFleet', l.length < 2 ? '' : `<h4><span>${esc(S.sc.sides[S.player].name)}</span><span>${keyLabel(HX.keys.prevShip)} ${keyLabel(HX.keys.nextShip)}</span></h4>${l.map(x => { const v = 1 - shipState(x), st = state(x); return `<button class="fleet ${x.sunk || x.sinking ? 'lost' : ''} ${x.id === BT.sel ? 'cur' : ''}" data-bsel="${x.id}" aria-pressed="${x.id === BT.sel}"><span>${esc(shortName(x.name))}</span><small>${st}</small>${bar(v)}</button>`; }).join('')}${sc.length > 1 ? `<div class="hxseg" role="group" aria-label="Orders go to">${sc.map(q => `<button data-bscope="${q}" aria-pressed="${q === k}">${{ship:'This ship', div:'Division', fleet:'Fleet'}[q]}</button>`).join('')}</div>` : ''}`); }
   hxPut('hxTime', `<b>${fmtClock(S.sc.start, S.t)}</b><button data-hx="slower" aria-label="Slower" title="Slower (${keyLabel(HX.keys.slower)})">−</button><span>${BT.speed}×</span><button data-hx="faster" aria-label="Faster" title="Faster (${keyLabel(HX.keys.faster)})">+</button><button data-hx="pause" aria-label="${BT.paused ? 'Go on' : 'Pause'}" title="${BT.paused ? 'Go on' : 'Pause'} (${keyLabel(HX.keys.pause)})">${BT.paused ? hxIc.play : BI.pause}</button>`);
   hxPut('hxLog', S.log.slice(-6).map(l => `<p class="${l.kind}"><small>${fmtClock(S.sc.start, l.t).slice(0, 5)}</small> ${esc(l.text)}</p>`).join(''));
-  { const m = mine(), g = m ? helmBase(m) : u, oc = HX.steer !== null ? HX.steer : Math.round(n360(g.ordC + HX.dc)) % 360, os = Math.max(0, Math.round(g.ordV + HX.ds)), hd = Math.round(u.hdg) % 360, kn = u.v / KN, tc = m && Math.abs(n180(oc - u.hdg)) > 2, ts2 = m && Math.abs(os - kn) > 1, d = m ? '' : 'disabled', B = (a, i, l) => `<button data-hold="${a}" ${d} aria-label="${l}" title="${l}">${i}${kb(a)}</button>`;
-    hxPut('hxHelm', seen ? `<div class="hxh">${B('left', BI.port, 'Turn to port')}<div>Course<b>${hd}°</b><span class="to">${tc ? `to ${oc}°` : '&nbsp;'}</span></div>${B('right', BI.stbd, 'Turn to starboard')}</div><div class="hxh">${B('back', hxIc.dn, 'Slow down')}<div>Speed<b>${kn.toFixed(1)}</b><span class="to">${ts2 ? `to ${os} kn` : '<span style="color:var(--muted)">kn</span>'}</span></div>${B('fwd', hxIc.up, 'Speed up')}</div>` : ''); }
+  { const m = mine(), g = m ? helmBase(m) : u, oc = Math.round(n360(g.ordC)) % 360, hd = Math.round(u.hdg) % 360, kn = u.v / KN, rd = Math.round(u.rud), tc = m && !HX.held.size && Math.abs(n180(oc - u.hdg)) > 2, q = m ? engAt(u, g.ordV) : 0, st = Math.abs(q - Math.round(q)) < 0.15 ? ENG[clamp(Math.round(q), 0, 4)] : '', d = m ? '' : 'disabled', B = (a, i, l) => `<button data-h${a === 'left' || a === 'right' ? 'old' : 'x'}="${a}" ${d} aria-label="${l}" title="${l}">${i}${kb(a)}</button>`;
+    hxPut('hxHelm', seen ? `<div class="hxh">${B('left', BI.port, 'Rudder to port: hold')}<div>Course<b>${hd}°</b><span class="to">${tc ? `to ${oc}°` : m && Math.abs(rd) > 1 ? `${rd < 0 ? 'port' : 'stbd'} ${Math.abs(rd)}°` : '&nbsp;'}</span></div>${B('right', BI.stbd, 'Rudder to starboard: hold')}</div><div class="hxh">${B('back', hxIc.dn, 'Engines, one step down')}<div>Speed<b>${kn.toFixed(1)}</b><span class="to">${m ? `${st && st !== 'Stop' ? st + ' · ' + Math.round(g.ordV) : st || Math.round(g.ordV) + ' kn'}` : '<span style="color:var(--muted)">kn</span>'}</span></div>${B('fwd', hxIc.up, 'Engines, one step up')}</div>` : ''); }
   { const l = slots(); hxPut('hxBar', l.length ? l.map(q => `<button data-hx="${q.k}" ${q.on ? `aria-pressed="${q.on}"` : ''} ${q.off ? 'disabled' : ''} title="${q.tip}">${kb(q.k)}${hxIc[q.ic]}${q.t}</button>`).join('') : `<p>${BT.replay ? 'Replay: orders are played back from the record.' : S.over ? 'The battle is over.' : u.side === S.player ? 'She is lost. Pick another ship.' : 'An enemy ship.'}</p>`); }
   hxPut('hxMicro', [['fleet', 'Fleet', 'nar'], ['orders', 'Orders'], ['ship', 'Ship'], ['map', 'Plot'], ['view', 'View'], ['menu', 'Menu']].filter(q => q[0] !== 'fleet' || S.ships.filter(x => x.side === S.player).length > 1).map(([a, t, c]) => `<button class="${c || ''}" data-hx="${a}" aria-pressed="${a === 'map' ? !!BT.plotBig : BT.win === a}">${t}${a === 'menu' ? '<kbd>Esc</kbd>' : kb(a)}</button>`).join(''));
   document.body.classList.toggle('bmap', !!BT.plotBig); hxTitle();
   const c = R.gl.canvas.getBoundingClientRect(); HX.rects = ['hxMe', 'hxTar', 'hxFleet', 'hxMap', 'hxLog', 'hxHelm', 'hxBar', 'hxMicro'].map(i => $('#' + i).getBoundingClientRect()).filter(r => r.width > 1).map(r => [r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top]);
 }
 function wireHUD(){
-  const sv = LS.get('bsd.keys', null); if (sv) for (const k in KEYS0) if (typeof sv[k] === 'string') HX.keys[k] = sv[k];
+  const sv = LS.get('bsd.keys2', null); if (sv) for (const k in KEYS0) if (typeof sv[k] === 'string') HX.keys[k] = sv[k];
+  HX.man = LS.get('bsd.clickFire', true) !== false; HX.sens = clamp(+LS.get('bsd.mouse', 1) || 1, 0.3, 3);
   const hx = $('#bhx'), st = $('#stage'), cv = $('#view'), tb = $('#bbody');
   const act = e => { const b = e.target.closest('button,#hxLog,#bMini'); if (!b || !BT.S) return;
     if (b.id === 'bMini') return plotClick(b, e); if (b.id === 'hxLog') return hxDo('log');
@@ -3234,16 +3301,27 @@ function wireHUD(){
   hx.addEventListener('pointerdown', e => { HX.down = true; const b = e.target.closest('[data-hold]'); if (b && !b.disabled && e.button === 0){ e.preventDefault(); HX.btn = b.dataset.hold; hold(HX.btn, true); HX.down = false; } });
   const up = () => { if (HX.btn){ hold(HX.btn, false); HX.btn = null; } if (HX.down) setTimeout(() => { HX.down = false; }); }; window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
   hx.addEventListener('click', act); hx.addEventListener('contextmenu', e => e.preventDefault());
-  hx.addEventListener('keydown', e => { const b = e.target.closest('[data-hold]'); if (b && e.key === 'Enter' && !e.repeat){ hold(b.dataset.hold, true); hold(b.dataset.hold, false); } });
+  hx.addEventListener('keydown', e => { const b = e.target.closest('[data-hold]'); if (b && e.key === 'Enter' && !e.repeat){ if (mine()) command('turn', b.dataset.hold === 'left' ? -10 : 10); BT.lastUI = 0; } });
   tb.addEventListener('click', e => { if (!FULL()) return; const b = e.target.closest('button'); if (!b) return; if (b.dataset.hx) hxDo(b.dataset.hx, e); else if (b.dataset.hbind){ HX.bind = HX.bind === b.dataset.hbind ? null : b.dataset.hbind; keysHTML(); } if (e.detail > 0) b.blur(); });
   for (const id of ['bplotBig', 'bMini']) document.addEventListener('contextmenu', e => { if (e.target.id !== id || !FULL()) return; e.preventDefault(); plotClick(e.target, e, true); });
   hx.addEventListener('wheel', e => { if (e.target.id !== 'bMini') return; e.preventDefault(); BT.plotZoom = clamp(BT.plotZoom * Math.pow(1.0015, -e.deltaY), 0.3, 12); }, {passive:false});
-  // the sea: click to pick, right click to attack, right drag to look and steer
+  tb.addEventListener('input', e => { if (e.target.id !== 'hxSens') return; HX.sens = +e.target.value; LS.set('bsd.mouse', HX.sens); e.target.parentNode.querySelector('output').textContent = Math.round(HX.sens * 100) + '%'; });
+  // pointer locked: the mouse turns the head and its buttons work the guns. Nothing else on the page sees these events
+  document.addEventListener('pointerlockchange', () => { const was = HX.locked; HX.locked = document.pointerLockElement === cv; if (HX.locked) HX.fails = 0; else if (was){ if (BT.S && BT.ui === 'run' && !BT.win && !BT.plotBig){ HX.want = false; if (!BT.S.over) toast(`The mouse is free. Click the sea or tap ${keyLabel(HX.keys.free)} to look around again.`); } } BT.lastUI = 0; });
+  document.addEventListener('pointerlockerror', () => { if (!HX.prom) lockFail(''); });
+  const held = (t, f) => document.addEventListener(t, e => { if (!HX.locked || !e.isTrusted) return; e.stopImmediatePropagation(); if (t !== 'pointermove') e.preventDefault(); if (f && BT.S) f(e); }, true);
+  held('pointermove', e => lookBy(e.movementX || 0, e.movementY || 0)); held('pointerdown', e => { if (e.button === 0) fireGuns(); else if (e.button === 2) markAhead(); }); held('pointerup'); held('click'); held('contextmenu');
+  // with several buttons down the browser sends only moves for the later ones
+  document.addEventListener('mousedown', e => { if (!HX.locked) return; e.stopImmediatePropagation(); e.preventDefault(); if (BT.S && e.buttons & (e.buttons - 1)){ if (e.button === 0) fireGuns(); else if (e.button === 2) markAhead(); } }, true);
+  // pointer free: a click on the sea locks it again
+  let c0 = null; document.addEventListener('pointerdown', e => { HX.tapK = null; c0 = !HX.locked && e.target === cv && FULL() && e.pointerType === 'mouse' && e.button === 0 && !e.ctrlKey ? [e.clientX, e.clientY, e.timeStamp] : null; }, true);
+  document.addEventListener('pointerup', e => { const c = c0; c0 = null; if (!c || !BT.S || !FULL() || BT.S.over || Math.hypot(e.clientX - c[0], e.clientY - c[1]) > 5 || e.timeStamp - c[2] > 500) return; const q = BT.cam === 'bridge' ? null : pickShip(e.clientX, e.clientY); if (!q || q.side !== BT.S.player || q.id === BT.sel){ if (BT.win) hxWin(''); lockMouse(); } }, true);
+  // the sea with a free pointer: click to pick, right click to lay the guns, drag with either button to look
   let p = null; const on = e => e.target === cv && FULL() && BT.S && BT.cam !== 'bridge';
-  st.addEventListener('pointerdown', e => { if (!on(e)) return; if (p){ p = null; HX.steer = null; return; } const f = document.activeElement; if (f && f !== document.body) f.blur(); p = {id:e.pointerId, b:e.ctrlKey ? 2 : e.button, x:e.clientX, y:e.clientY, m:0, t:e.timeStamp}; if (p.b === 2){ e.stopPropagation(); e.preventDefault(); CAM.goal = null; try { cv.setPointerCapture(e.pointerId); } catch(err){} } }, true);
+  st.addEventListener('pointerdown', e => { if (!on(e)) return; if (p){ p = null; return; } const f = document.activeElement; if (f && f !== document.body) f.blur(); p = {id:e.pointerId, b:e.ctrlKey ? 2 : e.button, x:e.clientX, y:e.clientY, m:0, t:e.timeStamp}; if (p.b === 2){ e.stopPropagation(); e.preventDefault(); CAM.goal = null; try { cv.setPointerCapture(e.pointerId); } catch(err){} } }, true);
   st.addEventListener('pointermove', e => { if (!p || p.id !== e.pointerId) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.m += Math.abs(dx) + Math.abs(dy); if (p.b !== 2) return;
-    e.stopPropagation(); if (p.m < 6) return; CAM.yaw += dx * 0.006; CAM.pitch = clamp(CAM.pitch + dy * 0.005, CAM.minPitch ?? 0, 1.45); if (mine()){ HX.steer = Math.round(n360(camBearing() * 180 / Math.PI)) % 360; toast(`Steer ${HX.steer}°`); } }, true);
-  const end = e => { if (!p || p.id !== e.pointerId) return; const q = p; p = null; if (q.b === 2) e.stopPropagation(); if (HX.steer !== null){ const v = HX.steer; HX.steer = null; if (e.type === 'pointerup' && mine()){ command('course', v); toast(`Steering ${v}°`); updateBattlePanel(true); } return; }
+    e.stopPropagation(); if (p.m < 6) return; CAM.yaw += dx * 0.006; CAM.pitch = clamp(CAM.pitch + dy * 0.005, CAM.minPitch ?? 0, 1.45); }, true);
+  const end = e => { if (!p || p.id !== e.pointerId) return; const q = p; p = null; if (q.b === 2) e.stopPropagation();
     if (e.type === 'pointerup' && q.m < 6 && e.timeStamp - q.t < 500 && BT.S) clickSea(e.clientX, e.clientY, q.b === 2); };
   st.addEventListener('pointerup', end, true); st.addEventListener('pointercancel', end, true);
   // scroll all the way in: the bridge. Scroll out there without the binoculars: back behind the ship
@@ -3252,16 +3330,17 @@ function wireHUD(){
     else if (BT.cam === 'bridge' && !BT.look.gl && e.deltaY > 0 && ready){ HX.wheel = e.timeStamp; e.preventDefault(); setCam('follow'); CAM.dist = u.L * 0.6; } }, {passive:false, capture:true});
   // keys
   document.addEventListener('keydown', e => { if (!BT.active || !BT.S || BT.ui !== 'run' || !FULL()) return; const f = document.activeElement, k = keyOf(e), eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (HX.bind){ eat(); if (['Shift', 'Control', 'Alt', 'Meta'].includes(k)) return; if (k !== 'Escape' && !ARROWS[k]){ const old = Object.keys(HX.keys).find(a => HX.keys[a] === k); if (old) HX.keys[old] = HX.keys[HX.bind]; HX.keys[HX.bind] = k; LS.set('bsd.keys', HX.keys); HX.html.clear(); } HX.bind = null; return keysHTML(); }
+    if (HX.bind){ eat(); if (['Shift', 'Control', 'Alt', 'Meta'].includes(k)) return; if (k !== 'Escape' && !ARROWS[k]){ const old = Object.keys(HX.keys).find(a => HX.keys[a] === k); if (old) HX.keys[old] = HX.keys[HX.bind]; HX.keys[HX.bind] = k; LS.set('bsd.keys2', HX.keys); HX.html.clear(); } HX.bind = null; return keysHTML(); }
+    if (k === 'Shift' || k === 'Control'){ if (!e.repeat) HX.tapK = k; return; } HX.tapK = null;
     if (e.altKey && e.code === 'KeyZ'){ eat(); const h = document.body.classList.toggle('bhide'); return toast(h ? 'Everything is hidden. Alt+Z or Esc brings it back.' : ''); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === 'Escape'){ eat(); if (['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName)) f.blur(); if (document.body.classList.contains('bhide')) document.body.classList.remove('bhide'); else if (!$('#hxHint').hidden) hxDo('hint'); else if (BT.plotBig) hxDo('map'); else if (BT.win) hxDo(BT.win); else if (BT.look.gl && BT.cam === 'bridge') hxDo('glass'); else if (foeOK(BT.S.ships[BT.tar])) BT.tar = null; else { hxDo('menu'); $('#bbody .bwh button').focus({preventScroll:true}); } BT.lastUI = 0; return; }
     if (f.tagName === 'TEXTAREA' || f.tagName === 'SELECT' || f.tagName === 'INPUT' && f.type !== 'checkbox' && (f.type !== 'range' || ARROWS[k])) return;
     if ((k === 'Tab' || k === ' ') && f !== document.body && f !== cv && (tb.contains(f) || hx.contains(f) || $('#bcams').contains(f) || $('#bAlert').contains(f))) return;
     const a = ARROWS[k] || Object.keys(HX.keys).find(q => HX.keys[q] === k); if (!a) return; eat();
-    if (['fwd', 'back', 'left', 'right'].includes(a)) return hold(a, true); if (!e.repeat || a === 'next') hxDo(a, e); }, true);
-  document.addEventListener('keyup', e => { const k = keyOf(e), a = ARROWS[k] || Object.keys(HX.keys).find(q => HX.keys[q] === k); if (a) hold(a, false); }, true);
-  window.addEventListener('blur', () => { for (const a of [...HX.held]) hold(a, false); });
+    if (a === 'left' || a === 'right') return hold(a, true); if (!e.repeat || a === 'next') hxDo(a, e); }, true);
+  document.addEventListener('keyup', e => { const tk = keyOf(e); if (tk === 'Shift' || tk === 'Control'){ const a = HX.tapK === tk && Object.keys(HX.keys).find(q => HX.keys[q] === tk); HX.tapK = null; if (a && BT.active && BT.S && BT.ui === 'run' && FULL() && !HX.bind && $('#hxHint').hidden && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) hxDo(a, e); return; } const k = keyOf(e), a = ARROWS[k] || Object.keys(HX.keys).find(q => HX.keys[q] === k); if (a) hold(a, false); }, true);
+  window.addEventListener('blur', () => { HX.tapK = null; for (const a of [...HX.held]) hold(a, false); });
 }
 
 // ---- tactical plot ----
@@ -3431,5 +3510,5 @@ function wireBattle(){
     const sp = {'1':1, '2':2, '3':5, '4':10, '5':30}[e.key]; if (sp){ BT.speed = sp; BT.paused = false; updateBattlePanel(true); } });
 }
 
-return {TUBES, HX, hxDo, pickShip, curTarget, attack, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
+return {TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
 };

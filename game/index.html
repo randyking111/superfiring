@@ -400,6 +400,7 @@ body.dfull.battle:not(.bfull) .bhud,body.dfull.battle:not(.bfull) .bboard,body.b
 <input type="range" id="y_bar" min="0" max="1000" value="0" step="1" aria-label="Position in the scene"><div id="y_ticks" aria-hidden="true"></div>
 <div class="row"><button class="btn pri" id="y_play">Play</button><button class="btn" id="y_prev">Back</button><button class="btn" id="y_next">Skip</button><button class="btn" id="y_again">Restart</button></div>
 <div class="row"><select id="y_len" class="fld grow" aria-label="Length"><option value="0">Full sequence</option><option value="1">Short highlight</option></select><select id="y_cam" class="fld grow" aria-label="Camera"></select></div>
+<div class="row" id="y_sndrow"><button class="btn" id="y_snd" aria-pressed="true">Sound on</button><input type="range" id="y_vol" class="grow" min="0" max="100" aria-label="Volume" style="min-width:0"></div>
 <label class="chk" id="y_markrow"><input type="checkbox" id="y_mark"> Show new parts in blue</label>
 <ol id="y_steps"></ol></div>
 <div id="y_notes"></div>
@@ -14336,7 +14337,7 @@ function boot(){
   wireEvents(); wireLessons(); wireGunnery(); wireView(); wirePlan(); if (BAT) try { BAT.wireBattle(); } catch(err){ console.error(err); } if (ok) wireCamera(cv); wireFull(); if (LN.on) DF.open = true;
   renderAll(); if (ok){ rebuild(); camPreset('overview'); CAM.goal = null; Object.assign(CAM, {yaw:0.65, pitch:0.28, dist:ST.d.hull.L * 1.15, pitch:0.24}); requestAnimationFrame(frame); }
   gunResume();
-  window.__yard = {YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
+  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
     step(n, dt){ SC.manual = true; SC.fakeT = Math.max(SC.fakeT || 0, lastT); for (let i = 0; i < n; i++){ SC.fakeT = (SC.fakeT || 1000) + dt * 1000; render(SC.fakeT); } R.gl.finish(); }};
 }
 // ---------- Shipyard scenes. Built on first use, once Three.js is in. Shares its source with the two animation pages. ----------
@@ -14949,10 +14950,59 @@ const LAUNCH_BY_NAVY = {
   DE:{c:{guard:1, speech:1, bottle:1, name:'champagne', cloth:1, hats:1, bunt:1}, w:[[0,'An honor guard forms up. The ship’s name is still covered.'],[.3,'A guest of honor gives the speech.'],[.62,'The bottle breaks, and the name is uncovered.']]},
   FR:{c:{axe:1, chains:1, bunt:1}, w:[[0,'Bands play on either side of the stand.'],[.38,'Workers with heavy mallets knock out the wedges and blocks under the hull.'],[.72,'One thick hemp hawser still holds her. Axes are raised.']]}};
 const YD = {kit:null, W:null, P:null, mode:'launch', token:0};
+// ---------- Sound in the shipyard: sound.js makes the noises, this follows the scene's clock ----------
+// A cue is [step, how far into it, what to do]. Cues play only while the scene runs past them; pausing holds everything, and a jump starts clean.
+// What happens at each launch comes from the ceremony shown (Q.c). Which band tune is played, whistles and the crew's pipe are judged, see claude/sound-plan.md.
+const YS = {K:null, cues:[], beds:{}, last:0, was:false, id:0, rest:0, endT:0,
+  get opt(){ return (BAT && BAT.SND && BAT.SND.opt) || (this.own ||= Object.assign({on:true, vol:70, small:false}, LS.get('bsd.sound', null) || {})); },
+  apply(){ const o = this.opt, b = $('#y_snd'); b.textContent = o.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', !!o.on); $('#y_vol').value = o.vol; if (this.K){ this.K.volume(o.on ? Math.min(100, Math.max(0, +o.vol)) / 100 : 0); this.K.smallSpeakers(!!o.small); } },
+  save(){ if (BAT && BAT.SND) BAT.SND.save(); else LS.set('bsd.sound', this.opt); this.apply(); },
+  // from the click that opens the scene, since browsers allow sound only after one
+  open(){ try { if (!this.K && window.BSD_SOUND){ const A = window.AudioContext || window.webkitAudioContext; if (A){ const K = window.BSD_SOUND(new A()); if (K.band) this.K = K; } } if (this.K) this.K.ctx.resume().catch(() => {}); } catch(e){ console.error(e); this.K = null; } $('#y_sndrow').hidden = !this.K; this.apply(); },
+  start(mode, d, Q, P, L){ this.stop(); if (!this.K) return; try { this.K.readyPeople(); } catch(e){ console.error(e); this.K = null; return; } this.P = P; this.last = P.T; this.was = false; this.cues = mode === 'launch' ? this.launch(d, Q, L) : this.refit(); const me = ++this.id, loop = () => { if (me !== this.id) return; requestAnimationFrame(loop); this.tick(); }; loop(); },
+  stop(){ this.id++; this.P = null; this.cues = []; this.beds = {}; if (this.K){ this.K.clear(); this.K.quiet(); } },
+  sync(){ const P = this.P, K = this.K; if (K) K.clear(); this.last = P.T; },
+  tick(){ const P = this.P, K = this.K; if (!P || !K) return; const T = P.T, C = K.ctx, end = T >= P.TOT;
+    if (!P.playing){ if (T !== this.last && !end) this.sync(); if (this.was){ this.was = false; this.endT = performance.now(); if (!end) C.suspend().catch(() => {}); } if (end){ K.quiet(); if (this.endT && performance.now() - this.endT > 15000){ this.endT = 0; C.suspend().catch(() => {}); } } this.last = T; return; }
+    if (!this.was){ this.was = true; this.endT = 0; if (C.state !== 'running') C.resume().catch(() => {}); }
+    if (T < this.last || T - this.last > 0.7){ K.clear(); this.last = T; }
+    for (const [k, p, f] of this.cues){ const s = P.S[k]; if (!s) continue; const t = s.a + (s.b - s.a) * p; if (t >= this.last && t < T) f(K, s.b - s.a); }
+    const s = P.steps[P.idx(T)], b = this.beds[s.k], v = b ? b(P.prog(s.k, T)) : {}; K.sea(v.sea || 0, v.wind || 0); K.rain(v.rush || 0); K.crowd(v.crowd || 0); K.engine(v.eng || 0, v.eng ? v.near ?? 1 : 0, !!v.vte);
+    const dt = T - this.last; for (const [kind, rate, far] of v.work || []) if (Math.random() < rate * dt) K.work({kind, dist:far * (0.6 + Math.random() * 1.6), pan:Math.random() * 1.6 - 0.8});
+    this.last = T; },
+  launch(d, Q, L){ const c = Q.c, o = [], add = (k, p, f) => o.push([k, p, f]), secret = Q.t === 'Yamato', big = secret ? 0 : c.bunt < 1 ? 0.55 : 1, nat = d.nation, hit = c.cord && c.bottle ? 0.46 : c.ribbon ? 0.62 : 0.66, go = p => c.stuck ? 0.3 + 0.7 * p : p, vte = !!(d.mach && d.mach.engine === 'vte');
+    const yell = p => c.stuck ? 0.42 : p, anthem = {US:'banner', UK:'king', FR:'marseillaise', JP:'kimigayo', DE:d.buildYear < 1919 ? 'king' : 'haydn'}[nat], hoot = (k, p, f, sec, pan, dist) => add(k, p, K => K.whistle({f, sec, dist, pan}));
+    const hush = p => p < 0.28 ? 0.75 : p < hit ? 0.75 - 0.6 * Math.min(1, (p - 0.28) / 0.1) : 0.7;
+    this.beds = {keel:p => ({sea:0.12, crowd:0.16, work:[['steel', 1.6, 90], ['wood', 0.8, 90]]}), frames:() => ({sea:0.1, work:[['steel', 2.2, 110], ['rivet', 0.7, 120]]}), plate:() => ({sea:0.1, work:[['steel', 1.6, 110], ['rivet', 1.5, 110]]}),
+      ready:p => ({sea:0.12, crowd:p > 0.4 ? 0.7 * big * Math.min(1, (p - 0.4) / 0.4) : 0, work:p < 0.55 ? [['wood', 3, 90]] : []}),
+      christen:p => ({sea:0.12, crowd:hush(p) * big, work:c.axe && p > 0.38 ? [['wood', 5, 60]] : []}), slide:p => ({sea:0.15 + 0.35 * Math.max(0, Math.min(1, (p - go(0.25)) / 0.2)), crowd:0.8 * big}),
+      tow:p => ({sea:0.3, crowd:0.4 * big * (1 - p), eng:0.35, near:0.6, vte:true}), fit:() => ({sea:0.16, work:[['steel', 1.7, 120], ['rivet', 1.1, 130]]}), trials:p => ({sea:0.6, wind:0.55, eng:0.55 + 0.45 * Math.min(1, p * 2), near:1, vte}), comm:() => ({sea:0.22, wind:0.15, eng:0.08, near:0.5, vte})};
+    if (!secret){ add('keel', 0.88, K => K.applause({size:0.3, sec:2.5, dist:70})); if (c.bunt >= 1) add('ready', 0.42, K => K.band({tune:'march', dist:110, pan:0.5, gain:1})); }
+    if (c.bottle) add('christen', hit, K => K.bottle({dist:22})); if (c.bottle && big){ add('christen', hit + 0.02, K => K.applause({size:0.8 * big, sec:4.5, dist:70})); add('christen', hit + 0.03, K => K.cheer({size:0.6 * big, dist:90})); }
+    if (c.cord) add('christen', c.bottle ? 0.72 : 0.66, K => K.work({kind:'axe', dist:22, must:1})); if (c.trumpet) add('christen', 0.82, K => K.band({tune:'call', dist:60, pan:0.3, gain:1.1}));
+    if (c.axe) for (const p of [0.86, 0.91, 0.96]) add('christen', p, K => K.work({kind:'axe', dist:40, must:1}));
+    if (c.stuck) for (const p of [0.04, 0.13, 0.22]) add('slide', p, K => K.creak({dist:50, sec:1.8})); add('slide', go(0.01), K => { K.creak({dist:40, sec:2}); }); add('slide', go(0.05), (K, s) => K.slide({dist:70, sec:s * (c.stuck ? 0.45 : 0.62)}));
+    add('slide', go(0.29), K => K.surge({dist:120, k:1})); add('slide', go(0.52), K => K.surge({dist:140, k:0.8})); if (c.chains) add('slide', 0.58, K => K.chains({dist:80, sec:5}));
+    if (!secret){ if (nat === 'DE'){ add('slide', 0.02, K => K.band({tune:anthem, dist:90, pan:0.4})); add('slide', 0.42, K => K.hurrahs({dist:70, size:1.1 * big, n:3})); }
+      else { add('slide', yell(0.2), K => K.cheer({size:big, dist:80, pan:-0.3})); add('slide', yell(0.2) + 0.14, K => K.cheer({size:0.8 * big, dist:100, pan:0.4})); add('slide', yell(0.2) + 0.06, K => K.applause({size:0.7 * big, sec:6, dist:90})); }
+      if (nat === 'FR') add('slide', 0.3, K => K.band({tune:'marseillaise', dist:80, pan:0.4, gain:1.1}));
+      if (c.guns) for (let i = 0; i < 9; i++) add('slide', 0.38 + i * 0.065, K => K.gun({mm:76, n:1, dist:350, pan:-0.5}));
+      if (c.stuck || c.guns) [[0.4, 240, -0.6], [0.52, 300, 0.5], [0.64, 210, -0.2]].forEach(([p, f, pan]) => add('slide', p, K => K.siren({f, dist:400, pan, sec:3.2})));
+      if (nat !== 'DE') [[0.6, 330, 0.9, -0.5], [0.66, 250, 1.4, 0.4], [0.73, 392, 0.7, 0], [0.8, 294, 1.2, -0.3]].forEach(([p, f, sec, pan]) => hoot('slide', p, f, sec, pan, 300));
+      if (nat === 'UK' && !c.stuck) add('slide', 0.84, K => K.band({tune:'king', dist:90, pan:0.4})); if (nat === 'US') add('slide', 0.84, K => K.band({tune:'march', dist:90, pan:0.4})); }
+    hoot('tow', 0.3, 340, 0.6, -0.4, 160); hoot('tow', 0.42, 340, 0.6, -0.4, 160); hoot('trials', 0.12, 165, 2.2, 0, 120);
+    add('comm', 0.04, K => K.pipe({dist:60})); if (anthem) add('comm', 0.3, K => K.band({tune:anthem, dist:70, gain:1})); else add('comm', 0.3, K => K.band({tune:'call', dist:60, gain:1.1}));
+    return o; },
+  refit(){ const o = [], add = (k, p, f) => o.push([k, p, f]), yard = (a, b) => () => ({sea:0.08, work:[['steel', a, 110], ['rivet', b, 110]]});
+    this.beds = {enter:() => ({sea:0.3, eng:0.3, near:0.5, vte:true}), pump:p => ({sea:0.15, rush:0.35 * (1 - p * 0.6), eng:0.6, near:0.7, vte:true}), stage:() => ({sea:0.08, work:[['wood', 3, 90]]}), strip:yard(2.2, 0.1), guns:yard(2, 0.1), boil:yard(1.8, 0.6), blister:yard(1.4, 1.7), deck:yard(1.6, 1.4), lifts:yard(1.7, 0.7), light:yard(1.6, 0.6), paint:() => ({sea:0.1, work:[['wood', 0.8, 110]]}), flood:p => ({sea:0.35, rush:0.8 * (1 - p * 0.8)}), leave:() => ({sea:0.3, crowd:0.3, eng:0.35, near:0.6, vte:true})};
+    add('enter', 0.1, K => K.whistle({f:330, sec:0.8, dist:160})); add('leave', 0.12, K => K.whistle({f:175, sec:2, dist:90})); add('leave', 0.3, K => { K.cheer({size:0.45, dist:110}); K.applause({size:0.4, sec:4, dist:110}); }); add('leave', 0.62, K => K.whistle({f:340, sec:0.6, dist:200, pan:-0.4}));
+    return o; }
+};
 // versions that can be played: the unsaved plan, then each step of the timeline
 function yardPairs(){ const o = [], tl = ST.timeline, rc = ST.base && refitCost(ST.base, ST.d); if (rc && rc.items.length) o.push({v:'plan', l:'The plan on the table', a:ST.base, z:ST.d}); for (let i = 1; i < tl.length; i++) o.push({v:'t' + i, l:`${tl[i-1].label.split(' · ')[0]} to ${tl[i].label}`, a:tl[i-1].d, z:tl[i].d}); return o; }
 function yardFirst(){ const d = ST.d, T = TEMPLATES.find(t => t.id === d.meta.template); if (d.year <= d.buildYear) return [d, T]; if (ST.timeline.length) return [ST.timeline[0].d, T]; return [d, T]; }
 async function yardOpen(mode){
+  YS.open();
   const g = $('#y_dlg'); YD.mode = mode; if (!g.open){ g.showModal(); YD.manual = SC.manual; SC.manual = true; }
   const ps = yardPairs(), s = $('#y_ver'); s.innerHTML = ps.map(p => `<option value="${p.v}">${esc(p.l)}</option>`).join(''); s.value = ps.some(p => p.v === 'plan') ? 'plan' : ST.tlCur > 0 ? 't' + ST.tlCur : ps.length ? ps[0].v : '';
   yardPlay();
@@ -14968,12 +15018,12 @@ async function yardPlay(){
   try {
     if (!window.THREE) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'; e.onload = ok; e.onerror = () => { e.remove(); no(Error('no library')); }; document.head.append(e); });
     if (me !== YD.token) return; YD.kit = YD.kit || yardKit(); await document.fonts.load('40px "Saira Stencil One"').catch(() => {}); if (me !== YD.token) return;
-    let D, o; try {
-      if (launch){ let [d, T] = yardFirst(); const q = yardLaunchText(d, T); if (q.look){ d = clone(d); Object.assign(d.look, q.look); } D = YARD.live(YARD.launch(d)); o = YD.kit.launch(D, q); $('#y_notes').innerHTML = o.notes; }
+    let D, o, Q = null, SD = ST.d; try {
+      if (launch){ let [d, T] = yardFirst(); const q = yardLaunchText(d, T); if (q.look){ d = clone(d); Object.assign(d.look, q.look); } Q = q; SD = d; D = YARD.live(YARD.launch(d)); o = YD.kit.launch(D, q); $('#y_notes').innerHTML = o.notes; }
       else { D = YARD.live(YARD.refit(pair.a, pair.z)); const y = pair.z.year, m = D.refit.months, tex = pair.a.meta.template === 'texas' && pair.z.meta.template === 'texas' && pair.a.year < 1925 && y === 1927;
         o = YD.kit.refit(D, tex ? {start:new Date(1925, 6, 31), days:480} : {start:new Date(y, 5 - Math.round(m), 1)}); $('#y_notes').innerHTML = `<h3>What the refit changes</h3>${D.refit.items.length ? `<ul class="diff">${D.refit.items.map(([l, a, b]) => `<li><b>${esc(l)}:</b> ${esc(a)} → ${esc(b)}</li>`).join('')}</ul><p class="note">The designer estimates ${m} months in the yard and $${D.refit.cost.toFixed(1)} million in 1914 dollars.</p>` : '<p class="note">Only paint and small fittings.</p>'}<h3>What is made up</h3><p class="note">${tex ? 'She entered dry dock at Norfolk on July 31, 1925 and left the yard on November 23, 1926. The dates in between are estimates.' : 'The dates are estimates that end in the year of the refit.'} The order of the lifts, the dock, the cranes and the flags are the same for every ship.</p>`; }
     } finally { buildShip(ST.d); }
-    D.done(); YD.W = o.W; YD.P = o.P; o.P.playing = !matchMedia('(prefers-reduced-motion:reduce)').matches; $('#y_cam').value = 'dir'; o.P.setMode(+$('#y_len').value); say('');
+    D.done(); YD.W = o.W; YD.P = o.P; o.P.playing = !matchMedia('(prefers-reduced-motion:reduce)').matches; $('#y_cam').value = 'dir'; o.P.setMode(+$('#y_len').value); if (!YS.K) YS.open(); YS.start(mode, SD, Q, o.P); say('');
   } catch (e){ console.error(e); if (me === YD.token) say(window.THREE ? 'This scene could not be drawn in this browser.' : 'The 3D library could not be loaded. Check the connection and try again.'); }
 }
 function yardLaunchText(d, T){
@@ -14983,9 +15033,9 @@ function yardLaunchText(d, T){
     known:'This ship has no launch on record here, so she gets the ceremony that was usual in her navy.', made:'The dates, the yard and the people.', place:'Each navy has one yard, built from its best-documented photographs. Sizes and positions are estimates.'};
   return k ? {...base, ...k, known:`${k.more ? 'Dates' : 'Names, dates'} and builder: <a href="${k.src[0]}" target="_blank" rel="noopener">${esc(k.src[1])}</a>. ${k.more || ''}`, made:'The order of events is the one usual in her navy, not an account of this launch.'} : base;
 }
-function yardStop(){ if (YD.W){ YD.P.playing = false; YD.W.stop(); YD.W = YD.P = null; } }
-function yardClose(){ if ($('#y_dlg').open) return; YD.token++; yardStop(); SC.manual = YD.manual || false; }
-function yardBind(){ const g = $('#y_dlg'); g.addEventListener('close', yardClose); $('#y_x').onclick = () => g.close(); $('#y_ver').onchange = yardPlay; g.addEventListener('click', e => { const b = e.target.closest('[data-yard]'); if (b && b.dataset.yard !== YD.mode){ YD.mode = b.dataset.yard; yardPlay(); } }); g.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); }); }
+function yardStop(){ YS.stop(); if (YD.W){ YD.P.playing = false; YD.W.stop(); YD.W = YD.P = null; } }
+function yardClose(){ if ($('#y_dlg').open) return; YD.token++; yardStop(); if (YS.K) setTimeout(() => { if (!YS.P) YS.K.ctx.suspend().catch(() => {}); }, 300); SC.manual = YD.manual || false; }
+function yardBind(){ const g = $('#y_dlg'); g.addEventListener('close', yardClose); $('#y_x').onclick = () => g.close(); $('#y_snd').onclick = () => { YS.opt.on = !YS.opt.on; YS.save(); }; $('#y_vol').oninput = e => { YS.opt.vol = +e.target.value; YS.opt.on = true; YS.save(); }; $('#y_ver').onchange = yardPlay; g.addEventListener('click', e => { const b = e.target.closest('[data-yard]'); if (b && b.dataset.yard !== YD.mode){ YD.mode = b.dataset.yard; yardPlay(); } }); g.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); }); }
 yardBind();
 boot();
 })();
