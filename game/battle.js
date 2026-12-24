@@ -139,7 +139,7 @@ const SIM_DT = 0.5, KN = 0.5144;
 //      and a fire that reaches her burns her (claude/deck-items.md)
 //  12: a jammed rudder is repaired after a while, a few never are; captains keep within sight in custom battles, and custom battles can have weather that changes (sc.change, claude/weather-design.md)
 //  13: battleships fire the torpedo tubes their designs carry (claude/torpedo-tubes.md)
-const RULES = 13, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass
+const RULES = 14, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
 const recordSet = rec => Object.assign({rules:1}, rec.set);
 const LEVELS = {
   simple:  {label:"Captain's Log", gunnery:'simple', damage:'simple', aircraft:'simple', supply:'off', crew:'off', foreign:'off', screens:'on', torpedoes:'on', weather:'simple'},
@@ -675,8 +675,12 @@ const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-9
 const PLANE_AT10 = {'texas 1944d':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'texas 1945':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]]};
 // From rules 11: read off her model after the detail pass of 23 Dec 2026, two planes on the port catapult and one on the starboard one
 const PLANE_AT11 = {'southdakota 1942':['quarter', [[-90.4, -8.8], [-78.1, -12.1], [-91.2, 8.5]]]};
+// From rules 14: read off the models when the ships were built, 24 Dec 2026
+const PLANE_AT14 = {'nagato 1936':['amid', [[-47.0, -6.0]]], 'nagato 1944':['amid', [[-47.0, -6.0]]], 'pennsylvania 1931':['quarter', [[-78.8, 0], {t:2, x:3.8}]],
+  'nevada 1941':['quarter', [[-66.9, 0], {t:2, x:-2.2}, {t:2, x:7.4}]], 'nevada 1944':['quarter', [[-66.9, 0], [-77.8, 0]]], 'colorado 1944':['quarter', [[-74.9, -5.8]]],
+  'northcarolina 1941':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]], 'northcarolina 1945':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]]};
 function planeList(d, turrets, n, rules = RULES){
-  const L = d.hull.L, D = d.deck, cat = d.air.cat, key = (d.meta.template || '') + ' ' + (d.meta.snap || ''), own = rules >= R_PLANES3 && PLANE_AT11[key] || rules >= R_PLANES2 && PLANE_AT10[key] || PLANE_AT[key], mid = xOf(((D.funnelF ?? 0.45) + (D.mainF ?? 0.62)) / 2, L);
+  const L = d.hull.L, D = d.deck, cat = d.air.cat, key = (d.meta.template || '') + ' ' + (d.meta.snap || ''), own = rules >= R_PLANES4 && PLANE_AT14[key] || rules >= R_PLANES3 && PLANE_AT11[key] || rules >= R_PLANES2 && PLANE_AT10[key] || PLANE_AT[key], mid = xOf(((D.funnelF ?? 0.45) + (D.mainF ?? 0.62)) / 2, L);
   const at = own && own[0] === cat ? own[1] : cat === 'quarter' ? [[xOf(0.93, L), 0], [mid, 4], [mid, -4]] : cat === 'turret' ? [d.air.catTurret, [mid, 4], [mid, -4]] : [[mid, 0], [mid - 8, 4], [mid - 8, -4]];
   return Array.from({length:n}, (_, i) => { const p = at[i], o = p && p.t !== undefined, t = o ? turrets[p.t] : typeof p === 'number' ? turrets[p] : null; return t ? {x:t.xl + (o ? p.x : 0), z:t.zl, tu:t.i, st:'ok'} : Array.isArray(p) ? {x:p[0], z:p[1], tu:-1, st:'ok'} : {x:cat === 'quarter' ? xOf(0.9, L) : mid, z:0, tu:-1, in:cat === 'quarter' ? 2 : 1, st:'ok'}; });
 }
