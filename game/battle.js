@@ -227,7 +227,7 @@ const distOf = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 const erf = x => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
 const toLocal = (u, x, y) => { const h = u.hdg * Math.PI / 180, dx = x - u.x, dy = y - u.y; return [dx * Math.sin(h) + dy * Math.cos(h), dx * Math.cos(h) - dy * Math.sin(h)]; };
 const toWorld = (u, xl, zl) => { const h = u.hdg * Math.PI / 180; return [u.x + xl * Math.sin(h) + zl * Math.cos(h), u.y + xl * Math.cos(h) - zl * Math.sin(h)]; };
-const turretArc = t => t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida');
+const turretArc = t => t.arc && Math.abs(t.f - t.arc[1]) < 0.012 ? t.arc[0] : t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida'); // t.arc: only Richelieu's second turret, which stands at f .42 but fires dead ahead
 const arcOK = (arc, side, rb, cross) => { const a = Math.abs(rb), sg = rb >= 0 ? 1 : -1;
   if (arc === 'wing') return sg === side ? a >= 15 && a <= 165 : cross && a >= 70 && a <= 110;
   if (arc === 'fwd') return a <= 150; if (arc === 'aft') return a >= 30; return a >= 30 && a <= 150; };

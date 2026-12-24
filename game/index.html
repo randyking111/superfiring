@@ -1788,6 +1788,7 @@ const SRC = {
   txSpec:{t:'Battleship Texas visitor guide (1945 weapons, complement 3/1945)', s:'Texas Parks & Wildlife via UNT Portal', u:'https://texashistory.unt.edu/ark:/67531/metapth661726/m2/1/high_res_d/TXPUB_00449.pdf'},
   nhhc8b:{t:'Camouflage Measure 31a Design 8B', s:'NHHC via HyperWar', u:'https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-co-mk/camouflg/usn-wwii/31a-8b.htm'}
 };
+const turArc = t => t.arc && Math.abs(t.f - t.arc[1]) < 0.012 ? t.arc[0] : null; // a turret that names its own firing arc, at the place it was measured: Richelieu's second fires dead ahead from f .42
 const LTt = lt => Math.round(lt * 1.016);
 const merge = (a, b) => { for (const k in b){ if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; } return a; };
 const tur = (f, sf, dir, extra) => Object.assign({f, sf, dir}, extra || {});
@@ -2073,7 +2074,7 @@ TEMPLATE_DEFS.push(
     nation:'FR', foreign:false, year:1937, buildYear:1937, treaty:'none',
     hull:{L:215.1, B:31.1, T:8.7, F:6.3, cb:0.515, build:'light', bulge:0, sheer:2.0},
     mach:{boiler:'oil_hp', engine:'turb_g', shp:112500, shafts:4, fuel:LTt(4400)},
-    main:{gun:'fr13_50', n:4, elev:35, rounds:112, turrets:[tur(0.2548,0,1),tur(0.3893,1,1)]},
+    main:{gun:'fr13_50', n:4, elev:35, rounds:112, turrets:[tur(0.2548,0,1),tur(0.3893,1,1,{arc:['fwd',0.3893]})]},
     sec:{type:'dk_m130', count:8}, aa:{fr_37s:6, fr_13q:8}, torp:0,
     armor:{scheme:'aon', belt:225, beltH:5.75, upper:0, deck:155, turret:330, barbette:310, ct:270, angle:11},
     fc:{level:'fc3', rf:41}, radar:[], air:{plane:'dk_gl832', count:2, cat:'quarter', catTurret:1},
@@ -4550,7 +4551,7 @@ function buildTurrets(C){
       if (S.drape) drapeBag(guns, z, face - 0.12, 1.75, Math.min(r0 * 2.2, (S.gsp || wid / (n + 0.35)) * 0.47), th * 0.36, r0 * 1.12, S.drape, S.face * 0.55);
       else if (tur ? tur.bags : own ? C.md.m.bags : S.bags) for (let f = 0; f < 5; f++){ const xa = face - 0.25 + f * 0.28; guns.tube([xa, 0, z], [xa + 0.28, 0, z], r0 * (f % 2 ? 1.55 : 1.75), r0 * (f % 2 ? 1.75 : 1.55), 12, S.bagTag || COL.canvas, false); }
     }
-    const arc = t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida');
+    const arc = turArc(t) ? turArc(t) : t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida');
     const rest = C.md && t.side && (own || placeOf(t, ref) >= 0) ? (C.md.m.wingRests ? C.md.m.wingRests[own ? i : placeOf(t, ref)] : C.md.m.wingRest) : undefined, baseYaw = rest != null ? -rest * t.side * Math.PI / 180 : t.side ? -t.side * Math.PI / 2 : t.dir === 1 ? 0 : Math.PI;
     const muzzles = []; for (let k = 0; k < n; k++) muzzles.push([bl + 0.5, 0, gz(k)]);
     out.turrets.push({muzzles, body, guns, x, y:by, z:z0, side:t.side || 0, rest, baseYaw, arc, trun:[trunX, trunY, 0], yaw:baseYaw, pitch:0, mk:[pl.xf - S.face * th - 0.2, 0.108 * (pl.xf - pl.xr), by + th, (pl.xf + pl.xr) / 2, (pl.xf - pl.xr) / 2 * 0.62, by, th]});
