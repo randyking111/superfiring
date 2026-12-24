@@ -9,10 +9,13 @@
 | `game/sound.js` | Battle sounds |
 | `tests/check_ships.py` | Builds every dated ship and reports any that changed |
 
-## State of the move
-**The drawing-office page is still the master copy.** This is a snapshot of its version 1798145248-fdf7 (24 December 2026, about 2:47 pm Central). New ships are built here on branches (`BUILDING_SHIPS.md`) but not merged until this section says the move is done. Until then `main` only takes fresh snapshots of that page.
+## Master copy
+**`main` is the master copy of the game** since 24 December 2026. It started from the last drawing-office version, 1798154615-0936 (5:23 pm Central).
 
-Not here yet, because other chats are still working on them: Nevada, Dreadnought, Nagato, Pennsylvania 1916 and 1931, the home screen and new name, foam along the hull, the Texas small fix, the bow fix, and the spotting panel. The project notes and older test tools also still live in the Claude project.
+- All work happens on branches and comes in through pull requests: `BUILDING_SHIPS.md`.
+- **Only the merge chat merges** ("Finish the move to GitHub", 24 December 2026), one pull request at a time, and only on Randy's word.
+- The drawing-office page and the live page are published copies. Nobody edits them directly. They are updated from `main` on Randy's word.
+- Project notes, research and reviews still live in the Claude project. Older test tools do too.
 
 ## Check a change
     pip install playwright && playwright install chromium
