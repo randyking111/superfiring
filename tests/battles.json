@@ -119,40 +119,38 @@
   "sunk": []
  },
  "guadalcanal simple seed 11": {
-  "end": "d869e63f",
-  "minutes": 12.3,
+  "end": "27c46216",
+  "minutes": 11.2,
   "sunk": [
    "Kirishima"
   ]
  },
  "guadalcanal simple seed 12": {
-  "end": "77da200e",
+  "end": "aa083635",
   "minutes": 13.3,
   "sunk": [
    "Kirishima"
   ]
  },
  "guadalcanal standard seed 11": {
-  "end": "16758e62",
-  "minutes": 14,
+  "end": "8be29d7d",
+  "minutes": 15.8,
   "sunk": []
  },
  "guadalcanal standard seed 12": {
-  "end": "9ebb40fe",
-  "minutes": 14.8,
+  "end": "f1764640",
+  "minutes": 12.2,
   "sunk": []
  },
  "guadalcanal full seed 11": {
-  "end": "1f4ecc15",
-  "minutes": 10.3,
+  "end": "73e8cd90",
+  "minutes": 14,
   "sunk": []
  },
  "guadalcanal full seed 12": {
-  "end": "26b54a42",
-  "minutes": 5.5,
-  "sunk": [
-   "Kirishima"
-  ]
+  "end": "53d5dc0b",
+  "minutes": 10.5,
+  "sunk": []
  },
  "texas:1914 v bayern:1916 v noon standard seed 21": {
   "end": "e6519211",

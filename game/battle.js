@@ -15,6 +15,7 @@ const SHELLS = {
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
   fr12_45:[432, 783], fr134:[555, 794], fr13_50:[560, 870], fr15_45:[884, 830],
   de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820],
+  ru12_52:[470.9, 762], ru12_52m:[470.9, 762], // 305 mm/52 Pattern 1907, shell of 1911 (NavWeaps); m: the same shell, served faster after the 1931-34 rebuild
   it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850]
 };
 // Loading (rules 4). Per gun: [load, lo, hi, rate]: seconds from firing to loaded with the barrel at a loading angle; lowest and highest
@@ -29,6 +30,7 @@ const LOADING = {
   fr13_50:[34.3, -5, 15, 6], fr15_45:[36.4, ...ANY, 5.5],
   de12_50:[21.5, 5, 5, 4], de15_45:[17.5, 2.5, 2.5, 5], de11_54:[15.1, 2, 2, 8], de15_52:[25.5, 2.5, 2.5, 6],
   it12_46:[30, ...ANY, 5], it15_50:[43.5, 15, 15, 6],
+  ru12_52:[33.3, -5, 15, 3.5], ru12_52m:[20, -3, 15, 3.5], // 1.8 rounds a minute as built (NavWeaps); 3 after the rebuild, 2 above 15 degrees (alternathistory.ru)
   // ESTIMATES, from the nearest gun of the same navy or general reference
   us12_45:[25, 0, 0, 4], us12_50:[25, 0, 0, 4], us16_45b:[29.2, 5, 5, 12], uk12_50:[40, ...ANY, 3], jp12_45:[40, ...ANY, 3], jp12_50:[40, ...ANY, 3],
   fr12_45:[40, ...ANY, 4], fr134:[34.3, ...ANY, 4], de11_45:[17.5, 5, 5, 4], de11_50:[17.5, 5, 5, 4], it126:[28, 5, 5, 5]
@@ -209,7 +211,8 @@ const TRAINING = [{v:'green', label:'Green', k:0.8}, {v:'regular', label:'Regula
 // British ships before the post-Jutland changes were the most vulnerable; Germany had learned at Dogger Bank (1915).
 const flashRisk = d => d.nation === 'UK' ? (d.year <= 1916 ? 3.0 : 1.0) : d.nation === 'DE' ? (d.year >= 1915 ? 0.5 : 0.8) : d.year >= 1930 ? 0.7 : 1.0;
 // Surface detection range of each radar against a battleship (m) and whether it can range and spot fall of shot
-const RADAR_SURF = {sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
+const RADAR_SURF = {sf:[16000, false], sa2:[15000, false], // Richelieu, 1943: ranges are estimates, SA-2 as SC
+  sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
   jp22:[20000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
   // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family and Type 960 from Type 79, FuMO 27 from FuMO 23
   uk960:[12000, false], uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true]};
@@ -227,8 +230,8 @@ const distOf = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 const erf = x => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
 const toLocal = (u, x, y) => { const h = u.hdg * Math.PI / 180, dx = x - u.x, dy = y - u.y; return [dx * Math.sin(h) + dy * Math.cos(h), dx * Math.cos(h) - dy * Math.sin(h)]; };
 const toWorld = (u, xl, zl) => { const h = u.hdg * Math.PI / 180; return [u.x + xl * Math.sin(h) + zl * Math.cos(h), u.y + xl * Math.cos(h) - zl * Math.sin(h)]; };
-const turretArc = t => t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida');
-const arcOK = (arc, side, rb, cross) => { const a = Math.abs(rb), sg = rb >= 0 ? 1 : -1;
+const turretArc = t => t.arc && Math.abs(t.f - t.arc[1]) < 0.012 ? t.arc[0] : t.lim && Math.abs(t.f - t.lim[2]) < 0.012 ? t.lim : t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida'); // t.arc: only Richelieu's second turret, which stands at f .42 but fires dead ahead
+const arcOK = (arc, side, rb, cross) => { const a = Math.abs(rb), sg = rb >= 0 ? 1 : -1; if (Array.isArray(arc)) return a >= arc[0] && a <= arc[1]; // Nelson: measured limits
   if (arc === 'wing') return sg === side ? a >= 15 && a <= 165 : cross && a >= 70 && a <= 110;
   if (arc === 'fwd') return a <= 150; if (arc === 'aft') return a >= 30; return a >= 30 && a <= 150; };
 const restTrain = t => t.side ? t.side * 90 : t.dir === 1 ? 0 : 180;
@@ -280,6 +283,7 @@ const TORPS = {
   us_mk9:{label:'21-inch Mk 9', set:[[27, 8230]], kg:95, ok:0.85},
   uk_mk7:{label:'18-inch Mk VII', set:[[41, 2743], [35, 4572], [29, 6401]], kg:145, ok:0.9},
   uk_mk4:{label:'21-inch Mk IV', set:[[35, 7315], [29, 9144], [25, 12344]], kg:234, ok:0.85},
+  uk_245:{label:'24.5-inch Mk I', set:[[35, 13716], [30, 18288]], kg:337, ok:0.85},
   de_c06:{label:'45 cm C/06 D', set:[[34.5, 1500], [27, 5000]], kg:123, ok:0.9},
   de_h8:{label:'60 cm H8', set:[[36, 6000], [30, 14000]], kg:210, ok:0.9},
   jp_43:{label:'53 cm Type 43', set:[[27, 8000]], kg:130, ok:0.85},
@@ -294,9 +298,10 @@ const both = (...a) => a.flatMap(x => [x, -x]);
 const LION_T = {t:'uk_mk2', carry:14, at:both(90)}, SEYD_T = {t:'de_g7', carry:11, at:[0, 180, ...both(70)]};
 const TUBES = {
   texas1914:{t:'us_mk3', carry:12, at:both(90, 90)}, texas1918:{t:'us_mk9', carry:12, at:both(90, 90)},
-  warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)},
+  warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)}, barham1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, valiant1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, malaya1916:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
+  nelson1927:{t:'uk_245', carry:12, at:both(10)}, // tubes 10 degrees off the bow; number aboard is an estimate
   kongo1913:{t:'jp_43', carry:20, at:both(90, 90, 90, 90)},
   cavour1915:{t:'it_450', carry:9, at:[...both(90), 180]},
   bayern1916:{t:'de_h8', carry:20, at:[0, ...both(70, 70)]},
@@ -364,7 +369,7 @@ function makeUnit(S, spec, side, idx){
   const crewK = S.set.crew === 'off' ? 1 : (byV(TRAINING, spec.training || (S.sc.training || {})[side] || 'regular').k), apShare = spec.apShare ?? S.sc.apShare ?? 0.67;
   const turrets = d.main.turrets.map((t, i) => { const n = tN(t, d); return {i, f:t.f, sf:t.sf, dir:t.dir, side:t.side || 0, arc:turretArc(t), n, xl:xOf(t.f, h.L), zl:tZ(t, d), ok:'ok', jamT:0,
     train:restTrain(t), elev:0, load:0, ap:Math.round(d.main.rounds * n * (S.set.supply === 'full' ? apShare : 1)), he:S.set.supply === 'full' ? Math.round(d.main.rounds * n * (1 - apShare)) : 0,
-    cross:!!t.side && d.main.turrets.some(o => o !== t && o.side === -t.side && Math.abs(o.f - t.f) > 0.04)}; });
+    cross:!!t.side && d.main.turrets.some(o => o !== t && o.side === -t.side && Math.abs(o.f - t.f) > 0.04) && !d.main.turrets.some(o => o.side === -t.side && Math.abs(o.f - t.f) <= 0.04)}; }); // a turret abreast on the other side blocks the way across (Nassau)
   const nat = d.nation, fd = spec.start || {};
   const u = {id:S.ships.length, small, station:spec.station || null, torp:small && small.torp && S.set.torpedoes !== 'off' ? {type:small.torp.type, T:TORPS[small.torp.type], p:small.torp.beam ? small.torp.n / 2 : 0, s:small.torp.beam ? small.torp.n / 2 : 0, c:small.torp.beam ? 0 : small.torp.n, salvo:small.torp.salvo, from:spec.torpAt || 0, state:'', t0:0, tgt:-1} : !small && S.set.rules >= R_TUBES && S.set.torpedoes !== 'off' && !d.target ? tubePlan(d) : null, evade:null, key:spec.key || null, side, idx, name:spec.name || d.meta.name, cls:d.meta.cls, d, s, L:h.L, B:h.B + h.bulge, G, sh, tab, secSh, secTab, secGuns, SEC, fcIdx, FC,
     acc:clamp(FC.acc + d.fc.rf * 0.4 + rAcc, 0, 100), rAcc, radarRange, radarRanging, radarBlind, radarOK:true, provisional:!!spec.provisional, press:(spec.start || {}).press || 0,
@@ -664,7 +669,8 @@ const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-9
   'southdakota 1942':['quarter', [[-90.4, -8.8], [-80, 11.6], [-92.7, 1.7]]], 'washington 1942':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]],
   'tennessee 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'california 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'westvirginia 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'maryland 1944':['quarter', [[-73.4, 0], [-84.2, 0]]],
   'mississippi 1944':['quarter', [[-73.8, 0], [-84.6, 0]]], 'pennsylvania 1944':['quarter', [[-71.2, 0], [-82.4, 0]]], 'yamashiro 1944':['quarter', [[-86.0, -6.1], [-72.9, 6.1]]],
-  'yamato 1941':['quarter', [[-94.5, 9.6], [-94.5, -9.6], [-113.4, -10.5]]], 'yamato 1945':['quarter', [[-92.4, 6.9]]]
+  'yamato 1941':['quarter', [[-94.5, 9.6], [-94.5, -9.6], [-113.4, -10.5]]], 'yamato 1945':['quarter', [[-92.4, 6.9]]],
+  'dunkerque 1940':['quarter', [[-94.8, 0]]], 'dunkerque 1937':['quarter', []]
 };
 // From rules 10. {t, x}: on that turret's roof, x meters forward of its center with the turret trained fore and aft
 const PLANE_AT10 = {'texas 1944d':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'texas 1945':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]]};
@@ -1438,7 +1444,7 @@ const SCENARIOS = [
    vis:{A:17000, B:19000}, sides:{A:{name:'Royal Navy', nation:'UK'}, B:{name:'High Seas Fleet', nation:'DE'}},
    build(){ const [lx, ly] = polar(262, 16800), [bx, by] = [lx - 5000, ly + 12000];
      return {A:[...line([tplShip('lion', '1916'), tplShip('princessroyal', '1916'), tplShip('queenmary', '1916'), tplShip('tiger', '1916'), tplShip('newzealand', '1916'), tplShip('indefatigable', '1916')], lx, ly, 150, 25, '1BCF', 600, () => ({training:'green'})),
-                 ...line(['HMS Barham', 'HMS Valiant', 'HMS Warspite', 'HMS Malaya'].map(n => tplShip('warspite', '1915', n)), bx, by, 120, 24, '5BS', 600, () => ({training:'veteran'}))],
+                 ...line([tplShip('barham', '1916'), tplShip('valiant', '1916'), tplShip('warspite', '1915'), tplShip('malaya', '1916')], bx, by, 120, 24, '5BS', 600, () => ({training:'veteran'}))],
              B:line([tplShip('lutzow', '1916'), tplShip('derfflinger', '1916'), tplShip('seydlitz', '1916'), tplShip('moltke', '1916'), tplShip('vondertann', '1916')], 0, 0, 145, 18, 'ISG', 700, () => ({training:'veteran'}))}; }},
   {id:'denmark', name:'Denmark Strait', date:'24 May 1941', start:'05:52', light:'morning', sea:2, wind:0, windV:8.2, limit:60 * 60, // Prince of Wales: north, force 4 to 5, at midnight
   
@@ -1459,10 +1465,10 @@ const SCENARIOS = [
   {id:'guadalcanal', name:'Guadalcanal: the night battleship action', date:'14–15 November 1942', start:'00:00', light:'night', sea:0, wind:170, windV:3.6, limit:40 * 60, // ONI combat narrative
   
    blurb:'Washington and South Dakota against Kirishima off Savo Island. South Dakota is lit up and under fire; Washington, unseen, closes to 8,400 yards and fires by radar from the darkness.',
-   omitted:'The Japanese cruisers Atago and Takao and all destroyers are not modeled. South Dakota\'s electrical failure came about 27 minutes earlier, so it is not part of this phase. Kirishima uses the Kongō 1937 template (she was a sister ship) with no radar.',
+   omitted:'The Japanese cruisers Atago and Takao and all destroyers are not modeled. South Dakota\'s electrical failure came about 27 minutes earlier, so it is not part of this phase.',
    vis:{A:5500, B:5500}, sides:{A:{name:'U.S. Navy', nation:'US'}, B:{name:'Imperial Japanese Navy', nation:'JP'}},
    build(){ const sd = tplShip('southdakota', '1942'); const [sx, sy] = polar(235, 4600), [wx, wy] = polar(188, 7680);
-     const kir = tplShip('kongo', '1937', 'Kirishima'); kir.year = 1942; kir.radar = []; kir.air = {plane:'none', count:0, cat:'none', catTurret:2};
+     const kir = tplShip('kirishima', '1942');
      return {A:[...line([tplShip('washington', '1942')], wx, wy, 290, 26, 'W', 800), ...line([sd], sx, sy, 292, 26, 'SD', 800)], B:line([kir], 0, 0, 130, 18, 'K', 800, () => ({apShare:0.23}))}; }}
 ];
 function scenarioSpec(id, playerSide){
