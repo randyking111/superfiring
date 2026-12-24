@@ -655,7 +655,7 @@ function move(S, u, dt){
 // Where the planes stand, in meters forward of amidships and to starboard (rules 9). Dated ships: read off their models on 23 Dec 2026 and
 // kept here as part of the rules, so a later change to a model does not change old battles. A number alone is a turret's roof.
 // Planes beyond the list are stowed in a hangar or below.
-const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1944':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1945':['quarter', [[-111, 10.1], [-111, -10.1], [-125.2, 0.6]]], 
+const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1944':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1945':['quarter', [[-111, 10.1], [-111, -10.1], [-125.2, 0.6]]], 'montana 1941d':['quarter', [[-122.7, 9.6], [-122.7, -9.6], [-110.2, 0]]], 'montana 1945':['quarter', [[-122.7, 9.6], [-122.7, -9.6], [-119.7, 0]]], 
   'texas 1927':['turret', [2]], 'texas 1944d':['turret', [2]], 'texas 1945':['turret', [2]], 'warspite 1937':['amid', [[-21.5, -1.9]]],
   'bismarck 1941b':['amid', [[-9.9, 0.4]]], 'bismarck 1941':['amid', []], 'kgv 1940':['amid', [[-12, 2.4]]], 'pow 1941':['amid', [[-12, 2.4]]],
   'scharnhorst 1939':['amid', [2, [-31, 0]]], 'scharnhorst 1943':['amid', []],
