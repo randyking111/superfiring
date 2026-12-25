@@ -17,7 +17,8 @@ const SHELLS = {
   fr12_45:[432, 783], fr134:[555, 794], fr13_50:[560, 870], fr15_45:[884, 830],
   de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820], de16_52:[1030, 810],
   ru12_52:[470.9, 762], ru12_52m:[470.9, 762], // 305 mm/52 Pattern 1907, shell of 1911 (NavWeaps); m: the same shell, served faster after the 1931-34 rebuild
-  it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850]
+  it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850],
+  ag6_47:[59, 762] // 6"/47 dual-purpose, Mississippi AG-128: 130-lb armor-piercing shell at 2,500 ft/s (NavWeaps)
 };
 // Loading (rules 4). Per gun: [load, lo, hi, rate]: seconds from firing to loaded with the barrel at a loading angle; lowest and highest
 // angle (degrees) it can be loaded at; elevating speed (degrees a second). Time spent lowering and raising the barrel comes on top.
@@ -34,6 +35,7 @@ const LOADING = {
   it12_46:[30, ...ANY, 5], it15_50:[43.5, 15, 15, 6],
   ru12_52:[33.3, -5, 15, 3.5], ru12_52m:[20, -3, 15, 3.5], // 1.8 rounds a minute as built (NavWeaps); 3 after the rebuild, 2 above 15 degrees (alternathistory.ru)
   de16_52:[25.5, 2.5, 2.5, 6], // H-39: cycle published (about 2 rounds a minute); loading angle and elevating speed taken from the 38 cm, an estimate
+  ag6_47:[5, -5, 78, 10], // Mississippi AG-128: 12 rounds a minute, loads at any angle (NavWeaps); elevating speed is an ESTIMATE
   // ESTIMATES, from the nearest gun of the same navy or general reference
   uk18_45:[38.6, 3, 3, 10], // never built: 1.5 rounds a minute, the lower figure expected in 1921
   tl18_50:[34.7, 1, 1, 8], // 1.5 to 1.75 rounds a minute, as the real 18"/48 Mark 1 (NavWeaps); angles and elevating speed as us16_45
@@ -217,7 +219,8 @@ const TRAINING = [{v:'green', label:'Green', k:0.8}, {v:'regular', label:'Regula
 // British ships before the post-Jutland changes were the most vulnerable; Germany had learned at Dogger Bank (1915).
 const flashRisk = d => d.nation === 'UK' ? (d.year <= 1916 ? 3.0 : 1.0) : d.nation === 'DE' ? (d.year >= 1915 ? 0.5 : 0.8) : d.year >= 1930 ? 0.7 : 1.0;
 // Surface detection range of each radar against a battleship (m) and whether it can range and spot fall of shot
-const RADAR_SURF = {sf:[16000, false], sa2:[15000, false], // Richelieu, 1943: ranges are estimates, SA-2 as SC
+const RADAR_SURF = {ag_sps6:[15000, false], ag_sx:[20000, false], ag_mk25:[22000, true], // Mississippi AG-128, 1955: ESTIMATES. SPS-6 as SPS-12, SX between SP and SG, her Mk 25 as Type 284
+  sf:[16000, false], sa2:[15000, false], // Richelieu, 1943: ranges are estimates, SA-2 as SC
   jb_dem:[12000, false], jb_v20:[15000, false], jb_v11:[24000, true], jb_v30:[20000, false], jb_c10:[30000, true], // Jean Bart: ESTIMATES. DEM as Type 79, DRBV 20 as SPS-12, DRBV 11 as SPS-10, DRBC 10A as Mk 13
   sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
   jp22:[20000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
@@ -227,7 +230,7 @@ const RADAR_NEW = ['uk274', 'uk277', 'uk279', 'uk279b', 'uk279m', 'de27']; // di
 
 // How far (m) each set can direct main guns at a target nobody on board can see. Game values: Mk 8 and Mk 3 fitted to when each
 // battleship opened fire at Surigao (NavWeaps tech-079); the rest are estimates. Sets not listed cannot direct blind fire.
-const RADAR_BLIND = {jb_c10:30000, jb_v11:12000, mk13:30000, mk27:18000, sps10:12000, mk8:30000, mk3:18000, sg:12000, uk273:12000, uk284:18000, de23:15000, de26:20000, uk274:30000, uk277:12000, de27:15000};
+const RADAR_BLIND = {ag_mk25:18000, jb_c10:30000, jb_v11:12000, mk13:30000, mk27:18000, sps10:12000, mk8:30000, mk3:18000, sg:12000, uk273:12000, uk284:18000, de23:15000, de26:20000, uk274:30000, uk277:12000, de27:15000};
 
 function rng32(seed){ let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const n180 = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return a; };
