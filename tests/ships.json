@@ -1423,6 +1423,22 @@
    "n": 4185123
   }
  },
+ "queenelizabeth 1918": {
+  "figures": {
+   "GM": 1.578,
+   "acc": 54,
+   "cost": 7.221,
+   "crew": 1249,
+   "range": 7305.339,
+   "speed": 26.314,
+   "standard": 29818.37
+  },
+  "model": {
+   "bad": 0,
+   "h": -391367518,
+   "n": 3481085
+  }
+ },
  "queenmary 1916": {
   "figures": {
    "GM": 3.14,
