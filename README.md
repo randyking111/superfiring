@@ -8,7 +8,7 @@
 | `game/battle.js` | Battles |
 | `game/sound.js` | Battle sounds |
 | `tests/check_ships.py` | Builds every dated ship and reports any that changed |
-| `tests/check_battles.py` | Fights and replays 38 fixed battles and reports any that end differently |
+| `tests/check_battles.py` | Fights and replays 44 fixed battles and reports any that end differently |
 
 ## Master copy
 **`main` is the master copy of the game** since 24 December 2026. It started from the last drawing-office version, 1798154615-0936 (5:23 pm Central).
