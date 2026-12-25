@@ -80,8 +80,8 @@ window.__BSD_SHOT = api => {
     chapters:{card:true, list:['Normandy', 'Cherbourg', 'Iwo Jima', 'Okinawa', 'The museum'], text:['Other ships would have gone. She would not.'], next:'again'},
     again:{card:true, text:['The choice is still there, if you want to make it differently.'], go:[['t14', 'What really happened'], ['decide', 'Choose again']]}, // NEW: the page
     // ---- what really happened ----
-    t14:{pic:'sinkaway', warn:true, title:'HISTORY RETURNS HERE', // NEW: the title and the first paragraph
-      text:['This is what really happened. U-203 never got a shot.', 'Then the Americans turn southwest and leave the zone. No torpedo has been fired. In Texas, nobody has noticed a thing.'], src:['raeder', 'navy'], next:'t15'},
+    t14:{pic:'sinkaway', warn:true, title:'HISTORY RETURNS HERE', // NEW: the title and the first sentence
+      text:['This is what really happened. The Americans turn southwest and leave the zone. No torpedo has been fired. In Texas, nobody has noticed a thing.'], src:['raeder', 'navy'], next:'t15'},
     t15:{art:'key', text:['M\u00fctzelburg reports by radio. That same day Admiral D\u00f6nitz, who commands the U-boats, forbids attacks on American warships. He doubts that Hitler wants them.'], src:['bdu'], next:'t16'},
     t16:{art:'table', text:['Next afternoon, 21 June, the head of the navy tells Hitler. Hitler wants no trouble with America yet.'], src:['raeder'], next:'t17'},
     t17:{art:'east', text:['By morning his armies will be invading the Soviet Union.'], src:['raeder'], next:'t18'},
