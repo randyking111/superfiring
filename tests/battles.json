@@ -226,5 +226,65 @@
   "end": "f24d9d7f",
   "minutes": 120,
   "sunk": []
+ },
+ "victorious simple seed 11": {
+  "end": "5adebfd8",
+  "minutes": 17,
+  "sunk": []
+ },
+ "victorious simple seed 12": {
+  "end": "72de10a3",
+  "minutes": 16.2,
+  "sunk": []
+ },
+ "victorious standard seed 11": {
+  "end": "ca21b547",
+  "minutes": 17,
+  "sunk": []
+ },
+ "victorious standard seed 12": {
+  "end": "7ffacde5",
+  "minutes": 16.2,
+  "sunk": []
+ },
+ "victorious full seed 11": {
+  "end": "ea561217",
+  "minutes": 18.7,
+  "sunk": []
+ },
+ "victorious full seed 12": {
+  "end": "ebbc21ec",
+  "minutes": 16.2,
+  "sunk": []
+ },
+ "arkroyal simple seed 11": {
+  "end": "1c74078e",
+  "minutes": 22,
+  "sunk": []
+ },
+ "arkroyal simple seed 12": {
+  "end": "b54adb53",
+  "minutes": 23.3,
+  "sunk": []
+ },
+ "arkroyal standard seed 11": {
+  "end": "e0213872",
+  "minutes": 22.2,
+  "sunk": []
+ },
+ "arkroyal standard seed 12": {
+  "end": "c86f461a",
+  "minutes": 23.5,
+  "sunk": []
+ },
+ "arkroyal full seed 11": {
+  "end": "8f662b9f",
+  "minutes": 22,
+  "sunk": []
+ },
+ "arkroyal full seed 12": {
+  "end": "b0ee1953",
+  "minutes": 24,
+  "sunk": []
  }
 }

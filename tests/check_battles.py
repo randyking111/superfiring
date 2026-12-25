@@ -16,7 +16,8 @@ GAME = pathlib.Path(sys.argv[sys.argv.index('--game') + 1]).resolve() if '--game
 PAIRS = [['texas:1914', 'bayern:1916', 'noon'], ['washington:1942', 'bismarck:1941', 'noon'], ['warspite:1937', 'kongo:1937', 'dusk'],
          ['yamato:1941', 'southdakota:1942', 'night'], ['cavour:1937', 'hood:1941', 'noon'], ['texas:1945', 'scharnhorst:1943', 'night'], ['courbet:1913', 'moltke:1916', 'noon']]
 JOBS = [{'sc': s, 'lv': l, 'seed': k} for s in ('jutland', 'denmark', 'surigao', 'guadalcanal') for l in ('simple', 'standard', 'full') for k in (11, 12)] \
-     + [{'pair': p, 'lv': l, 'seed': 21} for p in PAIRS for l in ('standard', 'full')]
+     + [{'pair': p, 'lv': l, 'seed': 21} for p in PAIRS for l in ('standard', 'full')] \
+     + [{'sc': s, 'lv': l, 'seed': k} for s in ('victorious', 'arkroyal') for l in ('simple', 'standard', 'full') for k in (11, 12)]
 JS = """(j)=>{const B=__bsd;B.SC.manual=true;const tpl=r=>{const [i,s]=r.split(':');return B.TEMPLATES.find(t=>t.id===i).make(s);};
 const sc=j.sc?B.scenarioSpec(j.sc,'A'):B.customSpec({A:[tpl(j.pair[0])],B:[tpl(j.pair[1])],bearing:40,range:16000,courseA:90,courseB:100,speedA:18,speedB:18,light:j.pair[2],sea:1,vis:22000,training:{A:'regular',B:'regular'}});
 const S=B.makeBattle(sc,Object.assign({},B.LEVELS[j.lv],{rules:B.RULES,sight:true}),j.seed);while(!S.over&&S.tick<20000)B.simStep(S);
