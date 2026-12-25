@@ -31,7 +31,7 @@ with sync_playwright() as p:
                 r = ev("""()=>{const q=s=>document.querySelector(s),b=q('#rfIn').getBoundingClientRect();return {in:b.top>=0&&b.left>=0&&b.bottom<=innerHeight+.5&&b.right<=innerWidth+.5,wide:[...document.querySelectorAll('#rfIn .btn,#rfIn table,#rfIn .op')].some(e=>{const r=e.getBoundingClientRect();return r.left<b.left-.5||r.right>b.right+.5||(e.matches('.btn')&&e.scrollWidth>e.clientWidth+1)}),
                     tag:q('#rfTag').textContent,ops:[...document.querySelectorAll('#rf .op')].map(e=>e.dataset.o),t:q('#rfBody').innerText,know:!!q('#rf [data-r=know]')}}""")
                 ok(r['in'], f'{w}: card off the screen'); ok(not r['wide'], f'{w}: something is wider than the card'); ok('undefined' not in r['t'] and 'NaN' not in r['t'], f'{w}: broken text')
-                ok(r['tag'] == ('What if: not history' if high and i != 'michigan' else ''), f'{w}: tag {r["tag"]}')
+                ok(r['tag'] == ('What if: not history' if high and i not in ('michigan', 'lean') else ''), f'{w}: tag {r["tag"]}')
                 if i in ('guns40', 'war'): ok(ev("()=>[__bsd.ST.d.meta.snap,__bsd.ST.d.year].join()") == '1941,1941', f'{w}: not the ship of June 1941')
                 if r['know']:
                     press('#rf [data-r=know]'); l = ev("()=>[...document.querySelectorAll('#rf .hk a')].map(a=>a.href)"); ok(l and all(x.startswith('https://') for x in l), f'{w}: sources'); ok(not any('wikipedia' in x or 'tapatalk' in x for x in l), f'{w}: weak source')

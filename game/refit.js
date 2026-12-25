@@ -1,6 +1,6 @@
 // Texas mode, chapter 2: the refit decisions. Eight choices the Navy really faced, six for 1924 to 1926 and two for 1940 and 1942.
 // Facts and sources: claude/research-texas-refit-decisions.md in the project; each source below was opened on 25 Dec 2026.
-// Words marked OLD were already written there. All the others are NEW, for Randy to read.
+// Words marked OLD were already written there. All the others were approved by Randy, 25 Dec 2026.
 //
 // How it stands beside the game
 //   Texas is lent to the 3D view (ST.d) while the chapter is open, as the home screen does. The player's own design waits in S.own and is put back on
@@ -10,7 +10,7 @@
 //
 // TO OPEN IT FROM ELSEWHERE: REFIT.open({done}) works from the designer and from the home screen. done(finished) runs when it closes.
 // WHAT IF: as soon as one choice differs from the Navy's, the tag says so and stays, unless the player goes back and changes that choice.
-// There is no tag for history (Randy, 25 Dec 2026): without one, the ship is the real one.
+// There is no tag for history (Randy, 25 Dec 2026): without one, the ship is the real one. Cards marked plain or real show real ships and never have it.
 window.__BSD_REFIT = api => {
   const {$, ST, SC, CAM, HM, LN, BT, LS, TEMPLATES, SRC, esc, clone, compute, refitCost, rebuild, cwOn, dNarrow, pLand, dOn, homeShow, fireTurret} = api;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), num = n => Math.round(n).toLocaleString('en-US');
@@ -143,7 +143,7 @@ window.__BSD_REFIT = api => {
       note:'Some books say her guns were raised in 1941. The man who inspected her in 1984 says they were not, and a Navy drawing of 1945 agrees with him.', src:['act', 'time', 'navweaps', 'y41']},
     {k:'war', part:'1942', t:'Rebuild her, or fight on?', v:'y42', when:'On the question card she is shown as of June 1941, the nearest version we have. Her first lasting radar and new light guns came that autumn.',
       ask:'Early 1942. The battleship Nevada was put out of action at Pearl Harbor and has been refloated. She will be rebuilt while she is repaired. Texas is undamaged, and is escorting ships in the Atlantic. What should she get?',
-      opts:[['rebuild', 'A long rebuild like Nevada’s', 'Sixteen new 5-inch guns that can fire at ships and aircraft. But she is away for most of the year.'], ['short', 'Short visits to the yard', 'Light guns, a few at a time. She stays in the war, with her old reach.']],
+      opts:[['rebuild', 'A long rebuild like Nevada’s', 'Sixteen new 5-inch guns that can fire at ships and aircraft. But she is away for most of the year.'], ['short', 'Short visits to the yard', 'Light guns, a few at a time. She stays in the war.']],
       navy:'The Navy chose short visits. In spring 1942 she lost her last eight 5-inch guns in the hull and got her first 20 mm guns. That November she was off Morocco, and fired 273 of her big shells.',
       why:'We have found no paper that gives the reason.', diff:'A year like Nevada’s would very likely have kept your Texas away from Morocco.',
       views:() => [['Texas, 1944', {s:'1944', spd:0, light:'overcast', cam:[0.8, 0.12, 215, 0.5, 12, 0]}], ['Nevada, 1944', {id:'nevada', s:'1944', spd:0, light:'overcast', cam:[0.8, 0.12, 215, 0.5, 12, 0]}]], draw:'year',
@@ -159,7 +159,7 @@ window.__BSD_REFIT = api => {
         note:'Because it was already weak, this mast does not prove that every cage mast was unsafe. We found no source that says it is the reason Texas got tripods.', src:['masts', 'michigan']}] : [])]),
     {id:'sum', t:'Out of the yard', v:'mine', part:'1927', sum:1, note:'The game counts in 1914 dollars. The real price is turned into 1914 dollars with consumer prices, which are only a rough guide to the cost of ships.', src:['refit', 'cpi'], next:'On to 1940'},
     ...LATE.flatMap(a => [{id:a.k, ask:a}, {id:a.k + '+', done:a}]),
-    {id:'lean', t:'What two choices led to', v:'sea44', part:'June 1944', draw:'lean', text:['On 15 June 1944 Texas is off Normandy. The Army has moved inland, almost out of her reach. Her guns stop at 15 degrees. So her crew lets water into the blister on one side. She leans two degrees, and her shells go farther.', 'The blister was fitted against torpedoes. It ended up helping guns that nobody had raised.'], mine:1, note:'Two degrees of lean lift the guns on the high side by about two degrees.', src:['normandy'], next:'Finish'}
+    {id:'lean', real:1, t:'What two choices led to', v:'sea44', part:'June 1944', draw:'lean', text:['On 15 June 1944 Texas is off Normandy. The Army has moved inland, almost out of her reach. Her guns stop at 15 degrees. So her crew lets water into the blister on one side. She leans two degrees, and her shells go farther.', 'The blister was fitted against torpedoes. It ended up helping guns that nobody had raised.'], mine:1, note:'Two degrees of lean lift the guns on the high side by about two degrees.', src:['normandy'], next:'Finish'}
   ];
   const cards = () => CARDS.filter(c => !c.only || c.only(S.p)), at = id => cards().findIndex(c => c.id === id);
 
@@ -237,8 +237,8 @@ body.pland #rfTag{left:max(8px,env(safe-area-inset-left,0px))}body.pland #rfBig{
     S.pic = null; if (c.plain){ if (ST.view.cut) cwOn(false); } else picture(vs ? vs[S.view][1] : v); draw(focus);
   }
   function draw(focus){
-    const L = cards(), i = at(S.id), c = L[i], a = c.ask || c.done, p = S.p, wi = differs(p), tag = $('#rfTag'); box.classList.toggle('plain', !!c.plain);
-    const t = c.plain || !wi ? '' : 'What if: not history'; if (tag.textContent !== t) tag.textContent = t; tag.classList.toggle('wi', wi && !c.plain);
+    const L = cards(), i = at(S.id), c = L[i], a = c.ask || c.done, p = S.p, wi = differs(p) && !c.plain && !c.real, tag = $('#rfTag'); box.classList.toggle('plain', !!c.plain);
+    const t = wi ? 'What if: not history' : ''; if (tag.textContent !== t) tag.textContent = t; tag.classList.toggle('wi', wi);
     const cap = a && a.viewNote || '', big = $('#rfBig'); big.hidden = !cap; big.textContent = cap;
     let h = '', note = c.note || '', src = c.src || [], est = c.est, foot = '';
     if (c.ask){ const known = a.k === 'guns40' && p.guns === '30'; h = `<p>${known ? a.again : a.ask}</p>`; const fg = a.draw === 'reach' && !known ? DRAW.reach() : '', small = dNarrow() || pLand(); if (!small) h += fg; if (known) foot = b_('known', 'See what happened', 'pri'); else h += a.opts.map(o => `<button class="op" data-o="${o[0]}" aria-pressed="${p[a.k] === o[0]}"><b>${o[1]}</b><span>${o[2]}</span></button>`).join(''); if (small) h += fg; }
