@@ -313,6 +313,18 @@ body.battle.gunl #lcard{display:block!important}
 body[data-gshow="plot"] #bplot,body[data-gshow="fire"] #bOrders [data-bo="hold"],body[data-gshow="helm"] #bOrders .f:has(#bCrs),body[data-gshow="shell"] #bOrders .seg:has([data-bo="shell"]),body[data-gshow="shellcam"] [data-bcam="shell"],body[data-gshow="bridge"] [data-bcam="bridge"],body[data-gshow="log"] #bLog{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 .lschool{margin:0 0 20px}.lfig .gkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:13px;color:var(--ink2)}.gkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 @media(max-width:1023px){.gguess input{min-height:44px}.lschool button{min-height:44px}}
+/* the call-for-fire range (G11) */
+.cfs{margin:8px 0;padding:8px 12px;border-radius:8px;background:var(--sheet2);font-size:18px;line-height:24px;min-height:60px}.cfs small{display:block;font-size:13px;line-height:18px;color:var(--ink2)}.cfs i{color:var(--ink2)}
+.cfm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}.cfm figure{margin:0}.cfm canvas{display:block;width:100%;aspect-ratio:1;border-radius:8px}.cfm canvas[data-cf="sea"]{cursor:crosshair;touch-action:manipulation}.cfm figcaption{font-size:13px;line-height:20px;color:var(--ink2)}
+.gkey.cfk,.cffigs+.gkey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2)}.cfk i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cft{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0;font-size:14px;line-height:20px}.cft b{font-weight:600;font-variant-numeric:tabular-nums}.cff .btn{flex:1 1 40%;justify-content:center;min-height:40px}.btn.cfx:not([disabled]){border-color:var(--red,#b3261e);color:var(--red,#b3261e)}
+.cfd{margin:8px 0}.cfd summary{cursor:pointer;line-height:32px}.cfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.cfg>span{grid-column:1/-1;font-size:13px;line-height:20px;color:var(--ink2)}.cfg .btn{justify-content:center;padding:0}
+body.gcall #lcard.live .lm,body.gcall #lcard.live .ldist,body.gcall #bbody [data-w="log"]{display:none}
+body.gcall [data-cft]::after{content:'';z-index:2;position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #ff8a7a;border-radius:50%;pointer-events:none;box-sizing:border-box}
+@media(min-width:1024px){body.battle.gcall #lcard.live{max-height:78vh}}
+body.pland.gunl.battle.gcall .lcard.live:not(.shut){grid-area:1/2/3/3;max-height:100dvh!important}body.pland.gunl.battle.gcall:has(#lcard.live:not(.shut)) #bbody{display:none}body.pland.gcall .cfs{min-height:44px;margin:4px 0;padding:4px 8px;font-size:16px;line-height:20px}body.pland.gcall .cfs small{display:none}
+.cffigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+@media(max-width:1023px){.cff .btn,.cfg .btn,body.gcall .gsf .btn{min-height:44px}.cfd summary{line-height:44px}}
 /* the spotter sees the splashes, not the true range: everything that gives it away is left out in G4 and G5 */
 body.gspot .plotwrap,body.gspot #bFleet,body.gspot #bSel,body.gspot #bOrders,body.gspot #blabels,body.gspot #bglassT,body.gspot #bplotBig,body.gspot [data-bcam="plot"],body.gspot [data-bcam="labels"],body.gspot #bhud .stat:nth-child(n+3),body.gspot .bspeed [data-bspeed]:not([data-bspeed="0"]):not([data-bspeed="1"]){display:none!important}
 .gsp{margin:8px 0}.gsr{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.gsr b{font:600 24px/32px var(--cond);font-variant-numeric:tabular-nums}
@@ -19289,7 +19301,16 @@ const GUNNERY = [
       const w = L.slice().sort((a, b) => (a[1] - a[2]) / (a[2] - a[3]) - (b[1] - b[2]) / (b[2] - b[3]))[0], g = lessonOf(w[5]), fine = w[1] >= w[2];
       return `<h3>Gunnery report</h3><table><thead><tr><th>Line</th><th class="n">Yours</th><th class="n">Typical good shoot</th></tr></thead><tbody>${L.map(x => `<tr><td>${x[0]}</td><td class="n">${x[4](x[1])}</td><td class="n">${x[4](x[2])}</td></tr>`).join('')}</tbody></table>`
         + (fine ? '<p class="lsay">Every line is as good as a typical good shoot, or better.</p>' : `<p class="lsay">Your weakest line was ${w[0] === 'Solution, average' ? 'the fire-control solution' : w[0].toLowerCase()}. ${g.id}, “${g.t}”, is about that.</p><div class="lgo"><button class="btn" data-lbrief="${g.id}">Go back to ${g.id}</button></div>`)
-        + '<p class="lsay">The US Navy gave its “E” for gunnery from 1906. From 1908 to 1940 the Spokane Trophy went each year to the battleship or cruiser with the best marksmanship scores.</p>'; }}
+        + '<p class="lsay">The US Navy gave its “E” for gunnery from 1906. From 1908 to 1940 the Spokane Trophy went each year to the battleship or cruiser with the best marksmanship scores.</p>'; }},
+  {id:'G11', t:'Call for fire', teach:'Practice range: firing for men ashore', after:[], lvl:'standard', lock:true, call:true, rulesT:'practice range',
+    brief:'Practice, not history. Texas, as she was in June 1944, answers three calls on the coast near Cherbourg. You cannot see the target. A spotter ashore can. He tells you where your shells fall. In the second and third calls our own men are close by, and one shell among them ends the call.',
+    strings:[['Open ground', 'No men of ours are near. Learn to work with the spotter: fire, listen, correct.', [['Fire two guns, and wait for the spotter.', S => S.cf.told > 0], ['Press “Correct as he says”, then fire again.', S => S.cf.told > 1], ['When he says “Fire for effect”, do it. Three shells close to the target put it out of action.', S => S.cf.res === 'done']]],
+      ['Over their heads', 'Our men are between you and the target, 300 yards from it. The yellow oval shows where your shells should land. Keep it off the blue.', [['Tap the sea to bring her closer, or round to one side.', S => S.orders.some(o => o.o.k === 'cfGo')], ['Fire when the risk to our men is small.', S => S.cf.told > 0], ['Correct, and put the target out of action.', S => S.cf.res === 'done']]],
+      ['Men on both sides', 'Our men are on both sides of the target. The report of where they are is 20 minutes old, and they have been moving toward it. You can ask, but the answer takes a minute.', [['Ask where our men are, and move while you wait.', S => S.cf.asked], ['Fire along the front, not across it.', S => S.cf.told > 0], ['If the spotter goes quiet, use the time to move.', S => S.cf.res === 'done']]]]
+      .map(([name, tell, steps], i) => ({name, tell, steps:steps.map(([a, f]) => [a, f, '']), o:() => ({ship:txAt('1944'), range:10000, minutes:[18, 24, 26][i]}), ok:r => gv(r, i, 'res') === 'done'})),
+    marks:r => [0, 1, 2].map(i => cfM(r, i)), dist:r => cfAll(r) <= 36, distT:'all three calls with 36 shells or fewer', score:r => -cfAll(r), best:v => `${v} shells`,
+    hint:'Go closer before you fire, to about 5,000 yards. Then choose a place where the line of fire runs beside our men, not over them.',
+    debrief:r => cfDebrief(r)},
 ];
 GUNNERY.forEach(l => { l.gun = true; l.tabs = l.tabs || ['learn']; l.edit = l.edit || []; if (l.strings) l.strings.forEach(s => { s.ok = s.ok || (() => true); s.steps = s.steps || []; }); if (!l.make) l.make = () => { const d = l.strings[0].o({seed:1}).ship; return {d, base:clone(d), mode:'free'}; }; });
 GUNNERY[0].strings[0].ok = r => gv(r, 0, 'hits') >= 2;
@@ -19305,18 +19326,18 @@ LN.school = ['G', 'W'].includes(LS.get('bsd.school', 'D')) ? LS.get('bsd.school'
 // ---- running a string ----
 const GL = {on:false, watch:null};
 const gunSet = l => Object.assign({preset:l.lvl}, BAT.LEVELS[l.lvl], l.spot ? {gunnery:'full'} : null); // the panel's shells are followed to where they fall
-const gunSpec = (l, i, shot) => BAT.practiceSpec(Object.assign({target:'raft', name:`${l.id}. ${l.t}`}, l.strings[i].o(shot)));
+const gunSpec = (l, i, shot) => { const sc = BAT.practiceSpec(Object.assign({target:'raft', name:`${l.id}. ${l.t}`}, l.strings[i].o(shot))); return l.call ? cfSpec(sc, i, shot) : sc; };
 const gunAble = () => !!(BAT && BAT.practiceSpec && R.gl);
 const blindfold = u => { u.radarRange = 0; u.radarRanging = false; u.radarBlind = 0; }; // the radar is aboard but switched off
 // what the marks need, read off a battle at any moment
 function gunSum(S){
   const u = S.ships[0], H = S.hits.filter(h => h.main), b = H.filter(h => h.loc === 'main belt');
-  return {...(S.sp ? {st:S.sp.st, lads:S.sp.lads} : null), hits:u.st.hits, fired:u.st.fired, ap:H.filter(h => h.type === 'AP' && h.pen && G_ARMOR.includes(h.loc)).length, he:H.filter(h => h.type === 'HE' && h.res.includes('fire')).length, belt:[b.length, b.filter(h => h.pen).length]};
+  return {...(S.sp ? {st:S.sp.st, lads:S.sp.lads} : null), ...(S.cf ? cfSum(S) : null), hits:u.st.hits, fired:u.st.fired, ap:H.filter(h => h.type === 'AP' && h.pen && G_ARMOR.includes(h.loc)).length, he:H.filter(h => h.type === 'HE' && h.res.includes('fire')).length, belt:[b.length, b.filter(h => h.pen).length]};
 }
 // Shoots a finished string again out of sight, from its seed and orders, and reads off what the debrief shows
 function gunStudy(l, i, shot){
   const s = l.strings[i], S = BAT.makeBattle(gunSpec(l, i, shot), Object.assign(gunSet(l), {rules:shot.rules, sight:true}), shot.seed), u = S.ships[0], T = S.ships[1], ords = shot.orders; let k = 0, n = 0, open = 0, sum = 0;
-  if (s.blind) blindfold(u); if (l.spot) spotRig(S);
+  if (s.blind) blindfold(u); if (l.spot) spotRig(S); if (l.call) cfRig(S, i);
   const out = {q:[], fall:[], first:null, r0:Math.hypot(T.x - u.x, T.y - u.y)}, had = u.turrets.map(t => t.ap + t.he);
   while (!S.over && S.tick < shot.ticks){
     while (k < ords.length && ords[k].tick <= S.tick){ S.orders.push(ords[k]); BAT.applyOrder(S, S.ships[ords[k].id], ords[k].o); k++; }
@@ -19327,10 +19348,11 @@ function gunStudy(l, i, shot){
   }
   Object.assign(out, gunSum(S), {r1:Math.hypot(T.x - u.x, T.y - u.y), open:open / Math.max(1, n) * 100, sol:sum / Math.max(1, n) * 100, tur:u.turrets.map((t, j) => had[j] - t.ap - t.he)});
   if (S.sp) out.sal = S.sp.sal.filter(q => q.res).map(q => ({at:q.at, land:q.land, lad:q.lad, res:q.res}));
+  if (S.cf){ const L = cfLine(S, S.cf); out.res = out.res || 'time'; out.cf = {L:[L.s, L.c], own:S.cf.own, pts:S.cf.sal.filter(q => q.down).flatMap(q => q.p.map(([x, y]) => [Math.round(x - S.cf.tx), Math.round(y - S.cf.ty)]))}; }
   if (T.target === 'hulk'){ out.map = (T.marks || []).map(m => [Math.round(m.x), +m.h.toFixed(1), m.r ? 1 : 0, m.he]); out.where = {}; for (const h of S.hits) if (h.main){ const w = out.where[h.loc] || (out.where[h.loc] = {AP:[0, 0], HE:[0, 0]}); w[h.type][0]++; if (h.pen || h.over) w[h.type][1]++; } }
   return out;
 }
-function gunMode(on, l){ const b = document.body, c = b.classList; GL.on = on; c.toggle('gunl', on); c.toggle('ghelm', on && !!(l && l.lock)); c.toggle('gplane', on && !!(l && l.plane)); c.toggle('gspot', on && !!(l && l.spot)); if (!on){ c.remove('gready'); delete b.dataset.gshow; $('#lcard').classList.remove('live'); } dSync(); }
+function gunMode(on, l){ const b = document.body, c = b.classList; GL.on = on; c.toggle('gunl', on); c.toggle('ghelm', on && !!(l && l.lock)); c.toggle('gplane', on && !!(l && l.plane)); c.toggle('gspot', on && !!(l && (l.spot || l.call))); c.toggle('gcall', on && !!(l && l.call)); if (!on){ c.remove('gready'); delete b.dataset.gshow; $('#lcard').classList.remove('live'); } dSync(); }
 const gunShot = () => ({seed:(Math.random() * 4294967296) >>> 0, rules:BAT.RULES, orders:[], ticks:0});
 // Puts string i on the water with the clock stopped. back: a string broken off by a reload, brought to where it was
 function gunLoad(i, back){
@@ -19339,8 +19361,9 @@ function gunLoad(i, back){
   gunMode(true, l); if (!BT.active) BAT.enterBattle();
   BAT.startBattle(gunSpec(l, i, shot), gunSet(l), shot.seed); BT.paused = true; BT.aarDone = true; // the lesson gives its own report
   const S = BT.S; if (s.blind) blindfold(S.ships[0]); if (l.spot){ spotRig(S); BT.speed = 1; BT.cam = 'bridge'; BT.look.gl = true; BT.look.mag = 12; }
+  if (l.call){ cfRig(S, i); BT.speed = 1; BT.cam = 'target'; Object.assign(CAM, {dist:620, pitch:0.32, yaw:-1.2, goal:null}); R0.cfQ = null; }
   if (back){ let k = 0; while (!S.over && S.tick < back.ticks){ while (k < back.orders.length && back.orders[k].tick <= S.tick){ const o = back.orders[k++]; S.orders.push(o); BAT.applyOrder(S, S.ships[o.id], o.o); } BAT.simStep(S); } while (k < back.orders.length){ const o = back.orders[k++]; S.orders.push(o); BAT.applyOrder(S, S.ships[o.id], o.o); } S.fx = []; }
-  else { if (s.hold || l.spot) BAT.command('hold', true); BAT.simStep(S); } // one step, so that lookouts have seen the target before the clock starts
+  else { if (s.hold || l.spot || l.call) BAT.command('hold', true); BAT.simStep(S); } // one step, so that lookouts have seen the target before the clock starts
   document.querySelectorAll('#bcams [data-bcam]').forEach(x => { if (['follow', 'target', 'bridge', 'shell', 'cinematic'].includes(x.dataset.bcam)) x.setAttribute('aria-pressed', x.dataset.bcam === BT.cam); });
   lessonPhone(false); BT.lastOrdersKey = ''; BAT.renderBattlePanel(true); lessonCard(); lessonSave(); if (!back) document.scrollingElement.scrollTop = 0;
 }
@@ -19365,7 +19388,7 @@ function gunResume(){
 const gunRes = () => { const R0 = LN.run, r = R0.str.slice(); if (GL.on && BT.S && (R0.st === 'live' || R0.st === 'ready')) r[R0.i] = gunSum(BT.S); return r; };
 function gunOver(){
   const l = L_(), R0 = LN.run, i = R0.i, S = BT.S, shot = Object.assign({}, R0.shot, {i, orders:S.orders.slice(), ticks:S.tick});
-  if (l.spot) S.over = true; // a straddle ends the string before its time is up
+  if (l.spot || l.call) S.over = true; // a straddle ends the string before its time is up
   R0.str[i] = Object.assign(shot, gunStudy(l, i, shot)); R0.st = 'over'; R0.back = false; lessonPhone(false);
   if (!l.strings[i].opt){
     const r = R0.str, must = l.strings.map((s, j) => j).filter(j => !l.strings[j].opt); let j;
@@ -19381,7 +19404,7 @@ function gunOver(){
 function gunRecord(l, r){
   lessonSave(); const R0 = LN.run, a = acad(), p = a[l.id] || {}, dist = l.dist(r), sc = -l.score(r), sec = R0.sec, best = p.best == null || sc < p.best;
   R0.dist = dist; R0.end = sec;
-  const shots = r.filter((q, i) => q && !l.strings[i].opt && !l.strings[i].blind).map(q => ({i:q.i, seed:q.seed, rules:q.rules, fc:q.fc, orders:q.orders, ticks:q.ticks, hits:q.hits, fired:q.fired, st:q.st}));
+  const shots = r.filter((q, i) => q && !l.strings[i].opt && !l.strings[i].blind).map(q => ({i:q.i, seed:q.seed, rules:q.rules, fc:q.fc, orders:q.orders, ticks:q.ticks, hits:q.hits, fired:q.fired, st:q.st, used:q.used}));
   a[l.id] = {st:dist || p.st === 'dist' ? 'dist' : 'pass', best:best ? sc : p.best, sec:p.sec == null ? sec : Math.min(p.sec, sec), seed:best ? shots.map(q => q.seed) : p.seed, shots:best ? shots : p.shots};
   LS.set('bsd.academy', a);
 }
@@ -19393,13 +19416,14 @@ function gunRefit(){ LN.run.st = 'refit'; LN.run.done = []; LN.run.steps = true;
 const gunSame = (l, q) => { try { const x = gunStudy(l, q.i, q); return x.hits === q.hits && x.fired === q.fired && x.st == q.st; } catch(e){ return false; } };
 function gunWatch(id, shots, j){
   const l = lessonOf(id), q = shots[j]; if (!q || !gunAble()) return; gunMode(true, l); GL.watch = {l, shots, j}; if (!BT.active) BAT.enterBattle();
-  BAT.startBattle(gunSpec(l, q.i, q), null, q.seed, {orders:q.orders, set:Object.assign(gunSet(l), {rules:q.rules, sight:true})}); if (l.spot){ spotRig(BT.S, q.ticks); BT.speed = 1; document.body.classList.remove('gspot'); } BT.aarDone = true; lessonPhone(false); lessonCard(); document.scrollingElement.scrollTop = 0;
+  BAT.startBattle(gunSpec(l, q.i, q), null, q.seed, {orders:q.orders, set:Object.assign(gunSet(l), {rules:q.rules, sight:true})}); if (l.spot){ spotRig(BT.S, q.ticks); BT.speed = 1; document.body.classList.remove('gspot'); } if (l.call){ cfRig(BT.S, q.i, q.ticks); BT.speed = 1; BT.cam = 'target'; Object.assign(CAM, {dist:620, pitch:0.32, yaw:-1.2, goal:null}); } BT.aarDone = true; lessonPhone(false); lessonCard(); document.scrollingElement.scrollTop = 0;
 }
 function gunTick(){
   if (!GL.on || !BT.active || !BT.S) return; if (GL.watch) return lessonCard();
   const R0 = LN.run; if (!R0) return; if (R0.st === 'ready' && !BT.paused) BT.paused = true;
   if (L_().spot && BT.speed !== 1) BT.speed = 1; // the player's own time is what is marked
-  if (R0.st === 'live' && (BT.S.over || BT.S.sp && BT.S.sp.st != null && BT.S.t - BT.S.sp.st >= 3)) gunOver(); else lessonCard();
+  if (L_().call){ const cf = BT.S.cf, v = cf && cf.go && R0.cfFast !== false && !cf.want && cf.sal.every(q => q.said) ? 10 : 1; if (BT.speed !== v) BT.speed = v; }
+  if (R0.st === 'live' && (BT.S.over || BT.S.cf && BT.S.cf.end !== null && BT.S.t - BT.S.cf.end >= 4 || BT.S.sp && BT.S.sp.st != null && BT.S.t - BT.S.sp.st >= 3)) gunOver(); else lessonCard();
 }
 
 // ---- the spotting panel (G4, G5) ----
@@ -19468,6 +19492,135 @@ function spotAct(a){ const S = BT.S, sp = S && S.sp; if (!sp || LN.run.st !== 'l
   const o = a === 'fire' ? {k:'spFire'} : a === 'lad' ? {k:'spLad'} : a.startsWith('step') ? {k:'spStep', v:+a.slice(4)} : {k:'spSet', v:+a};
   S.orders.push({tick:S.tick, id:0, o}); spotRead(S); }
 
+// ---- the call-for-fire range (G11) ----
+// Practice for the fire support missions in claude/fire-support-design.md: a spotter ashore reports where the shells fall, and the player places
+// the ship, corrects and fires. It works as the spotting panel does: the guns stay on "Cease fire" for battle.js, the lesson puts its own salvos in
+// the air, and everything happens in cfStep from the seed and the orders (kind cf...), so no battle rule changes and replays match. The coast is
+// the one of Cherbourg, but nothing here happened: targets, own men and spotter are made up. All numbers are game values unless marked.
+const CF_YD = 0.9144, CF_HIT = 35, CF_NEED = 3, CF_KN = 18, CF_WALL = 2500, CF_RULE = 1000; // m: a shell this close counts; how many put the target out; speed under way; depth line (m); yards: no blind fire with own men nearer than this
+const CF_SHELLS = {AP:['14-inch AP Mark 16', 680.4, 792, 1.110], HE:['14-inch HC Mark 19', 578, 834, 1.095]}; // as in the Cherbourg battle
+const CF_SITES = [[-700, 1100, 0, 330, 9200], [1700, 1700, -60, 330, 9200], [3300, 2100, 50, 20, 9400], [12500, 1200, 45, 20, 9300]]; // target (m on the Cherbourg map); bearing from it to our own men; bearing and distance (m) of the ship at the start
+// What a call is made of. own: [reported distance in yards, how many yards nearer they really are], one for each side
+function cfPlan(i, seed){ const rnd = spotRnd(seed ^ 0xCF11), k = Math.floor(rnd() * CF_SITES.length), [x, y, f, b, r] = CF_SITES[k], hd = v => v * Math.PI / 180, tx = x + (rnd() - 0.5) * 200, ty = y + (rnd() - 0.5) * 200, sb = hd(b + (rnd() - 0.5) * 24);
+  const near = [0, 100, 150, 200], face = f + (rnd() - 0.5) * 20, own = i === 0 ? [] : i === 1 ? [{f:face, say:300, d:300}] : [0, 180].map(a => { const say = 400 + 50 * Math.floor(rnd() * 3); return {f:face + a, say, d:say - near[Math.floor(rnd() * 4)]}; });
+  return {rnd, tx, ty, own, sx:tx + Math.sin(sb) * r, sy:ty + Math.cos(sb) * r, g:[clamp(spotG(rnd), -2, 2), clamp(spotG(rnd), -2, 2)]}; }
+function cfSpec(sc, i, shot){ const P = cfPlan(i, shot.seed), a = sc.sides.A.ships[0], b = sc.sides.B.ships[0]; a.x = P.sx; a.y = P.sy; a.kn = 0; a.hdg = (Math.atan2(P.tx - P.sx, P.ty - P.sy) * 180 / Math.PI + 270) % 360; a.shells = CF_SHELLS; b.x = P.tx; b.y = P.ty; b.kn = 0; b.hdg = 0;
+  return Object.assign(sc, {coast:Object.assign({id:'cherbourg'}, clone(BAT.MAPS.cherbourg), {wall:CF_WALL}), wind:135, windV:4}); }
+const cfMen = (cf, x, y, k) => cf.own.some(o => { const f = o.f * Math.PI / 180, dx = x - cf.tx, dy = y - cf.ty, a = dx * Math.sin(f) + dy * Math.cos(f), s = dx * Math.cos(f) - dy * Math.sin(f); return a > o[k] * CF_YD && a < (o[k] + 1500) * CF_YD && Math.abs(s) < 1500 * CF_YD; }); // k: 'd' where they are, 'say' where the last report puts them
+const cfGap = (cf, x, y) => Math.min(...cf.own.map(o => { const f = o.f * Math.PI / 180; return o.d * CF_YD - (x - cf.tx) * Math.sin(f) - (y - cf.ty) * Math.cos(f); })) / CF_YD; // yards from a shell to our nearest men
+function cfRig(S, i, stop){
+  const u = S.ships[0], T = S.ships[1], P = cfPlan(i, S.seed), cf = S.cf = Object.assign(P, {i, e:null, c:[0, 0], pred:[0, 0], uS:null, uL:null, guns:[], n:2, want:false, eff:false, sal:[], rep:null, told:0, close:0, used:0, max:40, min:null, res:null, end:null, go:null, beam:true, askT:null, asked:false, lost:null, k:0, r1:0, stop:stop ?? null});
+  u.turrets.forEach(t => { for (let g = 0; g < t.n; g++) cf.guns.push({t, g, at:0}); t.cfT = t.train; }); T.eyeZ = S.land.height(P.tx, P.ty); T.wallT = T.wallT2 = 1e9; // battle.js would report a target ashore as a ship among the shoals
+  let tick = S.tick; Object.defineProperty(S, 'tick', {configurable:true, enumerable:true, get:() => tick, set(v){ tick = v; cfStep(S); }}); return cf;
+}
+const cfLost = (S, cf) => !!(cf.lost && S.t >= cf.lost[0] && S.t < cf.lost[1]);
+const cfBlind = (S, cf) => cfLost(S, cf) && cf.own.some(o => o.say < CF_RULE); // no spotter, and own men near: the guns stay silent
+const cfLine = (S, cf) => { const u = S.ships[0], dx = cf.tx - u.x, dy = cf.ty - u.y, r = Math.hypot(dx, dy); return {r, s:dx / r, c:dy / r}; }; // along the line of fire, and to the right of it
+const cfReady = (S, cf) => { const u = S.ships[0], rb = gunBrg(u, S.ships[1]), can = cf.guns.filter(g => gunBears(g.t, rb)); return {rb, can, now:can.filter(g => g.at <= S.t && Math.abs(((g.t.cfT - rb + 540) % 360 + 360) % 360 - 180) < 2).sort((a, b) => a.at - b.at)}; };
+function cfRead(S){ const cf = S.cf; while (cf.k < S.orders.length){ const o = S.orders[cf.k++].o, L = cfLine(S, cf);
+    if (o.k === 'cfGo'){ cf.go = [o.x, o.y]; cf.beam = false; } else if (o.k === 'cfHalt'){ cf.go = null; cf.beam = true; }
+    else if (o.k === 'cfAim') cfMove(cf, o.a * CF_YD * L.s + o.b * CF_YD * L.c, o.a * CF_YD * L.c - o.b * CF_YD * L.s);
+    else if (o.k === 'cfRep' && cf.rep && !cf.rep.used){ cf.rep.used = true; cfMove(cf, ...cf.rep.v); }
+    else if (o.k === 'cfN') cf.n = o.v; else if (o.k === 'cfFire') cf.want = true; else if (o.k === 'cfEff') cf.eff = cf.want = true; else if (o.k === 'cfStop') cf.eff = cf.want = false;
+    else if (o.k === 'cfAsk' && !cf.asked && cf.askT === null) cf.askT = S.t + 60; } }
+const cfMove = (cf, x, y) => { cf.c[0] += x; cf.c[1] += y; cf.pred[0] += x; cf.pred[1] += y; };
+function cfStep(S){
+  const cf = S.cf, u = S.ships[0], T = S.ships[1], dt = 0.5, L0 = S.land; if (S.over) return; cfRead(S);
+  T.x = cf.tx; T.y = cf.ty; T.v = 0; u.fcm.tgt = T.id; const L = cfLine(S, cf); if (cf.e === null){ cf.uS = L.r * 0.04; cf.uL = L.r * 0.012; }
+  // the helm: to the place the player tapped, then beam on to the target with way off her
+  const to = (x, y) => (Math.atan2(x - u.x, y - u.y) * 180 / Math.PI + 360) % 360, off = (a, b) => ((a - b + 540) % 360 + 360) % 360 - 180;
+  if (cf.go){ const d = Math.hypot(cf.go[0] - u.x, cf.go[1] - u.y); if (d < 300){ cf.go = null; cf.beam = true; } else { u.ordC = to(...cf.go); u.ordV = d < 900 ? 8 : CF_KN; } }
+  if (!cf.go && cf.beam){ const b = to(cf.tx, cf.ty), a = off(b + 90, u.hdg), c = off(b - 90, u.hdg), w = Math.abs(a) < Math.abs(c) ? a : c; u.ordC = (u.hdg + w + 360) % 360; u.ordV = Math.abs(w) > 25 ? 5 : 0; }
+  const dm = u.v * dt; if (dm > 0 && cf.e){ const q = 1.7 * Math.sqrt(dm); cf.e[0] += spotG(cf.rnd) * q; cf.e[1] += spotG(cf.rnd) * q; cf.uS = Math.hypot(cf.uS, q); cf.uL = Math.hypot(cf.uL, q); } // as she moves, the plotted range and bearing go stale
+  if (cf.askT !== null && !cf.asked && S.t >= cf.askT){ cf.asked = true; cf.own.forEach(o => { o.say = o.d; }); }
+  // shells coming down: battle.js draws a splash, which over land becomes a burst of earth
+  for (const f of S.fx) if ((f.k === 'splash') && L0.dist(f.x, f.y) < 0) Object.assign(f, {k:'land', z:L0.height(f.x, f.y), id:T.id, gun:-1});
+  for (const q of cf.sal){ if (!q.down && S.t >= q.t){ q.down = true; for (const [x, y] of q.p){ if (cf.end !== null) continue; if (cf.own.length){ const g = cfGap(cf, x, y); if (L0.dist(x, y) < 0) cf.min = cf.min === null ? g : Math.min(cf.min, g); }
+        if (L0.dist(x, y) < 0 && cfMen(cf, x, y, 'd')){ cf.res = 'own'; cf.end = S.t; } else if (Math.hypot(x - cf.tx, y - cf.ty) < CF_HIT && ++cf.close >= CF_NEED){ cf.res = 'done'; cf.end = S.t; } } if (cf.end !== null) cf.want = cf.eff = false; }
+    if (q.down && !q.said && S.t >= q.t + 3){ q.said = true; if (cfLost(S, cf)) q.mute = true; else cfReport(S, cf, q, L); } }
+  if (cf.end === null && cf.used >= cf.max && cf.sal.every(q => q.down)){ cf.res = 'shells'; cf.end = S.t; cf.want = cf.eff = false; }
+  // the guns
+  const R = cfReady(S, cf); for (const t of u.turrets){ const w = gunBears(t, R.rb) ? R.rb : t.arc === 'aft' ? 180 : 0, d = off(w, t.cfT); t.cfT = off(t.cfT + clamp(d, -1.5, 1.5), 0); t.train = t.cfT; }
+  if (cf.want && cf.end === null && !cfBlind(S, cf)){ const n = Math.min(cf.n, R.can.length, cf.max - cf.used); if (n > 0 && R.now.length >= n){ cfShoot(S, cf, u, T, R.now.slice(0, n), L); if (!cf.eff) cf.want = false; } }
+  const fd = BAT.atRange(u.tab, clamp(L.r, 1000, u.tab.max)); for (const t of u.turrets){ const up = cf.guns.some(g => g.t === t && g.at - S.t < 3); t.spE = (t.spE ?? 0) + clamp((up ? fd.elev : u.gl.lo) - (t.spE ?? 0), -u.gl.rate * dt, u.gl.rate * dt); t.elev = t.spE; }
+  if (cf.stop !== null && S.tick >= cf.stop) S.over = true;
+}
+function cfShoot(S, cf, u, T, guns, L){
+  if (!cf.e) cf.e = [L.s * cf.g[0] * L.r * 0.04 + L.c * cf.g[1] * L.r * 0.012, L.c * cf.g[0] * L.r * 0.04 - L.s * cf.g[1] * L.r * 0.012]; // the first range is a guess: about 4% out, 1.2% to the side
+  const fd = BAT.atRange(u.tab, clamp(L.r, 1000, u.tab.max)), gR = spotG(cf.rnd) * L.r * 0.003, gD = spotG(cf.rnd) * L.r * 0.0008, h = u.hdg * Math.PI / 180, sid = ++S.salvoN, cyc = BAT.cycleTime(u.gl, fd.elev, u.crewK), p = [], z = S.land.height(cf.tx, cf.ty);
+  for (const g of guns){ const t = g.t, a = gR + spotG(cf.rnd) * L.r * 0.01, b = gD + spotG(cf.rnd) * L.r * 0.003, x = cf.tx + cf.e[0] + cf.c[0] + L.s * a + L.c * b, y = cf.ty + cf.e[1] + cf.c[1] + L.c * a - L.s * b; g.at = S.t + cyc; t.ap = Math.max(0, t.ap - 1); p.push([x, y]); // scatter as gunDisp in battle.js
+    S.shells.push({from:u.id, tgt:T.id, x0:u.x + t.xl * Math.sin(h) + t.zl * Math.cos(h), y0:u.y + t.xl * Math.cos(h) - t.zl * Math.sin(h), x1:x, y1:y, z1:S.land.dist(x, y) < 0 ? z : 0, t0:S.t, tof:fd.tof, apex:fd.apex, fall:fd.fall, v:fd.v, sh:u.sh, type:u.shell, hit:null, sid, main:true, r:L.r}); }
+  for (const t of new Set(guns.map(g => g.t))) S.fx.push({k:'fire', id:u.id, t:t.i});
+  S.salvos = S.salvos || {}; S.salvos[sid] = {from:u.id, tgt:T.id, n:guns.length, landed:0, hits:0, over:0, short:0, main:true}; u.firedT = S.t; u.st.fired += guns.length; cf.used += guns.length; cf.r1 = L.r; cf.sal.push({t:S.t + fd.tof, t0:S.t, p, c:cf.c.slice(), down:false, said:false});
+}
+// What the spotter calls back: how to move the fall of shot, seen along the line of fire, rounded, and less exact the farther off it was
+function cfReport(S, cf, q, L){
+  const n = q.p.length, mx = q.p.reduce((s, p) => s + p[0], 0) / n - cf.tx, my = q.p.reduce((s, p) => s + p[1], 0) / n - cf.ty, a = mx * L.s + my * L.c, b = mx * L.c - my * L.s, rd = v => { const w = Math.abs(v), k = w > 600 ? 100 : w > 150 ? 50 : 25; return Math.round(v / k) * k; };
+  const A = -rd(a * (1 + 0.12 * spotG(cf.rnd)) / CF_YD), B = -rd(b * (1 + 0.12 * spotG(cf.rnd)) / CF_YD), m = [-(A * L.s + B * L.c) * CF_YD, -(A * L.c - B * L.s) * CF_YD]; cf.told++;
+  cf.rep = {a:A, b:B, v:[A * CF_YD * L.s + B * CF_YD * L.c, A * CF_YD * L.c - B * CF_YD * L.s], used:!A && !B, on:Math.abs(A) <= 75 && Math.abs(B) <= 75, no:cf.told}; const d = [cf.c[0] - q.c[0], cf.c[1] - q.c[1]]; if (d[0] || d[1]) cf.rep.v = [cf.rep.v[0] - d[0], cf.rep.v[1] - d[1]]; // a correction made while the shells were in the air is not made twice
+  cf.pred = [m[0] + d[0], m[1] + d[1]]; cf.uS = Math.hypot(0.12 * a, 15, L.r * 0.01 / Math.sqrt(n)); cf.uL = Math.hypot(0.12 * b, 8, L.r * 0.003 / Math.sqrt(n));
+  if (cf.i === 2 && cf.told === 2) cf.lost = [S.t + 2, S.t + 122];
+}
+// The chance that the next salvo puts a shell among our own men, as far as anyone aboard can know. For the panel only: its own random numbers
+function cfRisk(S){ const cf = S.cf; if (!cf.own.length) return 0; const L = cfLine(S, cf), rnd = spotRnd(77), N = 500, n = Math.min(cf.n, 10); let bad = 0;
+  for (let k = 0; k < N; k++){ const A = spotG(rnd) * Math.hypot(cf.uS, L.r * 0.003), B = spotG(rnd) * Math.hypot(cf.uL, L.r * 0.0008); for (let j = 0; j < n; j++){ const a = A + spotG(rnd) * L.r * 0.01, b = B + spotG(rnd) * L.r * 0.003, x = cf.tx + cf.pred[0] + L.s * a + L.c * b, y = cf.ty + cf.pred[1] + L.c * a - L.s * b; if (cfMen(cf, x, y, 'say') && S.land.dist(x, y) < 0){ bad++; break; } } }
+  return bad / N; }
+const CF_ASK = 0.01, cfWord = p => p < 0.004 ? 'very small' : p < 0.02 ? 'small' : p < 0.1 ? 'real' : 'high';
+const cfSum = S => { const c = S.cf; return {res:c.res, st:c.end, used:c.used, close:c.close, min:c.min, r1:c.r1, asked:c.asked}; };
+const CF_WHY = {done:'The target is out of action.', own:'A shell fell among our own men. The call is over.', shells:'No shells are left for this call.', time:'Time. The target is still firing.'};
+const cfM = (r, i) => { const q = r[i], ok = !!q && q.res === 'done'; return {l:`Call ${i + 1}`, need:'target out of action', now:!q ? '' : ok ? `${q.used} shells` : q.res === 'own' ? 'lost' : `${q.close || 0} of ${CF_NEED} close`, ok, gap:!q ? 'not answered' : CF_WHY[q.res || 'time'].replace(/\.$/, '').replace(/\. The.*/, '').toLowerCase()}; };
+const cfAll = r => [0, 1, 2].reduce((s, i) => s + gv(r, i, 'used'), 0);
+const cfSpot = S => { const cf = S.cf, r = cf.rep, y = v => fmt(Math.abs(v)); if (cf.res === 'own') return '<b>Check fire. Check fire.</b>'; if (cf.res === 'done') return 'Target is out of action. Cease fire.'; if (cfLost(S, cf)) return `<i>No answer from the spotter. ${cfBlind(S, cf) ? 'Our men are near, so the guns stay silent. Use the time to move.' : ''}</i>`;
+  if (!r) return cf.lost ? 'I can see again. Carry on.' : cf.sal.length ? '<i>Shells on the way.</i>' : 'Ready to observe.'; const t = [r.b ? `${r.b < 0 ? 'Left' : 'Right'} ${y(r.b)}` : '', r.a ? `${r.a < 0 ? 'drop' : 'add'} ${y(r.a)}` : ''].filter(Boolean).join(', '); return `${cf.close ? `${cf.close} close. ` : ''}${t ? t[0].toUpperCase() + t.slice(1) + '.' : 'No change.'}${r.on ? ' Fire for effect.' : ''}`; };
+function cfLive(S, live){ const cf = S.cf, L = cfLine(S, cf), R = cfReady(S, cf), air = cf.sal.filter(q => !q.down).map(q => q.t - S.t), n = Math.min(cf.n, R.can.length), wait = R.now.length >= n ? 0 : Math.ceil(Math.max(1, ...R.can.slice().sort((a, b) => a.at - b.at).slice(0, n).map(g => g.at - S.t))), key = [cf.used, cf.told, cf.pred, cf.n, cf.asked, Math.round(L.r / 100), Math.round(Math.atan2(L.s, L.c) * 40)].join();
+  if (cf.rk !== key){ cf.rk = key; cf.risk = cfRisk(S); }
+  live.rep = cfSpot(S); live.rng = `${yd100(L.r)} yd`; live.bear = `${R.can.length} of ${cf.guns.length}`; live.left = fmt(cf.max - cf.used); live.close = `${cf.close} of ${CF_NEED}`; live.risk = cf.own.length ? cfWord(cf.risk) : 'none near';
+  live.gun = (cf.go ? 'Under way. ' : '') + (!R.can.length ? 'No gun bears on the target.' : cfBlind(S, cf) ? '' : cf.eff ? 'Firing for effect.' : cf.want ? 'Fires as soon as the guns are ready.' : wait ? `Guns ready in ${wait} s.` : 'Guns ready.') + (air.length ? ` Shells land in ${Math.max(0, Math.ceil(Math.min(...air)))} s.` : '') + (cf.askT !== null && !cf.asked ? ` Answer about our men in ${Math.ceil(cf.askT - S.t)} s.` : ''); }
+const cfMaps = () => `<div class="cfm"><figure><canvas data-cf="sea" role="img" aria-label="Chart. Tap the sea to send the ship there"></canvas><figcaption>Tap the sea to move</figcaption></figure><figure><canvas data-cf="tgt" role="img" aria-label="The target area, with our own men and the fall of shot"></canvas><figcaption>Target area</figcaption></figure></div><div class="gkey cfk"><span><i style="background:#ffd36b"></i>Where shells should land</span><span><i style="background:#6fb3ff"></i>Our men</span></div>`;
+const cfSig = S => { const c = S.cf; return [c.n, c.eff, c.want, !!c.go, c.rep ? [c.rep.no, c.rep.used, c.rep.on] : 0, c.asked, c.askT !== null, cfBlind(S, c), LN.run.cfQ, LN.run.cfFast]; };
+function cfHTML(S){ const cf = S.cf, r = cf.rep, bl = cfBlind(S, cf), B = (a, t, c, d, l) => `<button class="btn sm ${c || ''}" data-lact="cf:${a}" ${d ? 'disabled' : ''} ${l ? `aria-label="${l}"` : ''}>${t}</button>`, nb = (k, v) => B(`${k}${v}`, `${v < 0 ? '−' : '+'}${Math.abs(v)}`, '', 0, k === 'a' ? `${v < 0 ? 'Drop' : 'Add'} ${Math.abs(v)} yards` : `${v < 0 ? 'Left' : 'Right'} ${Math.abs(v)} yards`);
+  const go = LN.run.cfQ ? `<div class="lmsg cfq" role="alertdialog" aria-label="Risk to our own men"><p><b>Shells may fall among our own men.</b> The chance is about ${cf.risk >= 0.1 ? Math.round(cf.risk * 100) : Math.max(1, Math.round(cf.risk * 100))} in 100. Move closer, fire from the side, or aim away from them first.</p><div class="gsf">${B('yes', 'Fire anyway')}${B('no', 'Hold fire', 'pri')}</div></div>` : '';
+  return `<div class="cfs"><small>Spotter</small><span data-gh="rep" role="status"></span></div>${go}
+    <div class="gsf cff">${B('rep', 'Correct as he says', r && !r.used ? 'pri' : '', !r || r.used)}${B('fire', 'Fire', !r || r.used && !r.on ? 'pri' : '', bl || cf.eff || cf.want)}${B('eff', 'Fire for effect', r && r.used && r.on ? 'pri' : '', bl || cf.eff || !cf.rep)}${B('stop', 'Check fire', 'cfx', !cf.want && !cf.eff)}</div><div class="gst" data-g="gun"></div>
+    ${cfMaps()}<div class="cft"><span>Range <b data-g="rng"></b></span><span>Guns that bear <b data-g="bear"></b></span><span>Close to the target <b data-g="close"></b></span><span>Shells left <b data-g="left"></b></span><span>Risk to our men <b data-g="risk"></b></span></div>
+    <div class="gsf"><span>Guns in a salvo</span><div class="seg" role="group" aria-label="Guns in a salvo">${[2, 5, 10].map(v => `<button data-lact="cf:n${v}" aria-pressed="${cf.n === v}">${v}</button>`).join('')}</div>${cf.go ? B('halt', 'Stop here') + `<button class="btn sm" data-lact="cf:fast" aria-pressed="${LN.run.cfFast !== false}">Faster clock</button>` : ''}${cf.i === 2 && !cf.asked ? B('ask', 'Ask where our men are', '', cf.askT !== null) : ''}</div>
+    <details class="cfd" ${LN.run.cfHand ? 'open' : ''}><summary>Move the aim by hand, yards</summary><div class="cfg"><span>Drop or add</span>${[-400, -100, 100, 400].map(v => nb('a', v)).join('')}<span>Left or right</span>${[-200, -50, 50, 200].map(v => nb('b', v)).join('')}</div></details>`; }
+function cfAct(a){ const S = BT.S, cf = S && S.cf, R0 = LN.run; if (!cf || R0.st !== 'live' || S.over || cf.end !== null) return; const put = o => { S.orders.push({tick:S.tick, id:0, o}); cfRead(S); };
+  if (a === 'fast'){ R0.cfFast = R0.cfFast === false; return; } if (a === 'no'){ R0.cfQ = null; return; }
+  const shoot = k => { cf.risk = cfRisk(S); if (cf.risk >= CF_ASK && R0.cfQ !== k){ R0.cfQ = k; return; } R0.cfQ = null; put({k:k === 'eff' ? 'cfEff' : 'cfFire'}); };
+  if (a === 'yes'){ const k = R0.cfQ; if (k){ R0.cfQ = null; put({k:k === 'eff' ? 'cfEff' : 'cfFire'}); } return; }
+  if (a === 'fire' || a === 'eff'){ if (!cfBlind(S, cf)) shoot(a); return; } R0.cfQ = null;
+  if (a === 'rep') put({k:'cfRep'}); else if (a === 'stop') put({k:'cfStop'}); else if (a === 'halt') put({k:'cfHalt'}); else if (a === 'ask') put({k:'cfAsk'}); else if (a[0] === 'n') put({k:'cfN', v:+a.slice(1)}); else if (a[0] === 'a') put({k:'cfAim', a:+a.slice(1), b:0}); else if (a[0] === 'b') put({k:'cfAim', a:0, b:+a.slice(1)}); }
+// the two charts on the card. sea: ship, coast and target, tapped to steer. tgt: 1,500 yards each way round the target
+function cfView(S, cv){ const cf = S.cf, u = S.ships[0], w = cv.clientWidth, h = cv.clientHeight; let cx = cf.tx, cy = cf.ty, half = 1300; if (cv.dataset.cf === 'sea'){ const g = cf.go || [u.x, u.y], xs = [cf.tx, u.x, g[0], cf.tx - 5200, cf.tx + 5200], ys = [cf.ty - 900, u.y, g[1], cf.ty + 6500], x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; half = Math.max(x1 - x0, (y1 - y0) * w / h) / 2 + 700; const c = cf.view; if (c){ cx = c[0] += (cx - c[0]) * 0.2; cy = c[1] += (cy - c[1]) * 0.2; half = c[2] += (half - c[2]) * 0.2; } else cf.view = [cx, cy, half]; }
+  const k = w / 2 / half; return {w, h, k, X:x => w / 2 + (x - cx) * k, Y:y => h / 2 - (y - cy) * k, inv:(px, py) => [cx + (px - w / 2) / k, cy - (py - h / 2) / k]}; }
+function cfDraw(S, cv){
+  const dpr = window.devicePixelRatio || 1, V = cfView(S, cv), {w, h, k, X, Y} = V, cf = S.cf, u = S.ships[0], sea = cv.dataset.cf === 'sea', L = cfLine(S, cf); if (!w || !h) return; cv.cfV = V;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#1d3a52'; g.fillRect(0, 0, w, h);
+  const Q = S.land.line, land = () => { g.beginPath(); for (let i = 0; i < Q.length; i += 2) i ? g.lineTo(X(Q[i]), Y(Q[i + 1])) : g.moveTo(X(Q[0]), Y(Q[1])); g.closePath(); }; land(); g.fillStyle = '#4d5a45'; g.fill(); g.strokeStyle = 'rgba(226,220,190,.8)'; g.stroke();
+  g.save(); land(); g.clip(); for (const o of cf.own){ const f = o.f * Math.PI / 180, P = (a, s) => [X(cf.tx + (a * Math.sin(f) + s * Math.cos(f)) * CF_YD), Y(cf.ty + (a * Math.cos(f) - s * Math.sin(f)) * CF_YD)], q = [P(o.say, -1500), P(o.say, 1500), P(o.say + 1500, 1500), P(o.say + 1500, -1500)]; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = 'rgba(111,179,255,.38)'; g.fill(); g.beginPath(); g.moveTo(...q[0]); g.lineTo(...q[1]); g.strokeStyle = '#9fd0ff'; g.lineWidth = 2; if (cf.i === 2 && !cf.asked) g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]); g.lineWidth = 1; } g.restore();
+  if (sea){ g.strokeStyle = 'rgba(160,205,235,.55)'; g.setLineDash([3, 4]); g.beginPath(); for (let px = 0; px <= w; px += 4){ let lo = null; for (let py = 0; py <= h; py += 4){ const [x, y] = V.inv(px, py); if (S.land.dist(x, y) < CF_WALL + 150){ lo = py; break; } } if (lo !== null && lo > 0) g.lineTo(px, lo); } g.stroke(); g.setLineDash([]); }
+  g.strokeStyle = 'rgba(255,214,120,.5)'; g.beginPath(); g.moveTo(X(u.x), Y(u.y)); g.lineTo(X(cf.tx), Y(cf.ty)); g.stroke();
+  const ox = X(cf.tx + cf.pred[0]), oy = Y(cf.ty + cf.pred[1]), rs = 2.45 * Math.hypot(cf.uS, L.r * 0.0105) * k, rl = 2.45 * Math.hypot(cf.uL, L.r * 0.0032) * k; g.beginPath(); g.ellipse(ox, oy, Math.max(rs, 2), Math.max(rl, 2), Math.atan2(-L.c, L.s), 0, 7); g.fillStyle = 'rgba(255,211,107,.16)'; g.fill(); g.strokeStyle = '#ffd36b'; g.stroke();
+  if (!sea) for (const q of cf.sal) if (q.down){ const last = q === cf.sal.filter(z => z.down).pop(); g.fillStyle = last ? '#fff' : 'rgba(255,255,255,.4)'; for (const [x, y] of q.p){ g.beginPath(); g.arc(X(x), Y(y), last ? 3 : 2, 0, 7); g.fill(); } }
+  const tx = X(cf.tx), ty = Y(cf.ty); g.strokeStyle = '#ff8a7a'; g.lineWidth = 2; g.beginPath(); g.moveTo(tx - 6, ty - 6); g.lineTo(tx + 6, ty + 6); g.moveTo(tx + 6, ty - 6); g.lineTo(tx - 6, ty + 6); g.stroke(); g.lineWidth = 1;
+  g.font = '600 13px Barlow Condensed, sans-serif'; g.fillStyle = 'rgba(255,255,255,.85)';
+  if (sea){ if (cf.go){ g.strokeStyle = '#fff'; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(X(u.x), Y(u.y)); g.lineTo(X(cf.go[0]), Y(cf.go[1])); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(X(cf.go[0]), Y(cf.go[1]), 5, 0, 7); g.stroke(); }
+    const a = u.hdg * Math.PI / 180, x = X(u.x), y = Y(u.y), fx = Math.sin(a), fy = -Math.cos(a); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x + fx * 9, y + fy * 9); g.lineTo(x - fx * 7 - fy * 4, y - fy * 7 + fx * 4); g.lineTo(x - fx * 7 + fy * 4, y - fy * 7 - fx * 4); g.fill(); g.fillText('Texas', clamp(x + 9, 2, w - 42), clamp(y - 7, 12, h - 4)); g.fillText('N', 6, 15); }
+  const bar = sea ? 5000 : 500, bw = bar * CF_YD * k; g.strokeStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(w - 8 - bw, h - 8); g.lineTo(w - 8, h - 8); g.stroke(); g.textAlign = 'right'; g.fillStyle = '#fff'; g.fillText(`${fmt(bar)} yd`, w - 8, h - 12); g.textAlign = 'left';
+}
+const cfDrawAll = c => { $('#view').parentElement.toggleAttribute('data-cft', BT.cam === 'target'); if (BT.S && BT.S.cf) c.querySelectorAll('canvas[data-cf]').forEach(v => cfDraw(BT.S, v)); };
+// a tap on the sea: the nearest place deep enough
+function cfTap(cv, e){ const S = BT.S, cf = S && S.cf, R0 = LN.run; if (!cf || !cv.cfV || cv.dataset.cf !== 'sea' || GL.watch || R0.st !== 'live' || S.over || cf.end !== null) return; const r = cv.getBoundingClientRect(), [x, y] = cv.cfV.inv(e.clientX - r.left, e.clientY - r.top), ok = (a, b) => S.land.dist(a, b) > CF_WALL + 200; let p = ok(x, y) ? [x, y] : null;
+  for (let d = 100; !p && d < 9000; d += 100) for (let q = 0; q < 24 && !p; q++){ const a = q * Math.PI / 12, X = x + Math.sin(a) * d, Y = y + Math.cos(a) * d; if (ok(X, Y)) p = [X, Y]; }
+  if (p){ R0.cfQ = null; S.orders.push({tick:S.tick, id:0, o:{k:'cfGo', x:Math.round(p[0]), y:Math.round(p[1])}}); cfRead(S); lessonCard(); } }
+// debrief: each call from above, line of fire up the page
+function cfFig(q, i){ const W = 220, H = 220, k = W / 2 / 750, c = q.cf, P = (x, y) => [(W / 2 + (x * c.L[1] - y * c.L[0]) * k).toFixed(1), (H / 2 - (x * c.L[0] + y * c.L[1]) * k).toFixed(1)], own = c.own.map(o => { const f = o.f * Math.PI / 180, z = (a, s) => P((a * Math.sin(f) + s * Math.cos(f)) * CF_YD, (a * Math.cos(f) - s * Math.sin(f)) * CF_YD).join(' '); return `<path d="M${z(o.d, -1500)}L${z(o.d, 1500)}L${z(o.d + 1500, 1500)}L${z(o.d + 1500, -1500)}Z" fill="#6fb3ff" fill-opacity=".35" stroke="#3f86d8"/>`; }).join('');
+  return `<figure class="lfig cffig"><figcaption>Call ${i + 1}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Call ${i + 1}: where ${q.used} shells fell round the target"><rect width="${W}" height="${H}" rx="8" fill="var(--sheet2)"/><clipPath id="cfC${i}"><rect width="${W}" height="${H}" rx="8"/></clipPath><g clip-path="url(#cfC${i})">${own}${c.pts.map(([x, y]) => { const [a, b] = P(x, y), n = Math.hypot(x, y) < CF_HIT; return `<circle cx="${clamp(+a, 4, W - 4)}" cy="${clamp(+b, 4, H - 4)}" r="3" fill="var(${n ? '--accent' : '--ink'})"/>`; }).join('')}<path d="M${W / 2 - 6} ${H / 2 - 6}l12 12m0-12l-12 12" stroke="var(--ink)" stroke-width="1.5"/></g></svg></figure>`; }
+const cfDebrief = r => `<div class="cffigs">${r.map(cfFig).join('')}</div><div class="gkey"><span><i style="background:var(--accent);border-radius:50%"></i>Close to the target</span><span><i style="background:var(--ink);border-radius:50%"></i>Farther off</span><span><i style="background:#6fb3ff"></i>Our own men</span><span>Seen from above, with the ship below</span></div>
+  <table><thead><tr><th>Call</th><th class="n">Shells</th><th class="n">Range</th><th class="n">Nearest to our men</th></tr></thead><tbody>${r.map((q, i) => `<tr><td>${i + 1}</td><td class="n">${q.used}</td><td class="n">${yd100(q.r1)} yd</td><td class="n">${q.min == null ? '–' : `${fmt(Math.round(q.min / 10) * 10)} yd`}</td></tr>`).join('')}</tbody></table>
+  <p class="lsay">You used ${cfAll(r)} shells in all. Two choices matter most. Closer in, the shells fall in a tighter group. And they scatter about three times as far along the line of fire as to the side of it, so firing along the front is safer than firing over your own men.</p><p class="lsay">These calls are made up. The rule behind them is real: a Navy report on the Normandy landings says gunfire craft were not to fire at anything within 1,000 yards of their own troops. Ships often could not find out where those troops were.</p><p class="lsay">A shell that lands wrong here ends the call, and nothing more is shown. In war it was men.</p>`;
+
 // ---- the card during a shoot ----
 const clockM = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, '0')}`;
 function gunCard(c, l){
@@ -19485,7 +19638,8 @@ function gunCard(c, l){
   if (st !== 'over' && s.weave){ const k = Math.floor(S.t / 90), to = q => q % 2 ? '315°' : '45°'; live.wv = `Steer ${to(k)}. ${to(k + 1)} in ${clockM((k + 1) * 90 - S.t)}`; ex += '<div class="gline"><span>Weave</span><b data-g="wv"></b></div>'; }
   if (st !== 'over' && s.sol){ live.q = Math.round(u.fcm.q * 100) + '%'; live.qw = clamp(u.fcm.q / 0.6, 0, 1) * 100; ex += '<div class="gline"><span>Fire-control solution</span><span class="gbar"><i data-gw="qw"></i></span><b data-g="q"></b></div>'; }
   if (S && S.sp && st === 'live'){ spotLive(S, live); ex += spotHTML(S, l); }
-  const sig = JSON.stringify([l.id, st, i, S && S.sp ? S.sp.step : 0, M.map(m => m.ok), R0.done, !!hint, R0.showHint, shut, R0.steps !== false, R0.back, R0.tries, out]);
+  if (S && S.cf && st !== 'over'){ if (st === 'live'){ cfLive(S, live); ex += cfHTML(S); } else ex += cfMaps(); }
+  const sig = JSON.stringify([l.id, st, i, S && S.sp ? S.sp.step : 0, S && S.cf ? cfSig(S) : 0, M.map(m => m.ok), R0.done, !!hint, R0.showHint, shut, R0.steps !== false, R0.back, R0.tries, out]);
   if (sig !== c.dataset.sig){ c.dataset.sig = sig;
     const foc = document.activeElement && c.contains(document.activeElement) ? document.activeElement.dataset.lact : null, last = R0.str[i], B = (act, t, pri, dis) => `<button class="btn sm ${pri ? 'pri' : ''}" data-lact="${act}" ${dis ? 'disabled' : ''}>${t}</button>`;
     let say = '', btn = '';
@@ -19493,21 +19647,21 @@ function gunCard(c, l){
     if (st === 'live'){ if (R0.back) say = '<div class="lmsg">You are back where you left off, with the clock stopped.</div>'; btn = (R0.back ? B('carry', 'Carry on', 1) : '') + (s.blind ? B('radar', 'Switch on the radar', 1) : '') + B('restart', 'Start this string over'); }
     if (st === 'refit') { say = `<p class="gtell">The first string gave ${nHits(gv(R0.str, 0, 'hits'))}. Now give her better fire control.</p>`; btn = B('second', 'Shoot the second string', 1); }
     if (st === 'over'){
-      const got = l.spot ? last.st == null ? `<p><b>Time.</b> No straddle, from ${last.fired} shells.</p>` : `<p><b>Straddle</b> after ${clockS(Math.round(last.st))}, with ${last.fired} shells.</p>` : `<p><b>Time.</b> ${nHits(last.hits)} from ${last.fired} rounds${l.id === 'G9' ? `. Through armor: ${last.ap}. Fires started by HE: ${last.he}` : ''}${s.guess ? `. You guessed ${R0.guess[i]}` : ''}.</p>`, miss = M.filter(m => !m.ok);
-      const lost = l.id === 'G6' ? [M[i]] : miss;
-      if (out.k === 'again'){ say = `<div class="lmsg" role="status">${got}<p><b>Not yet.</b> ${lost.map(m => `${m.l}: ${m.gap}`).join('. ')}.</p></div>`; btn = B('again', 'Try again', 1) + (l.refit && out.j === 1 ? B('refit', 'Change her fire control') : ''); }
-      if (out.k === 'next'){ say = `<div class="lmsg" role="status">${s.blind ? '<p><b>Time.</b> Not one round fired. The raft was there all along.</p>' : got}</div>`; btn = l.refit ? B('refit', 'Refit her fire control', 1) : B('next', s.blind ? 'Switch on the radar' : 'Next string', 1); }
+      const got = l.call ? `<p><b>${CF_WHY[last.res || 'time']}</b> ${last.res === 'own' ? 'You can try again.' : `${last.used} shells fired, ${last.close} close to it.`}</p>` : l.spot ? last.st == null ? `<p><b>Time.</b> No straddle, from ${last.fired} shells.</p>` : `<p><b>Straddle</b> after ${clockS(Math.round(last.st))}, with ${last.fired} shells.</p>` : `<p><b>Time.</b> ${nHits(last.hits)} from ${last.fired} rounds${l.id === 'G9' ? `. Through armor: ${last.ap}. Fires started by HE: ${last.he}` : ''}${s.guess ? `. You guessed ${R0.guess[i]}` : ''}.</p>`, miss = M.filter(m => !m.ok);
+      const lost = l.id === 'G6' ? [M[i]] : l.call ? [] : miss;
+      if (out.k === 'again'){ say = `<div class="lmsg" role="status">${got}${l.call ? '' : `<p><b>Not yet.</b> ${lost.map(m => `${m.l}: ${m.gap}`).join('. ')}.</p>`}</div>`; btn = B('again', 'Try again', 1) + (l.refit && out.j === 1 ? B('refit', 'Change her fire control') : ''); }
+      if (out.k === 'next'){ say = `<div class="lmsg" role="status">${s.blind ? '<p><b>Time.</b> Not one round fired. The raft was there all along.</p>' : got}</div>`; btn = l.refit ? B('refit', 'Refit her fire control', 1) : B('next', s.blind ? 'Switch on the radar' : l.call ? 'Next call' : 'Next string', 1); }
       if (out.k === 'pass'){ say = `<div class="lmsg" role="status">${got}<p><b>${R0.dist ? 'Passed with distinction.' : 'Passed.'}</b></p></div>`; btn = B('done', 'See the debrief', 1) + (l.strings.some(q => q.opt) ? B('third', s.opt ? 'Fire the angled string again' : 'Fire a third string at an angled hulk') : ''); }
     }
     c.innerHTML = `<div class="lhead"><b>${l.id}. ${l.t}</b><span class="gtime" data-g="time"></span><button class="lfold" data-lact="fold" aria-expanded="${!shut}">${shut ? 'Show' : 'Hide'}</button><button data-lact="leave">Leave</button></div>
-      ${main > 1 && st !== 'refit' ? `<div class="note" style="margin:0 0 4px">${s.opt ? 'Extra string' : `String ${i + 1} of ${main}`}: ${s.name}</div>` : ''}
+      ${main > 1 && st !== 'refit' ? `<div class="note" style="margin:0 0 4px">${s.opt ? 'Extra string' : `${l.call ? 'Call' : 'String'} ${i + 1} of ${main}`}: ${s.name}</div>` : ''}
       <ul class="lm">${M.map((m, k) => `<li class="${m.ok ? 'ok' : ''}"><i class="sq">${TICK}</i><span>${m.l} <small>${m.need}</small></span><span class="now" data-g="m${k}"></span></li>`).join('')}</ul>
       ${st === 'over' ? '' : `<p class="ldist">For a distinction: ${l.distT}.</p>`}${say}${ex}${R0.showHint && l.hint ? `<div class="lmsg">${l.hint}</div>` : ''}
       ${steps.length && R0.steps !== false ? `<ol class="lsteps">${steps.map(([t], k) => `<li class="${R0.done[k] ? 'done' : ''}">${t}</li>`).join('')}</ol>` : ''}
       <div class="lbtn">${btn}${steps.length ? B('steps', R0.steps !== false ? 'Hide steps' : 'Show steps') : ''}${hint && !R0.showHint ? B('hint', 'Hint') : ''}</div>`;
     if (foc){ const b = c.querySelector(`[data-lact="${foc}"]`) || c.querySelector('.btn.pri'); if (b) b.focus({preventScroll:true}); }
   }
-  gunLive(c, live);
+  gunLive(c, live); if (l.call) cfDrawAll(c);
 }
 function gunLive(c, v){
   c.querySelectorAll('[data-g]').forEach(e => { const t = String(v[e.dataset.g] ?? ''); if (e.textContent !== t) e.textContent = t; });
@@ -19517,9 +19671,9 @@ function gunLive(c, v){
 function gunWatchCard(c){
   const {l, shots, j} = GL.watch, S = BT.S, shut = c.classList.contains('shut'); c.hidden = false; document.body.classList.add('inlesson'); document.body.classList.remove('gready'); delete document.body.dataset.gshow; if (!S) return;
   const sig = 'w' + l.id + j + shut + S.over; if (sig !== c.dataset.sig){ c.dataset.sig = sig;
-    c.innerHTML = `<div class="lhead"><b>${l.id}. ${l.t}, replay</b><span class="gtime" data-g="time"></span><button class="lfold" data-lact="fold" aria-expanded="${!shut}">${shut ? 'Show' : 'Hide'}</button><button data-lact="unwatch">Close</button></div>${l.spot ? '<div class="gsal" data-gh="sal"></div>' : '<div class="gline"><span>Hits</span><b data-g="h"></b></div>'}<div class="gline"><span>Rounds fired</span><b data-g="f"></b></div>
+    c.innerHTML = `<div class="lhead"><b>${l.id}. ${l.t}, replay</b><span class="gtime" data-g="time"></span><button class="lfold" data-lact="fold" aria-expanded="${!shut}">${shut ? 'Show' : 'Hide'}</button><button data-lact="unwatch">Close</button></div>${l.call ? `<div class="cfs"><small>Spotter</small><span data-gh="rep"></span></div>${cfMaps()}` : l.spot ? '<div class="gsal" data-gh="sal"></div>' : '<div class="gline"><span>Hits</span><b data-g="h"></b></div>'}<div class="gline"><span>Rounds fired</span><b data-g="f"></b></div>
       ${shots.length > 1 ? `<div class="seg" role="group" aria-label="String">${shots.map((q, k) => `<button data-lact="watch" data-v="${k}" aria-pressed="${k === j}">${l.strings[q.i].name}</button>`).join('')}</div>` : ''}${S.over ? '<p class="note" role="status">The replay is over.</p>' : ''}`; }
-  gunLive(c, {sal:S.sp && S.sp.sal.length ? `<table><tbody>${spotRows(S.sp)}</tbody></table>` : '', time:S.over ? '' : `${clockM(S.end - S.t)} left`, h:S.ships[0].st.hits, f:S.ships[0].st.fired});
+  gunLive(c, {rep:S.cf ? cfSpot(S) : '', sal:S.sp && S.sp.sal.length ? `<table><tbody>${spotRows(S.sp)}</tbody></table>` : '', time:S.over ? '' : `${clockM(S.end - S.t)} left`, h:S.ships[0].st.hits, f:S.ships[0].st.fired}); if (l.call) cfDrawAll(c);
 }
 function gunAct(b){
   const act = b.dataset.lact, R0 = LN.run, l = L_();
@@ -19527,8 +19681,9 @@ function gunAct(b){
   if (act === 'unwatch'){ gunStop(); renderAll(); return; }
   if (act === 'watch') return gunWatch(GL.watch.l.id, GL.watch.shots, +b.dataset.v);
   if (act === 'leave') return lessonLeave();
-  if (act.startsWith('sp:')) spotAct(act.slice(3));
-  else if (act === 'go'){ const s = l.strings[R0.i]; if (s.guess && R0.guess[R0.i] == null) return; R0.st = 'live'; R0.go = Date.now(); BT.paused = false; if (matchMedia('(max-width:1023px)').matches && (s.steps.length < 2 || l.spot)) R0.steps = false; const at = document.body.dataset.gshow; if (at === 'plot') gunTop('#bplot', $('.bar').offsetHeight); else if (at === 'helm' || at === 'shell' || at === 'fire') gunTop('#bOrders', $('.bar').offsetHeight); }
+  if (act.startsWith('cf:')) cfAct(act.slice(3));
+  else if (act.startsWith('sp:')) spotAct(act.slice(3));
+  else if (act === 'go'){ const s = l.strings[R0.i]; if (s.guess && R0.guess[R0.i] == null) return; R0.st = 'live'; R0.go = Date.now(); BT.paused = false; if (matchMedia('(max-width:1023px)').matches && (s.steps.length < 2 || l.spot || l.call)) R0.steps = false; const at = document.body.dataset.gshow; if (at === 'plot') gunTop('#bplot', $('.bar').offsetHeight); else if (at === 'helm' || at === 'shell' || at === 'fire') gunTop('#bOrders', $('.bar').offsetHeight); }
   else if (act === 'carry'){ R0.back = false; BT.paused = false; }
   else if (act === 'restart') return gunLoad(R0.i);
   else if (act === 'again') return gunLoad(R0.out.j);
@@ -19551,13 +19706,13 @@ function gunList(a){
   return `<h2 class="lh">Gunnery school</h2><p class="lp">Shoot at a target that never shoots back, and learn what makes a shell hit. Your own design is put aside while you work and comes back when you leave.</p><div class="note">${n} of ${ready.length} passed.</div>${able ? '' : '<div class="note">These lessons need the 3D battle view, which this browser could not start.</div>'}`
     + GUNNERY.map(q => { if (q.later) return `<div class="ll"><div class="t">${q.id}. ${q.t}<span>Coming later</span></div><p>${q.teach}</p></div>`;
       const p = a[q.id] || {}, op = able && (openL(q) || doneL(q.id)), st = p.st === 'dist' ? 'Distinction' : p.st ? 'Passed' : p.skip ? 'Skipped' : openL(q) ? '' : 'After ' + q.after.join(', ').replace(/, (?=[^,]*$)/, ' and ');
-      return `<div class="ll"><div class="t">${q.id}. ${q.t}<span class="${p.st ? 'y' : ''}">${st}</span></div><p>${q.teach}${p.best != null && p.st ? `. Best: ${bestG(q, p)}${q.spot ? '' : `. Best time: ${clockS(p.sec)}`}` : ''}</p><div class="row"><button class="btn sm ${op && !p.st && !p.skip ? 'pri' : ''}" data-lbrief="${q.id}" ${op ? '' : 'disabled'} aria-label="Open ${q.id}, ${q.t}">${p.st ? 'Do it again' : 'Open'}</button>${!p.st && !p.skip && op ? `<button class="btn sm" data-lskip="${q.id}" aria-label="Skip ${q.id}">Skip</button>` : ''}</div></div>`; }).join('');
+      return `<div class="ll"><div class="t">${q.id}. ${q.t}<span class="${p.st ? 'y' : ''}">${st}</span></div><p>${q.teach}${p.best != null && p.st ? `. Best: ${bestG(q, p)}${q.spot || q.call ? '' : `. Best time: ${clockS(p.sec)}`}` : ''}</p><div class="row"><button class="btn sm ${op && !p.st && !p.skip ? 'pri' : ''}" data-lbrief="${q.id}" ${op ? '' : 'disabled'} aria-label="Open ${q.id}, ${q.t}">${p.st ? 'Do it again' : 'Open'}</button>${!p.st && !p.skip && op ? `<button class="btn sm" data-lskip="${q.id}" aria-label="Skip ${q.id}">Skip</button>` : ''}</div></div>`; }).join('');
 }
 function gunBrief(l){ const p = acad()[l.id] || {}, can = gunAble() && p.shots && p.shots.length && p.shots.every(q => gunSame(l, q));
   return `<div class="note" style="margin-top:0">Gunnery school, ${l.id}</div><h2 class="lh">${l.t}</h2><p class="lp">${l.brief}</p><h3>To pass</h3><table><tbody>${l.marks([]).map(x => `<tr><td>${x.l}</td><td class="n">${x.need}</td></tr>`).join('')}</tbody></table><p class="note">For a distinction: ${l.distT}. Rules: ${l.rulesT || (BAT ? BAT.LEVELS[l.lvl].label : '')}. Each try is a new shoot, so chance plays a part.</p><div class="lgo"><button class="btn pri" data-lstart="${l.id}" ${gunAble() ? '' : 'disabled'}>Start the lesson</button>${can ? `<button class="btn" data-gwatch="best">Watch your best try</button>` : ''}<button class="btn" data-llist="1">All lessons</button></div>`; }
 function gunDebrief(l){
   const R0 = LN.run, r = R0.str, k = GUNNERY.indexOf(l), free = GUNNERY.filter(q => !q.later && q !== l && openL(q) && !doneL(q.id)), nx = free.find(q => GUNNERY.indexOf(q) > k) || free[0];
-  return `<div class="note" style="margin-top:0">${l.id}. ${l.t}</div><h2 class="lres">${R0.dist ? 'Passed with distinction' : 'Passed'}</h2><div class="note">In ${clockS(R0.end || 0)}${R0.tries ? `, after ${R0.tries} failed ${R0.tries === 1 ? 'string' : 'strings'}` : ''}.${R0.dist ? '' : ` For a distinction: ${l.distT}.`}</div>${l.debrief(r, R0)}
+  return `<div class="note" style="margin-top:0">${l.id}. ${l.t}</div><h2 class="lres">${R0.dist ? 'Passed with distinction' : 'Passed'}</h2><div class="note">In ${clockS(R0.end || 0)}${R0.tries ? `, after ${R0.tries} failed ${l.call ? 'call' : 'string'}${R0.tries === 1 ? '' : 's'}` : ''}.${R0.dist ? '' : ` For a distinction: ${l.distT}.`}</div>${l.debrief(r, R0)}
     <div class="lgo">${nx ? `<button class="btn pri" data-lbrief="${nx.id}">Next: ${nx.t}</button>` : ''}<button class="btn" data-gwatch="now">Watch the replay</button><button class="btn" data-lstart="${l.id}">Shoot it again</button><button class="btn" data-lleave="1">Leave gunnery school</button></div>`;
 }
 // ---- debrief figures ----
@@ -19588,8 +19743,10 @@ function wireGunnery(){
     if (b.dataset.school){ LN.school = b.dataset.school; LS.set('bsd.school', LN.school); renderTab(); const n = $(`[data-school="${LN.school}"]`); if (n) n.focus({preventScroll:true}); return; }
     if (b.dataset.gwatch === 'best') gunWatch(LN.view, acad()[LN.view].shots, 0); else { const l = L_(); gunWatch(l.id, LN.run.str.filter((q, i) => q && !l.strings[i].blind), 0); } });
   $('#lcard').addEventListener('input', e => { if (e.target.id !== 'gGuess') return; const v = e.target.value.trim(), n = Math.round(Number(v)), R0 = LN.run; R0.guess[R0.i] = v === '' || !(n >= 0) ? null : Math.min(n, 250); $('#lcard [data-lact="go"]').disabled = R0.guess[R0.i] == null; });
+  $('#lcard').addEventListener('click', e => { const v = e.target.closest('canvas[data-cf]'); if (v) cfTap(v, e); });
+  $('#lcard').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('cfd') && LN.run) LN.run.cfHand = e.target.open; }, true);
   // the spotting lessons run at normal speed: the keys for faster ones do nothing
-  window.addEventListener('keydown', e => { if (GL.on && !GL.watch && L_() && L_().spot && ['2', '3', '4', '5'].includes(e.key)) e.stopPropagation(); }, true);
+  window.addEventListener('keydown', e => { if (GL.on && !GL.watch && L_() && (L_().spot || L_().call) && ['2', '3', '4', '5'].includes(e.key)) e.stopPropagation(); }, true);
   // until the clock is started, the battle's own keys (space, 1 to 5) stay out of it
   window.addEventListener('keydown', e => { if (!GL.on || GL.watch || !document.body.classList.contains('gready')) return; if (e.target.id !== 'gGuess' && [' ', '1', '2', '3', '4', '5'].includes(e.key) && !(e.key === ' ' && e.target.closest && e.target.closest('button,input,select'))){ e.stopPropagation(); if (e.key === ' ') e.preventDefault(); } else if (e.target.id === 'gGuess' && e.key === 'Enter'){ const b = $('#lcard [data-lact="go"]'); if (!b.disabled) b.click(); } }, true);
   // battle.js redraws the orders as soon as a typed course loses the focus, which swallows the press on Set. In a lesson, let Set have it
@@ -21609,7 +21766,7 @@ function boot(){
   wirePhone(); wireHome(); if (ok && !LN.on && (!navigator.webdriver || location.hash === '#home')){ homeShow(true); requestAnimationFrame(frame); } // the player's own ship is built when the home screen closes. Test browsers go straight to the designer unless the address ends in #home
   else { renderAll(); if (ok){ rebuild(); camPreset('overview'); CAM.goal = null; Object.assign(CAM, {yaw:0.65, pitch:0.28, dist:ST.d.hull.L * 1.15, pitch:0.24}); requestAnimationFrame(frame); } }
   gunResume();
-  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
+  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, cfRig, cfRisk, cfLine, cfReady, cfRead, cfBlind, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
     step(n, dt){ SC.manual = true; SC.fakeT = Math.max(SC.fakeT || 0, lastT); for (let i = 0; i < n; i++){ SC.fakeT = (SC.fakeT || 1000) + dt * 1000; render(SC.fakeT); } R.gl.finish(); }};
   if (LOOK) window.__bsd.LOOK = LOOK;
 }
