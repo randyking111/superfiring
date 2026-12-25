@@ -528,6 +528,7 @@ body.pland.home #home{padding:8px max(24px,var(--sr)) 8px max(40px,var(--sl));gr
 </section></dialog>
 <script src="battle.js"></script>
 <script src="tour.js"></script>
+<script src="lookout.js"></script>
 <script src="texas.js"></script>
 <script src="why.js"></script>
 <script>
@@ -3668,7 +3669,7 @@ TEMPLATE_DEFS.push({id:'seydlitz', name:'SMS Seydlitz (1912)', cls:'Seydlitz (ba
     nation:'DE', foreign:false, year:1916, buildYear:1913, treaty:'none',
     hull:{L:200.6, B:28.5, T:9.2, F:4.75, cb:0.55, build:'light', bulge:0, sheer:1.0},
     mach:{boiler:'mixed', engine:'turb_dd', shp:63000, shafts:4, fuel:3600},
-    main:{gun:'de11_50', n:2, elev:13.5, rounds:87, turrets:[tur(0.2335,0,1),tur(0.452,0,1,{side:1}),tur(0.579,0,-1,{side:-1}),tur(0.7235,1,-1),tur(0.779,0,-1)]},
+    main:{gun:'de11_50', n:2, elev:13.5, rounds:87, turrets:[tur(0.2335,0,1),tur(0.452,0,1,{side:1}),tur(0.59,0,-1,{side:-1}),tur(0.7235,1,-1),tur(0.779,0,-1)]},
     sec:{type:'de_c15', count:12}, aa:{de_a88e:2}, torp:4,
     armor:{scheme:'inc', belt:300, beltH:2.2, upper:265, deck:50, turret:250, barbette:230, ct:300},
     fc:{level:'fc1', rf:10}, radar:[], air:{plane:'none', count:0, cat:'none', catTurret:1},
@@ -4015,7 +4016,8 @@ const HULLF = {
                if (u < 0.14){ const k = u / 0.14; return B / 2 * (0.52 + 0.48 * Math.sin(k * Math.PI / 2)); }
                return B / 2; },
   deckY(u, h){ if (CUR_STYLE.dk) return lerpTab(CUR_STYLE.dk, 1 - u); return h.F + h.sheer * Math.pow(Math.max(0, (u - 0.5) / 0.5), 2) - 0.5 * Math.max(0, (0.25 - u) / 0.25); },
-  keelY(u, T){ if (u > 0.9) return -T * (1 - (CUR_STYLE.kr != null ? CUR_STYLE.kr : 0.65) * Math.pow((u - 0.9) / 0.1, 2));
+  keelY(u, T){ if (CUR_STYLE.nyU && u < 0.14) return -T * lerpTab(NY_KEEL, 1 - u) / 28.5;
+               if (u > 0.9) return -T * (1 - (CUR_STYLE.kr != null ? CUR_STYLE.kr : 0.65) * Math.pow((u - 0.9) / 0.1, 2));
                if (u < 0.06) return -T * (0.72 + 0.28 * (u / 0.06)); return -T; }
 };
 const xOf = (f, L) => L / 2 - f * L;            // f measured from bow
@@ -5432,6 +5434,7 @@ function foamLine(h, st){
 const A_beltTop = d => d.armor.beltH * 0.58;
 function sectionZ(u, y, h, st = CUR_STYLE){
   if (st.dd) return ddSecZ(1 - u, y, st);
+  if (st.nyU && y < 0){ const w = smooth((0.97 - u) / 0.025); if (w > 0) return nySec(u, y, h, st) * w + (w < 1 ? sectionZ(u, y, h, Object.assign({}, st, {nyU:0})) * (1 - w) : 0); }
   const B = h.B, keel = HULLF.keelY(u, h.T), dk = HULLF.deckY(u, h), pf0 = st.plan ? lerpTab(st.plan, 1 - u) * B / 2 : 0, wd = st.plan ? pf0 : HULLF.wDeck(u, B), wl = st.plan && st.wlk ? pf0 * lerpTab(st.wlk, 1 - u) : st.plan ? pf0 * (1 - (st.lean || 0)) * (1 - (st.fine || 0.3) * smooth((u - 0.7) / 0.3)) * (1 - 0.18 * smooth((0.2 - u) / 0.2)) : HULLF.wWL(u, B);
   let z;
   if (y >= 0){
@@ -5632,7 +5635,7 @@ function buildHull(C){
     const bT = st.btF ? lerpTab(st.btF, 1 - u) : st.bt; [bb, bt, bt + 2.4, h.F - 0.5, ...(st.bt ? [bT - 0.02, bT + 0.2, bT + 0.42] : [])].forEach(y => Y.push(clamp(y, k + 0.02, dk - 0.02)));
     const cA = st.cutA ? txCutA(st, 1 - u, L) : null; if (st.cutA) for (const o of [-3.07, -3.05, -(cA ? cA.top : 1.25) - 0.02, -(cA ? cA.top : 1.25)]) Y.push(clamp(dk + o, k + 0.02, dk - 0.02));
     if (st.pnS) for (const y of pnKnots(st, 1 - u)) Y.push(clamp(y, k + 0.02, dk - 0.02));
-    if (st.rec) for (const o of st.recK ? [-st.recK.lo - 0.01, -st.recK.lo + 0.01, -st.recK.hi - 0.01, -st.recK.hi + 0.01] : [-1.63, -1.61, -0.35, -0.33]) Y.push(clamp((fcHalf(1 - u, h) > 0 && !st.recFc ? -9 : dk) + o, k + 0.02, dk - 0.02));
+    if (st.rec) for (const o of st.recK ? [-st.recK.lo - 0.01, -st.recK.lo + 0.01, -st.recK.hi - 0.01, -st.recK.hi + 0.01] : [-1.63, -1.61, -0.35, -0.33]) Y.push(clamp((fcHalf(1 - u, h) > 0 && !st.recFc && !st.nyU ? -9 : dk) + o, k + 0.02, dk - 0.02)); // -9 drops these rows to the keel and leaves a ridge round the bottom where the raised deck ends
     Y.sort((a, b) => a - b);
     return [[0, k], ...Y.map(y => [sectionZ(u, y, h, st) - (st.rec && !low && y > dk - (st.recK ? st.recK.lo : 1.62) && y < dk - (st.recK ? st.recK.hi : 0.34) && (st.recFc || !(fcHalf(1 - u, h) > 0)) ? txRecDepth(st, 1 - u, L) : 0) - (cA && y > dk - 3.06 && y < dk - cA.top - 0.01 ? cA.d : 0), y])];
   };
@@ -7505,6 +7508,7 @@ function migrateDesign(d){
     for (const k of ['bridgeF', 'foreF', 'funnelF', 'mainF', 'gap']) d.deck[k] = nearest.deck[k]; }
   if (id === 'cavour' && cvdOldT(d, 1e-6)) [0.2785, 0.3625, 0.731, 0.8115].forEach((f, i) => { d.main.turrets[i].f = f; }); // 1937: measured places, 23 Dec 2026
   if (id === 'courbet' && cbOldT(d, 1e-6)) d.main.turrets.forEach((t, i) => { t.f = CB_T1[i]; }); // measured places, 24 Dec 2026
+  if (id === 'seydlitz' && d.main.turrets.length === 5 && Math.abs(d.main.turrets[2].f - 0.579) < 1e-6) d.main.turrets[2].f = 0.59; // the after wing turret, measured again 25 Dec 2026
   if (id === 'texas' && d.deck.fore === 'cage' && d.deck.main === 'cage' && d.deck.funnels === 1 && d.mach.boiler === 'coal_wt' && !d.meta.v2) for (const k of ['funnels', 'gap', 'bridgeF', 'foreF', 'funnelF', 'mainF']) d.deck[k] = nearest.deck[k];
   d.meta.v2 = 1;
 }
@@ -7512,6 +7516,85 @@ function migrateDesign(d){
 // ===== USS New York, sister of Texas: names start with nk =====
 // She shares Texas's hull, castle, houses and cranes; the builders below ask isNk where she differed. Her own parts stand after Texas's wartime versions.
 const isNk = d => !!d.meta && d.meta.template === 'newyork', nyCls = d => !!d.meta && (d.meta.template === 'texas' || d.meta.template === 'newyork');
+// ---------- New York and Texas below the water ----------
+// Measured from the plans of 1914, 1942 and 1944 (hull sections, outboard profile, hold, inner bottom of New York, BuC&R 139957) and checked against the photo of New York bottom up, 1948 (NavSource 013413).
+// Frames are 4 ft apart, frame 0 at the bow; depths and distances off the centerline are in feet, from the design waterline of 28 ft 6 in. Review: claude/texas-underside-close-review.md
+const nyF = fr => fr <= 117 ? (fr + 0.5) / 143.3 : 0.81996 + (fr - 117) * 0.18004 / 24.4; // frame to share of the length; the overhang aft is a little stretched so that her stern ends where the model's does
+const NY_KEEL = [[0.86, 28.5], [126.4, 28.5], [128.7, 20.9], [135.4, 20.9], [136.2, 11.1], [139.7, 8.8], [140.86, 6.2], [141.2, 3.5], [141.4, 2.3]].map(([q, d]) => [q < 1 ? q : nyF(q), d]); // the keel line aft: deadwood cut up, stern post, counter
+const NY_D = [0, 3, 6, 9, 12, 15, 18, 21, 23, 25, 26.5, 28, 28.5];
+const NY_HULL = [ // half breadths of the hull as built, by frame and depth
+  [7, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5, 7.4, 6.9, 6.5, 5.4, 3.4, 1.3, 0.5],
+  [21, 24.5, 24, 23.7, 23.3, 23, 22.7, 22, 20.5, 18.3, 15, 10, 3.5, 0.5],
+  [35, 38.7, 38.6, 38.5, 37.6, 36.8, 35.9, 35.4, 33.7, 31, 25, 16, 6, 0.5],
+  [50, 48.3, 48.3, 48.3, 48.3, 48.3, 48.2, 47.9, 47, 45.7, 44, 41.5, 15, 2],
+  [86, 47.6, 47.6, 47.6, 47.6, 47.6, 47.6, 47.4, 46.7, 45.6, 44.5, 42, 18, 2],
+  [104, 46.5, 45.7, 45, 44, 41.7, 38.7, 35, 29, 26, 21, 16, 8, 1],
+  [117, 37, 35.5, 33.5, 31.3, 27.8, 25.3, 23.2, 18.5, 15.5, 11.5, 8, 4, 2.5],
+  [122, 31, 29.3, 26.5, 22.3, 18, 14, 10.5, 7.5, 5.8, 4.3, 3.2, 2, 1.6],
+  [126.4, 26, 23.5, 20.5, 16.3, 12.3, 9.2, 6.8, 4.4, 3.3, 2.5, 2, 1.6, 1.4],
+  [129.5, 21.8, 18.8, 16, 11.6, 9, 7.2, 5, 2, 2, 2, 2, 2, 2],
+  [132, 17.7, 15, 12.5, 8.4, 6.8, 5.5, 3.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3],
+  [135.4, 13.5, 10.8, 7.5, 4.6, 3.5, 2.8, 2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2],
+  [137.5, 11.5, 8.5, 5, 1.2, 0.4, 0, 0, 0, 0, 0, 0, 0, 0],
+  [139.7, 9, 6, 2.5, 0.3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [141.4, 5, 1.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]].map(([q, ...r]) => [nyF(q), r]);
+const NY_BLIS = [ // thickness of the blister of 1925 to 1926 over that hull: its lower edge sweeps up toward both ends
+  [14.8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [16.5, 5.3, 5.1, 4.8, 4.2, 3, 1.2, 0, 0, 0, 0, 0, 0, 0],
+  [21, 5.4, 5.4, 5.3, 5.2, 4.9, 4.4, 3.2, 0.6, 0, 0, 0, 0, 0],
+  [28, 5.4, 5.7, 5.8, 5.8, 5.7, 5.6, 5.2, 4, 1.8, 0, 0, 0, 0],
+  [35, 5.4, 5.8, 5.7, 5.7, 5.6, 5.4, 4.6, 2.6, 1, 0, 0, 0, 0],
+  [50, 5.4, 5.5, 5.5, 5.5, 5.5, 5.6, 5.8, 6, 5, 2, 0, 0, 0],
+  [86, 5.4, 5.5, 5.5, 5.5, 5.5, 5.5, 5.6, 5.6, 4.6, 3, 1, 0, 0],
+  [104, 6.3, 7.4, 8, 8.2, 8.7, 10, 11, 11.8, 9, 0.8, 0, 0, 0],
+  [117, 6.5, 7.5, 8.2, 8.7, 9.5, 8.6, 1.5, 0, 0, 0, 0, 0, 0],
+  [122, 5.5, 5.6, 5, 3.8, 1.5, 0, 0, 0, 0, 0, 0, 0, 0],
+  [126, 3, 2.4, 0.8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]].map(([q, ...r]) => [nyF(q), r]);
+const nyRow = (T, f, d) => { let i = 0, j = 0; while (i < T.length - 2 && T[i + 1][0] < f) i++; while (j < NY_D.length - 2 && NY_D[j + 1] < d) j++; const a = clamp((f - T[i][0]) / (T[i + 1][0] - T[i][0]), 0, 1), b = clamp((d - NY_D[j]) / (NY_D[j + 1] - NY_D[j]), 0, 1), q = r => r[j] + (r[j + 1] - r[j]) * b; return q(T[i][1]) + (q(T[i + 1][1]) - q(T[i][1])) * a; };
+// half breadth below the water, in meters. At the waterline it meets the measured lines above, and the difference fades out within 8 ft.
+function nySec(u, y, h, st){ const f = 1 - u, FT = 0.3048, d = -y / h.T * 28.5, k = f > 0.86 ? lerpTab(NY_KEEL, f) : 28.5; if (d > k + 0.01) return 0;
+  const bl = st.bt && h.bulge > 0 ? h.bulge / 3.3 : 0, at = q => (nyRow(NY_HULL, f, q) * h.B / 29 + (bl ? nyRow(NY_BLIS, f, q) * bl : 0)) * FT;
+  return Math.max(0, at(d) + (sectionZ(u, 0, h, st) - at(0)) * (1 - smooth(d / Math.min(8, k * 0.8)))); }
+const NY_PROP = hex('#9a7b3f'), NY_TEAK = hex('#6d5a42');
+Geo.KIND.set(NY_PROP, [MK.BRASS, 0, 0.5, 1]); Geo.KIND.set(NY_TEAK, [MK.WOOD, 0, 0.85, 1]);
+// Screws, shafts, struts, rudder, docking keels and bilge keels. They were in the same places in 1914 and 1944.
+function nyUnder(C){
+  const {h, L, st, pn} = C, g = new Geo(pn.paint), FT = 0.3048, k = h.T / 28.5, T = 'hull', X = fr => xOf(nyF(fr), L), Y = d => -d * k, two = fn => { for (const s of [1, -1]) fn(s); }, Z = (fr, d) => sectionZ(1 - nyF(fr), Y(d), h, st);
+  const low = (fr, z) => { let a = 0, b = 28.5; for (let i = 0; i < 22; i++){ const m = (a + b) / 2; if (Z(fr, m) > z) a = m; else b = m; } return a; }; // depth of the plating at z off the centerline
+  // ---- shafts: 14.9 ft off the centerline at the screws, 11.9 ft in the engine rooms, 18.4 ft down ----
+  const sz = fr => (14.9 - (135.3 - fr) * 0.0958) * FT, sy = Y(18.35), P = (fr, s) => [X(fr), sy, s * sz(fr)];
+  two(s => { g.tube(P(136.0, s), P(123, s), 0.16, 0.16, 10, COL.metal, false);
+    g.tube(P(123.6, s), P(122.6, s), 0.3, 0.42, 12, T); g.tube(P(122.6, s), P(117, s), 0.42, 0.95, 14, T, false); // stern tube, faired into the hull
+    for (const [a, b, c, d2, chord, th, top, inner] of [[135.1, 134.6, 133.1, 132.9, 1.0, 0.3, 8.6, true], [128.9, 128.2, 127, 126.4, 0.5, 0.2, 8.5, false]]){ // after and forward bearings with their arms
+      g.tube(P(a, s), P(b, s), a > 130 ? 0.42 : 0.28, 0.42, 12, T); g.tube(P(b, s), P(c, s), 0.42, 0.42, 12, T, false); g.tube(P(c, s), P(d2, s), 0.42, 0.26, 12, T);
+      const m = a > 130 ? 134.4 : 127.6, x = X(m), q = P(m, s), arm = (u, v) => { const D = norm([0, v[1] - u[1], v[2] - u[2]]), n = [0, -D[2], D[1]], O = [[-0.5, 0], [-0.2, 0.5], [0.25, 0.42], [0.5, 0], [0.25, -0.42], [-0.2, -0.5]].map(([i, j]) => [i * chord, j * th]), at = (w, [i, j]) => [x - i, w[1] + n[1] * j, w[2] + n[2] * j]; for (let i = 0; i < 6; i++){ const e = O[i], o = O[(i + 1) % 6]; g.quad(at(u, e), at(u, o), at(v, o), at(v, e), T, [-(e[0] + o[0]) / 2 * th, n[1] * (e[1] + o[1]) * chord, n[2] * (e[1] + o[1]) * chord]); } };
+      arm(q, [x, Y(top - 0.4), s * Math.max(0.3, Z(m, top) - 0.1)]); if (inner) arm(q, [x, sy - 0.2, s * 0.25]); }
+    // three-bladed screw, 18 ft 7 1/4 in across, pitch 19 ft 11 1/2 in; ahead, both turned outward at the top
+    const c = P(135.55, s), R = 2.835, PI2 = Math.PI * 2, pitch = 6.083, NR = 7, NC = 4; g.tube([c[0] + 0.42, c[1], c[2]], [c[0] - 0.4, c[1], c[2]], 0.5, 0.46, 14, NY_PROP); for (const [a, b, r0, r1] of [[-0.4, -0.75, 0.42, 0.3], [-0.75, -0.95, 0.3, 0.08]]) g.tube([c[0] + a, c[1], c[2]], [c[0] + b, c[1], c[2]], r0, r1, 12, NY_PROP);
+    for (let b = 0; b < 3; b++){ const a0 = b * PI2 / 3, V = (i, j, side) => { const t = i / NR, r = 0.4 + (R - 0.4) * t, w = 1.75 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t - 0.62) / (t < 0.62 ? 0.95 : 0.385), 2.4)), 0.5), ph = Math.atan(pitch / (PI2 * r)), q = (j / NC - 0.5) * w, th = 0.09 * (1 - t * 0.8) * (1 - Math.pow(Math.abs(j / NC - 0.5) * 2, 2)), an = a0 + (q * Math.cos(ph) + side * th * Math.sin(ph)) / r, dx = q * Math.sin(ph) - side * th * Math.cos(ph); return [c[0] + dx, c[1] + Math.cos(an) * r, c[2] + s * Math.sin(an) * r]; };
+      for (let i = 0; i < NR; i++) for (let j = 0; j < NC; j++) for (const e of [1, -1]) g.quad(V(i, j, e), V(i + 1, j, e), V(i + 1, j + 1, e), V(i, j + 1, e), NY_PROP, [-e, 0, 0]); } });
+  // ---- stern post and rudder: one plate, partly ahead of its hinge, turning 38 degrees each way ----
+  const slab = (O, th) => { const n = O.length, cx = O.reduce((a, p) => a + p[0], 0) / n, cy = O.reduce((a, p) => a + p[1], 0) / n, A = (i, s) => { const p = O[(i + n) % n]; return [X(p[0]), Y(p[1]), s * th(p)]; }; for (let i = 0; i < n; i++){ const a = A(i, 1), b = A(i + 1, 1), c = A(i + 1, -1), e = A(i, -1); g.quad(a, b, c, e, T, [(a[0] + b[0]) / 2 - X(cx), (a[1] + b[1]) / 2 - Y(cy), 0]); } return A; };
+  const face = (A, idx) => two(s => { for (let i = 1; i < idx.length - 1; i++) g.tri(A(idx[0], s), A(idx[i], s), A(idx[i + 1], s), T, [0, 0, s]); });
+  { const post = [[134.7, 10.5], [135.95, 10.9], [135.95, 20.9], [134.7, 20.9]], A = slab(post, () => 0.36); face(A, [0, 1, 2, 3]); }
+  { const fr0 = 136.1, th = ([fr]) => fr > fr0 ? 0.13 + 0.62 * (1 - (fr - fr0) / 4.2) : 0.75 - 0.4 * Math.pow((fr0 - fr) / 2.7, 2), O = [[136.1, 12.7], [139.7, 10.2], [140.15, 10.6], [140.3, 11.6], [140.3, 27.8], [140.1, 28.4], [136.1, 28.4], [133.5, 28.4], [133.4, 27.8], [133.4, 21.8], [133.5, 21.3], [136.1, 21.3]], A = slab(O, th);
+    face(A, [0, 1, 2, 3, 4, 5, 6]); face(A, [6, 7, 8, 9, 10, 11]); for (const d of [15.6, 19.6]) g.box(X(136.0), Y(d) - 0.33, 0, 0.75, 0.66, 0.95, T); } // the two hinges
+  // ---- docking keels: hollow boxes with a teak shoe. [distance off, forward end, after end, width of the shoe, depth, lowest edge by frame] ----
+  for (const [off, f0, f1, w, dep, B] of [[24.4, 35.4, 104.1, 0.4, 0.33, [[35, 28.1], [44, 28.3], [104, 28.3]]], [9.15, 22.2, 37.1, 0.4, 0.33, [[22, 28.1], [37, 28.5]]], [9.15, 103.1, 116.9, 0.4, 0.33, [[103, 28.4], [117, 28.4]]], [35.6, 57.7, 82.7, 0.32, 0.22, [[57, 27.6], [83, 27.6]]]]){
+    const n = Math.max(6, Math.round((f1 - f0) / 3)), S = i => { const fr = f0 + (f1 - f0) * i / n, z = off * FT, lo = low(fr, z), bot = Math.max(lerpTab(B, fr), lo + dep / FT); return {x:X(fr), z, y0:Y(lo) + 0.12, y1:Y(bot), w}; }, R = Array.from({length:n + 1}, (_, i) => S(i));
+    two(s => { for (let i = 0; i < n; i++){ const a = R[i], b = R[i + 1], p = (q, up, e) => [q.x, up ? q.y0 : q.y1, s * (q.z + e * (up ? q.w * 0.8 : q.w / 2))]; for (const e of [1, -1]) g.quad(p(a, 1, e), p(b, 1, e), p(b, 0, e), p(a, 0, e), T, [0, -0.1, s * e]); g.quad(p(a, 0, 1), p(b, 0, 1), p(b, 0, -1), p(a, 0, -1), NY_TEAK, [0, -1, 0]); }
+      for (const [q, d] of [[R[0], 1], [R[n], -1]]){ const t = d * 0.4, P2 = (up, e) => [q.x + (up ? t : t * 0.4), up ? q.y0 : q.y1, s * (q.z + e * q.w * (up ? 0.4 : 0.25))], V = (up, e) => [q.x, up ? q.y0 : q.y1, s * (q.z + e * (up ? q.w * 0.8 : q.w / 2))]; g.quad(P2(1, 1), P2(1, -1), P2(0, -1), P2(0, 1), T, [d, 0, 0]); for (const e of [1, -1]) g.quad(V(1, e), P2(1, e), P2(0, e), V(0, e), T, [0, 0, s * e]); g.quad(V(0, 1), P2(0, 1), P2(0, -1), V(0, -1), NY_TEAK, [0, -1, 0]); } }); } // blunt ends, as in the photo
+  // ---- bilge keels, two pieces a side with a gap amidships. [frame, depth at the root, depth of the free edge] ----
+  for (const K of [[[36, 18.1, 21.3], [38, 20, 22.9], [40, 21.5, 24.4], [43, 23.1, 26], [46, 24.3, 27.3], [49.9, 24.9, 28]], [[98.9, 22.3, 25], [101, 21.7, 24.5], [104, 20.5, 23.6], [107, 18.8, 22], [110, 16.4, 19.5], [112.8, 12.9, 16]]]){
+    const n = 14, fA = K[0][0], fB = K[K.length - 1][0], KR = K.map(q => [q[0], q[1]]), KE = K.map(q => [q[0], q[2]]), R = Array.from({length:n + 1}, (_, i) => { const fr = fA + (fB - fA) * i / n, r = bowTab(KR, fr), e = bowTab(KE, fr); return {fr, r:[Z(fr, r), Y(r)], a:Math.atan2((Z(fr, r - 3) - Z(fr, r + 3)) / 6, FT), drop:(e - r) * k}; });
+    for (let q = 0; q < 6; q++){ const A = R.map(v => [v.a, v.r[0]]); for (let i = 0; i <= n; i++){ const u = A[Math.max(0, i - 1)], v = A[i], w = A[Math.min(n, i + 1)]; R[i].a = (u[0] + 2 * v[0] + w[0]) / 4; if (i && i < n) R[i].r[0] = (u[1] + 2 * v[1] + w[1]) / 4; } } // the plan's fair curve, not every ripple of the measured sections
+    R.forEach((v, i) => { v.N = [Math.cos(v.a), -Math.sin(v.a)]; v.t = [Math.sin(v.a), Math.cos(v.a)]; v.W = Math.min(1.15, v.drop / Math.max(0.35, Math.sin(v.a))); v.x0 = X(v.fr); v.x = v.x0 + (i ? (i === n ? 0.5 : 0) : -0.5); });
+    two(s => { const p = (q, up, e) => { const o = up ? -0.3 : q.W, v = e * (up ? 0.26 : 0.05); return [up ? q.x0 : q.x, q.r[1] + q.N[1] * o + q.t[1] * v, s * (q.r[0] + q.N[0] * o + q.t[0] * v)]; }; for (let i = 0; i < n; i++){ const a = R[i], b = R[i + 1]; for (const e of [1, -1]) g.quad(p(a, 1, e), p(b, 1, e), p(b, 0, e), p(a, 0, e), T, [0, a.t[1] * e, s * a.t[0] * e]); g.quad(p(a, 0, 1), p(b, 0, 1), p(b, 0, -1), p(a, 0, -1), T, [0, a.N[1], s * a.N[0]]); }
+      for (const [q, d] of [[R[0], 1], [R[n], -1]]) g.quad(p(q, 1, 1), p(q, 1, -1), p(q, 0, -1), p(q, 0, 1), T, [d, 0, 0]); }); }
+  // ---- doors of the submerged torpedo tubes, gone with the blisters ----
+  if (!(st.bt && h.bulge > 0)) for (const [fr, d] of [[34.3, 12.2], [31.8, 14.5]]) two(s => { const z = Z(fr, d), dz = (Z(fr + 0.5, d) - Z(fr - 0.5, d)) / (4 * FT); g.with(M4.mul(M4.T(X(fr), Y(d), s * (z + 0.03)), M4.mul(M4.Ry(s * Math.atan(dz)), M4.Rx(s * Math.PI / 2))), () => g.cyl(0, -0.05, 0, 0.36, 0.36, 0.08, 16, COL.dark)); });
+  return g; }
 // ===== USS Texas =====
 const pm = (l, f = 1) => l.flatMap(([a, z]) => [[a, z], [a, -z]]);
 const TX_BELOW = pm([[0.241, 4.0], [0.641, 5.6], [0.783, 6.2], [0.871, 3.4]]); // the one at f .107 has its cover in txForedeck; those at f .389 are under the air castle from 1926 on
@@ -7559,7 +7642,7 @@ const TX_DK14 = [[0, 7.9], [0.088, 7.42], [0.121, 5.3], [0.238, 5.02], [0.25, 4.
 const TX_FC14 = {y:[[0.088, 7.42], [0.2, 7.1], [0.32, 6.98], [0.374, 6.9]], pts:[[0.088, 99], [0.121, -0.15], [0.129, -0.95], [0.222, -0.95], [0.242, -0.12], [0.295, -1.35], [0.307, -1.35], [0.32499, -1.05]], sc:[[0.145, 0.185, 1.1, 3.4]]};
 // 5"/51 hull mountings, from the high-resolution scans of October 1913, March 1914 and 1915 (LOC hec.05502, Bain 16025, hec.08102).
 // Amidships: the gun turns in an upright drum shield standing in a recess under the deck edge; the first three train forward, the last two aft.
-const TX_BOW = {rk:-0.143, rk2:0.0245, uk:0.02, kr:0.05, flare:0.42, foot:[1.05, 0.7, 0.74, 0.24],
+const TX_BOW = {nyU:1, rk:-0.143, rk2:0.0245, uk:0.02, kr:0.05, flare:0.42, foot:[1.05, 0.7, 0.74, 0.24],
   bowD:[[0, 0.22], [0.006, 1.5], [0.012, 2.4], [0.02, 3.3], [0.03, 4.2], [0.045, 5.15], [0.06, 5.85], [0.08, 6.6], [0.1, 7.5], [0.13, 9.15], [0.153, 10.5], [0.19, 12.2], [0.23, 13.45], [0.28, 14.3], [0.33, 14.5]],
   bowW:[[0, 0.1], [0.01, 0.75], [0.027, 1.85], [0.056, 3.35], [0.09, 4.95], [0.119, 6.2], [0.153, 7.7], [0.19, 9.5], [0.23, 11.4], [0.28, 13.3], [0.33, 14.25], [0.38, 14.5]]};
 const TX_CHOCK = hex('#56616b'), TX_BOAT = hex('#8a9196'), TX_DRUMS = [0.328, 0.380, 0.431, 0.482, 0.531];
@@ -7673,7 +7756,13 @@ function buildTexas27(K, C, d){
     for (const f of [0.325, 0.332, 0.339]) g.box(X(f), R0, sd * (3.0 + (f - 0.3165) * 48 + 0.5), 0.75, 1.75, 0.7, 'super'); // lockers against the house
     const a = [X(0.3585), R0, sd * 7.6], b = [X(0.3685), 11.2, sd * 6.7]; for (const e of [-0.35, 0.35]) g.tube([a[0], a[1], a[2] + e], [b[0], b[1], b[2] + e], 0.045, 0.045, 5, 'super', false); for (let k = 1; k < 11; k++){ const t = k / 11; g.box(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, 0.2, 0.05, 0.7, 'super'); } });
   // conning tower on its skirt
-  if (y41) K.drum(0.3255, 0, 12.2, 15.6, 2.3, 2.3, {tag:'ct', ez:1.43, seg:40}); else { K.drum(0.326, 0, 12.2, 15.75, 2.65, 2.65, {tag:'ct', ez:0.92, seg:34}); K.drum(0.326, 0, 13.0, 13.35, 3.15, 3.15, {tag:'ct', ez:0.94, seg:34, bottom:true}); two(sd => { for (const a of [0.12, 0.75, 1.4]) gd.with(M4.mul(M4.T(X(0.326) + Math.cos(a) * 2.65, 14.95, sd * Math.sin(a) * 2.44), M4.Ry(-sd * a)), () => gd.box(0, 0, 0, 0.06, 0.13, 0.7, COL.dark)); }); }
+  if (y41) K.drum(0.3255, 0, 12.2, 15.6, 2.3, 2.3, {tag:'ct', ez:1.43, seg:40, bottom:true}); else if (!isNk(C.d)){ // broad side forward, 4.6 by 6.6 m as in 1914; width checked on the bow-on photo of June 1937 (NH 63508)
+    K.drum(0.3255, 0, 12.2, 15.75, 2.3, 2.3, {tag:'ct', ez:1.43, seg:40, bottom:true}); K.drum(0.3255, 0, 13.0, 13.35, 2.8, 2.8, {tag:'ct', ez:1.35, seg:40, bottom:true});
+    two(sd => { for (const a of [0.24, 0.75, 1.4]){ const n = Math.atan2(Math.sin(a) / 3.29, Math.cos(a) / 2.3); gd.with(M4.mul(M4.T(X(0.3255) + Math.cos(a) * 2.3, 14.95, sd * Math.sin(a) * 3.29), M4.Ry(-sd * n)), () => gd.box(0, 0, 0, 0.06, 0.13, 0.7, COL.dark)); } });
+  } else { // New York 1939: about 7.1 m wide, rounded in front and nearly flat behind, no ledge (NH 45149 from above, NH 48138 bow view, NH 77350)
+    const xc = X(0.3255), ct = [[xc + 2.3, 0.35]]; for (let k = 1; k <= 14; k++){ const u = k / 14 * Math.PI / 2; ct.push([xc - 1.1 + 3.4 * Math.pow(Math.cos(u), 1.12), Math.max(0.6, 3.55 * Math.pow(Math.sin(u), 1.12))]); } ct.push([xc - 1.6, 3.48], [xc - 2.0, 3.25], [xc - 2.25, 2.8], [xc - 2.3, 2.3]);
+    K.loft(ct, 12.2, 15.75, 'ct', {bottom:true}); K.panes(ct, 14.95, 0.13, 1.15, {max:5.2, fill:0.36});
+  }
   // support house, struts and the navigating bridge with its deep curved bulwark
   const x0 = X(0.3105) - 0.45, NK = isNk(C.d); if (NK) nkBridge39(K, C, x0, ch); else { K.house(ch(x0 - 6.0, 1.3, 0.9, 2.1, X(0.384)), 11.2, 17.2, {pitch:3}); two(sd => { for (const [x, z] of [[x0 - 5.4, 2.7], [x0 - 9.6, 3.9], [x0 - 14, 4.7]]) g.tube([x, 11.2, sd * (z - 0.2)], [x, 17.3, sd * z], 0.13, 0.13, 8, 'super', false); g.tube([x0 - 9.6, 11.4, sd * 3.6], [x0 - 13.4, 17.0, sd * 4.5], 0.08, 0.08, 6, 'super', false); });
   const nav = [[x0 - 0.55, 1.5], [x0 - 1.1, 2.55], [x0 - 2.4, 3.3], [x0 - 4.2, 3.7], [x0 - 7.0, 3.95]]; K.loft(nav, 17.75, 17.95, 'super', {bottom:true}); sweep(nav, [[17.8, -0.5], [17.92, -0.12], [18.15, 0.2], [18.45, 0.38], [18.8, 0.46], [19.1, 0.38], [19.4, 0.14], [19.62, -0.12]]);
@@ -17416,9 +17505,9 @@ function szBuild(K, C, d, w){ const {g, gd, I, L, h} = C, X = K.X, two = fn => {
      [662, 323, 1.3, 1.6, 1], [591, 323, 1.6, 1.35, 1], [642, 391, 2.7, 1.35, 1], [629, 265, 1.2, 0.7, 1], [684, 254, 0.8, 0.7], [505, 283, 1.4, 0.9, 1], [505, 365, 1.4, 0.9, 1], [425, 300, 1.2, 1.1], [222, 323, 2.9, 1.2, 1]]) hatch(x, y, l, w, k);
   const vent = (x, y0, r = 0.3, hh = 0.75) => { const f = px(x), z = pz(y0), q = X(f), y = Y(f, z); g.cyl(q, y - 0.03, z, r * 0.62, r * 0.62, hh, 12, 'super', {top:false}); g.cyl(q, y + hh - 0.05, z, r, r, 0.15, 16, 'super', {bottom:true}); g.cyl(q, y + hh + 0.1, z, r, r * 0.25, 0.15, 16, 'super'); };
   for (const [x, y] of [[2700, 300], [2790, 285], [2790, 362], [2300, 175], [2300, 470], [2180, 190], [2180, 455], [1960, 165], [1800, 190], [1690, 180], [1560, 440], [1430, 470], [1320, 210], [980, 210], [980, 435], [760, 210], [760, 440], [480, 323], [370, 323], [300, 300]]) vent(x, y); // small ventilators: places partly estimated
-  for (const [x, y] of [[1601, 129], [1675, 161], [1771, 161], [1861, 161], [1942, 161], [1601, 516], [1675, 484], [1771, 484], [1473, 141], [1015, 170], [997, 198], [782, 193], [859, 186], [919, 204], [800, 219], [800, 428], [2170, 195], [2322, 218]]){ const f = px(x), z = pz(y); if (Math.abs(z) < C.deckEdge(f) - 0.5) gd.cyl(X(f), Y(f, z) + 0.01, z, 0.34, 0.34, 0.03, 16, COL.metal); } // flush coaling scuttles
+  for (const [x, y] of [[1601, 129], [1675, 161], [1771, 161], [1861, 161], [1942, 161], [1601, 516], [1675, 484], [1771, 484], [1492, 141], [1015, 170], [997, 198], [782, 193], [859, 186], [919, 204], [800, 219], [800, 428], [2170, 195], [2322, 218]]){ const f = px(x), z = pz(y); if (Math.abs(z) < C.deckEdge(f) - 0.5) gd.cyl(X(f), Y(f, z) + 0.01, z, 0.34, 0.34, 0.03, 16, COL.metal); } // flush coaling scuttles
   // steel training circles let into the deck round the turrets on it, and closed ammunition hoist covers
-  for (const [f, z0, r] of [[0.2335, 0, 5.4], [0.452, 7.2, 5.4], [0.579, -7.2, 5.4], [0.779, 0, 5.4]]){ const n = 48, x = X(f); for (let k = 0; k < n; k++){ const P = (t, q) => { const ax = x + Math.cos(t) * q, az = z0 + Math.sin(t) * q; return [ax, Y(0.5 - ax / L, az) + 0.018, az]; }, a = k / n * 2 * Math.PI, b = (k + 1) / n * 2 * Math.PI; g.quad(P(a, r), P(b, r), P(b, r + 0.3), P(a, r + 0.3), SZ_PALE, [0, 1, 0]); } }
+  for (const [f, z0, r] of [[0.2335, 0, 5.4], [0.452, 7.2, 5.4], [0.59, -7.2, 5.4], [0.779, 0, 5.4]]){ const n = 48, x = X(f); for (let k = 0; k < n; k++){ const P = (t, q) => { const ax = x + Math.cos(t) * q, az = z0 + Math.sin(t) * q; return [ax, Y(0.5 - ax / L, az) + 0.018, az]; }, a = k / n * 2 * Math.PI, b = (k + 1) / n * 2 * Math.PI; g.quad(P(a, r), P(b, r), P(b, r + 0.3), P(a, r + 0.3), SZ_PALE, [0, 1, 0]); } }
   two(s => { for (const f of [0.2255, 0.7705]) g.with(M4.mul(M4.T(X(f), Y(f), s * 4.3), M4.Ry(s * 0.35)), () => g.box(0, 0, 0, 1.4, 0.45, 0.7, 'super')); txStair(C, [X(0.7285), SZ_QD, s * 4.95], [X(0.7213), SZ_UD, s * 4.95], 1.0); });
   // ---- forward house: sides sloping in from the upper deck, pointed front on the forecastle ----
   const HT = 9.75, front = [[0.2715, 1.2], [0.2768, 2.1], [0.2995, 5.85], [0.3385, 5.3]], tp = [...front, [0.383, 5.2], [0.392, 1.1]], bt = [...front, [0.392, 5.45], [0.402, 1.2]]; { const p = tp.map(([f, w]) => [X(f), w]), q = bt.map(([f, w]) => [X(f), w]);
@@ -17486,7 +17575,7 @@ const szScreen = (K, l, y, hh, o = {}) => dfScreen(K, l, y, hh, Object.assign({c
 function szFittings(K, C){ const {g, gd, I, L, h} = C, X = K.X, two = fn => { for (const s of [1, -1]) fn(s); }, px = x => (3292 - x) / 3180, W = 1.055 / 15.87, pz = y => (y - 322.5) * W;
   // hawser reels: drum between two flanges on a frame, turns of rope showing
   const reel = (f, z, yaw = 0, k = 1) => { const x = X(f), y = f > 0.3376 && f < 0.6296 ? SZ_UD : walkAt(f, h, z); g.with(M4.mul(M4.T(x, y, z), M4.mul(M4.Ry(yaw), M4.S(k, k, k))), () => { for (const e of [-0.62, 0.62]){ g.box(0, 0, e * 1.12, 0.9, 0.08, 0.1, 'super'); g.box(0, 0.05, e * 1.12, 0.12, 0.62, 0.08, 'super'); } g.with(M4.mul(M4.T(0, 0.66, 0), M4.Rx(Math.PI / 2)), () => { for (const e of [-0.66, 0.6]) g.cyl(0, e, 0, 0.56, 0.56, 0.06, 20, 'super', {bottom:true}); for (let q = 0; q < 6; q++) g.cyl(0, -0.58 + q * 0.195, 0, 0.42, 0.42, 0.17, 14, COL.rope, {bottom:true}); g.cyl(0, -0.78, 0, 0.06, 0.06, 1.56, 8, COL.metal); }); }); };
-  for (const [x, y, yw] of [[890, 230, 0], [890, 416, 0], [2762, 341, 0], [2492, 240, 0.12], [2492, 405, -0.12], [560, 262, 0], [560, 384, 0], [1700, 208, 1.57], [1395, 300, 0]]) reel(px(x), pz(y), yw, 0.85);
+  for (const [x, y, yw] of [[890, 230, 0], [890, 416, 0], [2762, 341, 0], [2492, 240, 0.12], [2492, 405, -0.12], [560, 262, 0], [560, 384, 0], [1700, 208, 1.57], [1382, 318, 0]]) reel(px(x), pz(y), yw, 0.85);
   // guard rails along the side abreast of the raised decks
   two(s => { for (const [a, b] of [[0.2235, 0.3345], [0.641, 0.783]]){ const P = []; for (let k = 0; k <= 16; k++){ const f = a + (b - a) * k / 16; P.push([X(f), edgeAt(f, h) + 0.3, s * (C.deckEdge(f) - 0.2)]); } railing(I, P, 0.85); } });
   // spare spars and a boat boom on brackets along the forecastle side; rungs up the hull beside the gun deck
@@ -18141,13 +18230,13 @@ function mkBuild(K, C, d, w18){ const {g, gd, I, L, h} = C, X = K.X, two = fn =>
   const P2 = 13.85, p2 = K.pl(w18 ? [[.2992, 2.6], [.3005, 5.2], [.3035, 6.7], [.3065, 7.0], [.323, 7.0], [.3257, 6.2]] : [[.3003, 2.6], [.3015, 3.6], [.3235, 3.6]]); K.loft(p2, P2 - 0.16, P2, 'super', {bottom:true, top:DF_LINO}); dfScreen(K, p2, P2, w18 ? 1.5 : 1.4, w18 ? {col:MK_SCREEN} : {}); if (w18) two(s => { for (const f of [.3035, .3135, .3235]) K.line([f, M1, s * 5.2], [f, P2 - 0.15, s * 6.6], 0.09, 'super'); }); two(s => { for (const f of [.3022, .3115, .3225]) K.line([f, M1, s * 3.3], [f, P2 - 0.15, s * 3.3], 0.09, 'super'); for (const [a, b] of [[.3022, .3115], [.3225, .3115]]) K.line([a, P2 - 0.2, s * 3.3], [b, M1 + 0.1, s * 3.3], 0.055, 'super'); }); const ch = K.pl([[.3045, 1.7], [.316, 1.7]]); K.loft(ch, M1, P2 - 0.12, 'super'); K.ports(ch, 12.6, 1.6); two(s => door(.311, 1.72, M1, s));
   if (w18) mk18Cab(K, C, P2); else { K.drum(.2995, 0, 13.2, 14.4, 0.35, 0.35); dfTub(K, C, .3, 0, 14.6, 1.15, {hh:1.45}); K.drum(.3, 0, 14.6, 15.85, 0.18, 0.16, {tag:COL.brass}); } C.bTop = P2; C.bridgeEye = [X(.3045), P2, 1.6]; C.wingY = w18 ? P2 : M1; C.wingX = X(w18 ? .312 : .301); C.wing = w18 ? 13.6 : 22.6; K.rf(.3075, 0, P2 + 0.35, 2.7, 0, 0.7);
   // ---- fore funnel: jacket, flared skirt, black upper part; lamps on two levels at its after side ----
-  const f1 = w18 ? .3365 : .3395, f2 = .4879; if (w18) mk18Fore(K, C, f1, M1); else { dfFunnel(K, C, f1, {a:2.95, b:2.95, y0:M1 - 0.1, y1:21.25, yc:0, col:'funnel', hoops:[], pipes:[[Math.PI * .8, 0.14], [-Math.PI * .8, 0.14]]}); K.drum(f1, 0, M1 - 0.05, 18.75, 3.2, 3.2, {tag:'funnel', seg:40, top:false}); K.drum(f1, 0, 18.7, 19.05, 3.22, 3.75, {tag:DM, seg:40, bottom:true}); K.drum(f1, 0, 19.05, 19.4, 3.75, 3.05, {tag:DM, seg:40}); K.drum(f1, 0, 19.3, 21.2, 3.03, 3.03, {tag:DM, seg:40, top:false}); for (const y of [15.4, 17.5]) K.drum(f1, 0, y, y + 0.09, 3.27, 3.27, {tag:'funnel', seg:40, bottom:true}); } K.keep(f1, 0, 5.4);
-  two(s => { for (const [y, z] of [[P2, 3.0], [16.65, 3.0]]){ const P = [[.3425, z - 0.4], [.3425, z + 1.5], [.3525, z + 1.5], [.358, z - 0.6], [.358, z - 2.4], [.352, z - 1.2]].map(([f, w]) => [X(f), w * s]); prism(g, P, P, y - 0.14, y, 'super'); railing(I, P.slice(0, 5).map(([x, w]) => [x, y, w]), 1.0); if (w18) mk18Lamp(K, C, .3535, s * (z - 0.1), y, 0.85); else K.light(.3495, s * (z + 0.35), y, s * 1.6, 1.15); K.line([.3505, y - 1.5, s * 2.7], [.3505, y - 0.1, s * (z + 1.2)], 0.08, 'super'); } });
+  const f1 = w18 ? .3365 : .3395, f2 = .4879; if (w18) mk18Fore(K, C, f1, M1); else { dfFunnel(K, C, f1, {a:2.59, b:1.73, y0:M1 - 0.1, y1:21.25, yc:0, col:'funnel', hoops:[], pipes:[[Math.PI * .8, 0.14], [-Math.PI * .8, 0.14]]}); K.drum(f1, 0, M1 - 0.05, 18.75, 3.08, 3.08, {tag:'funnel', seg:40, ez:.75, top:false}); K.drum(f1, 0, 18.7, 19.05, 3.1, 3.5, {tag:DM, seg:40, ez:.77, bottom:true}); K.drum(f1, 0, 19.05, 19.4, 3.5, 2.96, {tag:DM, seg:40, ez:.77}); K.drum(f1, 0, 19.3, 21.2, 2.94, 2.94, {tag:DM, seg:40, ez:.7, top:false}); for (const y of [15.4, 17.5]) K.drum(f1, 0, y, y + 0.09, 3.15, 3.15, {tag:'funnel', seg:40, ez:.755, bottom:true}); } K.keep(f1, 0, 5.4);
+  two(s => { for (const [y, z] of [[P2, 3.0], [16.65, 3.0]]){ const P = [[.3425, z - 0.85], [.3425, z + 1.5], [.3525, z + 1.5], [.358, z - 0.6], [.358, z - 2.4], [.352, z - 1.55]].map(([f, w]) => [X(f), w * s]); prism(g, P, P, y - 0.14, y, 'super'); railing(I, P.slice(0, 5).map(([x, w]) => [x, y, w]), 1.0); if (w18) mk18Lamp(K, C, .3535, s * (z - 0.1), y, 0.85); else K.light(.3495, s * (z + 0.35), y, s * 1.6, 1.15); K.line([.3505, y - 1.5, s * 2.7], [.3505, y - 0.1, s * (z + 1.2)], 0.08, 'super'); } });
   // ---- foremast with enclosed top, topmast abaft it ----
   if (w18) mk18Foremast(K, C, M1); else { const mF = .3148, tF = .3158; K.line([mF, M1, 0], [mF, 17.4, 0], 0.4, 'mast', 0.38); K.line([mF, 17.4, 0], [mF, 32.6, 0], 0.38, DM, 0.27); K.line([tF + .0012, 29.6, 0], [tF + .0012, 40.3, 0], 0.14, DM, 0.1); K.line([tF + .0012, 40.2, 0], [tF + .0012, 43.5, 0], 0.07, DM, 0.03); K.drum(mF, 0, 29.55, 30.15, 0.4, 0.85, {tag:DM, seg:22}); K.drum(mF, 0, 30.15, 31.0, 0.85, 0.85, {tag:DM, seg:22}); K.drum(mF, 0, 30.95, 31.1, 1.05, 1.05, {tag:DM, seg:22, bottom:true}); K.drum(mF, 0, 31.1, 32.15, 0.83, 0.83, {tag:DM, seg:22}); K.ring(mF, 0, 31.55, 0.32, 0.84); railing(I, circPts(X(mF), 32.15, 0, 0.8, 8), 0.3, 'detail', true); K.yard(tF + .0012, 32.35, 7.2, 0.12); K.yard(tF + .0012, 26.2, 4.2, 0.08, {quiet:true}); C.foreTop = 42.6; C.xfo = X(tF + .0012); C.stackX = C.xfo; for (let r = 0; r < 36; r++) I.rod([X(mF) - 0.42, 14.5 + r * 0.42, -0.18], [X(mF) - 0.42, 14.5 + r * 0.42, 0.18], 0.022); }
   // ---- after funnel on its conical casing, two boat cranes, boats ----
   g.cyl(X(f2), 6.1, 0, 5.35, 4.7, 5.1, 40, 'super', {top:true}); K.drum(f2, 0, 11.15, 11.3, 4.8, 4.8, {seg:40, bottom:true}); { const n = 26; for (let k = 0; k < n; k++){ const a = k / n * 2 * Math.PI, b = (k + 1) / n * 2 * Math.PI, P = (t, y, e) => [X(f2) + Math.cos(t) * (4.7 - e), y, Math.sin(t) * (4.7 - e)]; for (const e of [0, 0.06]) g.quad(P(a, 11.3, e), P(b, 11.3, e), P(b, 12.35, e), P(a, 12.35, e), 'super', [Math.cos(a) * (e ? -1 : 1), 0, Math.sin(a) * (e ? -1 : 1)]); } }
-  if (w18) mk18Aft(K, C, f2); else dfFunnel(K, C, f2, {a:3.34, b:3.34, y0:11.2, y1:19.5, yc:0, col:DF_RED, hoops:[13.7, 15.6, 17.3], pipes:[[Math.PI * .95, 0.14], [-Math.PI * .95, 0.14], [0.35, 0.12]]}); K.keep(f2, 0, 6);
+  if (w18) mk18Aft(K, C, f2); else dfFunnel(K, C, f2, {a:3.34, b:2.85, y0:11.2, y1:19.5, yc:0, col:DF_RED, hoops:[13.7, 15.6, 17.3], pipes:[[Math.PI * .95, 0.14], [-Math.PI * .95, 0.14], [0.35, 0.12]]}); K.keep(f2, 0, 6);
   two(s => { for (const a of [0.62, Math.PI - 0.62]) g.with(M4.mul(M4.T(X(f2) + Math.cos(a) * 4.75, 0, s * Math.sin(a) * 4.75), M4.Ry(-s * a)), () => { g.box(0.1, 8.7, 0, 0.5, 2.6, 3.4, COL.dark); for (let k = 0; k < 6; k++) g.box(0.3, 8.7 + k * 0.5, 0, 0.75, 0.1, 3.7, 'super'); for (const e of [-1.85, 1.85]) g.box(0.25, 8.6, e, 0.8, 2.75, 0.12, 'super'); }); gd.box(X(f2), 6.2, s * 5.38, 0.8, 1.85, 0.12, COL.dark); });
   for (const e of [1, -1]){ const f = e > 0 ? .4604 : w18 ? .5105 : .5146, x = X(f), T = [x + e * (w18 && e < 0 ? 13 : 14.6), 17.4, 0], H = [x + e * 1.6, 9.5, 0], M = [(H[0] + T[0]) / 2, (H[1] + T[1]) / 2 + 0.05, 0]; g.cyl(x, 6.1, 0, 0.55, 0.46, 10.9, 20, 'super'); g.cyl(x, 17.0, 0, 0.62, 0.62, 0.5, 18, COL.dark, {bottom:true}); g.box(x + e * 0.8, 9.1, 0, 1.6, 0.7, 0.9, COL.metal); for (const z of [0.38, -0.38]){ g.tube([H[0], H[1], z], [M[0], M[1], z * 0.9], 0.12, 0.17, 8, 'super', false); g.tube([M[0], M[1], z * 0.9], [T[0], T[1], z * 0.35], 0.17, 0.11, 8, 'super'); } for (let k = 1; k < 7; k++){ const t = k / 7; g.box(H[0] + (T[0] - H[0]) * t, H[1] + (T[1] - H[1]) * t - 0.08, 0, 0.12, 0.14, 0.8 - t * 0.4, 'super'); } for (const z of [0.2, -0.2]) I.rod([x, 17.25, z], [T[0], T[1] + 0.15, z * 0.6], 0.035, COL.wire); g.with(M4.mul(M4.T(...T), M4.Rx(Math.PI / 2)), () => g.cyl(0, -0.2, 0, 0.3, 0.3, 0.4, 14, COL.metal)); I.rod(T, [T[0], 13.6, 0], 0.03, COL.wire); I.add('mushroom', I4.place(T[0], 13.0, 0, 0, 0.45, 0.45, 0.45)); for (let r = 0; r < 26; r++) I.rod([x - e * 0.5, 6.6 + r * 0.38, -0.16], [x - e * 0.5, 6.6 + r * 0.38, 0.16], 0.02); K.keep(f, 0, 1.6); }
   if (w18) mk18Boats(K, C); else { C.war = true; const bts = (f, z, y, len, w, kind) => { for (const e of [-len / 3.2, len / 3.2]) g.box(X(f) + e, mkR(f) - 0.02, z, 0.28, y - mkR(f) + 0.35, w * 0.9, COL.wood, {tz:0.8}); K.boat(f, z, y, len, w, kind); K.keep(f, Math.abs(z), 3.2); }; bts(.5455, 9.6, 6.75, 12.4, 3.0, 'cutter'); bts(.5445, 5.6, 6.75, 11.0, 2.7, 'cutter'); bts(.4335, -9.6, 6.85, 12.4, 3.0, 'cutter'); bts(.4345, -5.6, 6.85, 11.0, 2.7, 'cutter'); two(s => { K.boat(.479, s * 9.0, 8.15, 10.5, 2.5, 'cutter'); for (const e of [-3.6, 3.6]){ const x = X(.479) + e, r = 0.1; g.tube([x, mkR(.479), s * 7.4], [x, 10.6, s * 7.7], r, r, 8, 'super', false); g.tube([x, 10.6, s * 7.7], [x, 11.0, s * 9.0], r, r * 0.8, 8, 'super'); I.rod([x, 11.0, s * 9.0], [x, 9.3, s * 9.0], 0.025, COL.rope); } K.boat(.5985, s * 9.3, 6.75, 6.8, 2.0, 'cutter'); }); C.war = false; }
@@ -19115,7 +19204,7 @@ function buildShip(d, opts = {}){
   const C = {d, h, L, g, gd, gf, I, pn, out, war, st, cit, yards:[]}; LOOSE = out.loose = [];
   const md = hullOf(d); C.md = md; C.own = !md || md.own; TRUE_BOX = !!(md && md.m.trueBox); // own: her guns are her own too
   C.tur = md && md.own ? md.m.tur || null : turretFor(d, md);
-  PART = 'hull'; buildHull(C); PART = 'cita'; if (st.fc) buildCitadelDeck(C);
+  PART = 'hull'; buildHull(C); if (st.nyU && !opts.ghost) out.under = nyUnder(C); PART = 'cita'; if (st.fc) buildCitadelDeck(C);
   PART = 'bar'; buildTurrets(C); PART = 'mdl';
   if (md) buildModel(C); else { PART = 'gsup'; buildSuper(C); PART = 'gfun'; buildFunnels(C); PART = 'gboat'; buildBoats(C); }
   PART = 'arm'; buildArmament(C);
@@ -19211,7 +19300,7 @@ const YARD = (() => {
   function tris(d){
     TAG = true; let S; try { S = buildShip(d); } finally { TAG = false; PART = '?'; PDEP = 0; } const out = [];
     const add = (G, tag, M) => { const N = G.p.length / 9; for (let i = 0; i < N; i++){ const P = [], Q = []; for (let k = 0; k < 3; k++){ const o = i * 9 + k * 3; let v = [G.p[o], G.p[o+1], G.p[o+2]], n = [G.n[o], G.n[o+1], G.n[o+2]]; if (M){ v = M4.pt(M, v); n = M4.dir(M, n); const l = Math.hypot(...n) || 1; n = n.map(q => q / l); } P.push(...v); Q.push(...n); } out.push({k:typeof tag === 'string' ? tag : tag[i], p:P, n:Q, c:[G.c[i*9], G.c[i*9+1], G.c[i*9+2]], kind:G.m[i*12]}); } };
-    add(S.static, S.static.tg || []); add(S.detail, S.detail.tg || []);
+    add(S.static, S.static.tg || []); if (S.under) add(S.under, S.under.tg || []); add(S.detail, S.detail.tg || []);
     S.turrets.forEach((t, i) => { const Q = M4.mul(M4.T(t.x, t.y, t.z || 0), M4.Ry(t.baseYaw)); add(t.body, 'T' + i, Q); add(t.guns, 'T' + i, M4.mul(Q, M4.T(...t.trun))); });
     for (const l of S.inst) (l.tg || []).forEach((t, i) => { const o = i * 20, M = l.data.slice(o, o + 16), col = l.data[o+19] ? l.data.slice(o + 16, o + 19) : null, n0 = out.length; add(l.proto, t, M); for (let q = n0; q < out.length; q++){ if (col) out[q].c = col; out[q].inst = l.name; out[q].hi = Math.max(M[13], M[13] + M[1]); } });
     const hc = (out.find(t => t.kind === 1 && cen(t)[1] > 2) || {}).c; if (hc) for (const t of out) if (t.kind === 1) t.c = hc;
@@ -20568,7 +20657,7 @@ const srcList = L => { const w = L.filter(srcWeak), b = L.filter(x => !srcWeak(x
 function renderTab(){
   const d = ST.d, s = ST.stats;
   let h = '';
-  if (ST.tab === 'learn') h += learnTab();
+  if (ST.tab === 'learn') h += (LOOK ? LOOK.card() : '') + learnTab();
   if (ST.tab === 'start' && LN.on){
     const rc = refitCost(ST.base, d);
     h += !rc || !rc.items.length ? '<h3>Refit bill</h3><div class="note">No changes yet.</div>' : `<h3>Refit bill</h3><div class="row" style="gap:32px"><div><div class="big">$${rc.cost.toFixed(2)}M</div><div class="note">1914 dollars</div></div><div><div class="big">${rc.months} months</div><div class="note">in the shipyard</div></div></div><ul class="diff">${rc.items.map(c => `<li><b>${esc(c.label)}:</b> ${esc(c.from)} → ${esc(c.to)}</li>`).join('')}</ul>`;
@@ -21139,7 +21228,7 @@ function scheduleRebuild(now){ clearTimeout(SC.rebuildTimer); if (now) rebuild()
 function rebuild(){
   if (!R.gl) return;
   const d = ST.d;
-  [SC.mesh, SC.detail, SC.fine, SC.beams, SC.ghostMesh, SC.flagA, SC.flagU, SC.moorA].forEach(meshFree); SC.beams = null;
+  [SC.mesh, SC.under, SC.detail, SC.fine, SC.beams, SC.ghostMesh, SC.flagA, SC.flagU, SC.moorA].forEach(meshFree); SC.beams = SC.under = null;
   SC.tMeshes.forEach(t => { meshFree(t.b); meshFree(t.g); }); SC.rMeshes.forEach(r => meshFree(r.m)); SC.iMeshes.forEach(m => meshFree(m.m));
   SC.gTMeshes.forEach(t => { meshFree(t.b); meshFree(t.g); }); SC.ghostMesh = null; SC.gTMeshes = [];
   const b = buildShip(d, {armor:ST.view.armor});
@@ -21929,7 +22018,8 @@ function render(ts){
   ensureTargets(W, H);
   camStep(dt);
   const yard = yardOn(), amp = yard ? 0.04 : [0.05, 0.3, 0.8, 1.5, 2.4][ST.view.sea], t = SC.t, spd = shipSpeed(), moor = ST.view.underway ? null : yard ? yardMake().moor : SC.moorA;
-  const shipM = M4.mul(M4.T(0, 0.12 * amp * Math.sin(t * 0.5) - Math.min(spd, 14) * 0.012, 0), M4.mul(M4.Rx(0.014 * amp * Math.sin(t * 0.6) + (SC.heel || 0)), M4.Rz(0.004 * amp * Math.sin(t * 0.43 + 1) + spd * 0.0004)));
+  const PO = SC.pose; // a told scene can pose the ship: {roll, pitch, y} in radians and meters
+  const shipM = PO ? M4.mul(M4.T(0, PO.y || 0, 0), M4.mul(M4.Rz(PO.pitch || 0), M4.Rx(PO.roll || 0))) : M4.mul(M4.T(0, 0.12 * amp * Math.sin(t * 0.5) - Math.min(spd, 14) * 0.012, 0), M4.mul(M4.Rx(0.014 * amp * Math.sin(t * 0.6) + (SC.heel || 0)), M4.Rz(0.004 * amp * Math.sin(t * 0.43 + 1) + spd * 0.0004)));
   const eye = camEye(dt, shipM, yard ? yardFloor(0.85) : amp * 1.2 + 0.8), yp = yard ? yardParts(eye) : SC.scene || []; // SC.scene: a coast behind the ship (texas.js)
   if (SC.shake > 0){ SC.shake = Math.max(0, SC.shake - dt); const k = SC.shake * 0.6; eye[0] += (Math.random() - 0.5) * k; eye[1] += (Math.random() - 0.5) * k; }
   const P = dfShift(M4.persp(CAM.fov || 0.8, W / H, CAM.dist < 40 || nearShip(eye, 8) ? 0.25 : 1.2, 7000), dt), V = M4.look(eye, [CAM.tx, CAM.ty, CAM.tz], [0, 1, 0]), VP = M4.mul(P, V); SC.lastVP = VP; SC.lastM = shipM; SC.lastEye = eye;
@@ -22019,6 +22109,7 @@ function render(ts){
     gl.uniform4f(lit.u.uMark, t.x, t.z || 0, Math.cos(t.baseYaw), Math.sin(t.baseYaw)); gl.uniform3fv(lit.u.uMarkC, [0, 1, 2].flatMap(j => lin(hex(k[1][Math.min(j, k[1].length - 1)])))); }; setMark(null);
   const draw = (m, Mw, Mo) => { gl.uniformMatrix4fv(lit.u.uM, false, Mw); gl.uniformMatrix4fv(lit.u.uObj, false, Mo); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.count); };
   const slice = (p, on) => gl.uniform2f(p.u.uXsec, on ? cutS : 0, 0.02); slice(lit, true);
+  if (SC.built.under && (cut || ST.view.see || ST.view.armor || PO)){ if (!SC.under) SC.under = meshFromGeo(SC.built.under); draw(SC.under, shipM, I4); } // screws, rudder and keels: only when the bottom can be seen
   draw(SC.mesh, shipM, I4); if (moor && !cut) draw(moor, shipM, I4); yp.forEach(m => draw(m, I4, YARD_OBJ));
   if (cut){ slice(lit, false); const m = M4.mul(shipM, [1,0,0,0, 0,1,0,0, 0,0,cutS,0, 0,0,0,1]); draw(CW.mesh, m, I4); slice(lit, true); }
   { const f = R.progs.flag; common(f); setSh(f); setSurf(f); gl.uniform1f(f.u.uAlpha, 1); gl.uniform1f(f.u.uUseTint, 0); gl.uniform4fv(f.u.uFW, FW); gl.uniformMatrix4fv(f.u.uM, false, shipM); gl.bindVertexArray(flagM.vao); gl.drawArrays(gl.TRIANGLES, 0, flagM.count); gl.useProgram(lit.p); }
@@ -22082,6 +22173,8 @@ const BAT = (() => { try { return typeof window.__BSD_BATTLE === 'function' ? wi
   // battle.js calls this on leaving a battle: put back the open design's hull shape, or the deck camera stands at the wrong height
   renderAll:() => { CUR_STYLE = hullStyle(ST.d); renderAll(); }}) : null; } catch(err){ console.error(err); return null; } })();
 const BT = BAT ? BAT.BT : {active:false, S:null};
+// Lookout school lives in lookout.js. Without that file its card is simply not shown
+const LOOK = (() => { try { return typeof window.__BSD_LOOKOUT === 'function' ? window.__BSD_LOOKOUT({ST, SC, CAM, R, GFX, BT, LN, LS, TEMPLATES, NATIONS, esc, homeOn:() => HM.on, render, rebuild:() => rebuild(), renderAll:() => renderAll(), battleStations:on => battleStations(on)}) : null; } catch(e){ console.error(e); return null; } })();
 // ---------- FULL-WINDOW DESIGNER: which sheets are open, and picking parts on the ship ----------
 // Off during gunnery lessons, whose steps point at the older layout, and during any lesson on a narrow screen.
 let TEXAS = {on:false, lift:0}; // Texas mode: texas.js beside this page; without it the home screen has no entry for it
@@ -22107,7 +22200,7 @@ function dSync(){
 function dOpen(on){ DF.open = on; if (on) DF.view = false; if (on && ST.tab === 'arm' && !DF.plan && !dNarrow()){ DF.plan = DF.auto = true; } else if (DF.auto && (!on || ST.tab !== 'arm')) DF.plan = DF.auto = false; renderTabs(); if (on) drawThumbs(); }
 // a sheet that covers part of the view moves the ship to the middle of what is left
 function dfShift(P, dt){
-  if (document.body.classList.contains('home')){ DF.sx = DF.sy = 0; DF.sk = 1; return P; }
+  if (document.body.classList.contains('home') || (LOOK && LOOK.on())){ DF.sx = DF.sy = 0; DF.sk = 1; return P; }
   if (TEXAS.on && !TOUR.on){ DF.sx = DF.sy = 0; DF.sk = 1; P[9] -= TEXAS.lift; return P; }
   let x = 0, y = 0; if (dOn() && pLand()){ const w = innerWidth, sw = Math.min(360, w * 0.48); if (BT.active) x = BT.ui === 'run' ? 0 : Math.min(560, w * 0.66) / w; else { x = (DF.open ? 140 + sw : DF.view ? 412 : 132) / w; y = DF.plan ? 0.35 : DF.open ? 0.04 : 0.16; } if (LN.on) x -= Math.min(304, w * 0.36) / w; }
   else if (dOn()){ const w = innerWidth, h = innerHeight; if (BT.active){ if (dNarrow()) y = 0.45; else x = 492 / w; } else if (dNarrow()) y = DF.open ? 0.5 : 0.1; else { x = (DF.open ? 548 : DF.view ? 436 : 140) / w; y = DF.plan ? 0.2 : 0.04; } if (LN.on && !dNarrow()) x -= 360 / w; }
@@ -22308,6 +22401,7 @@ function boot(){
   gunResume();
   window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, cfRig, cfRisk, cfLine, cfReady, cfRead, cfBlind, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, get TEXAS(){ return TEXAS; }, get WHY(){ return WHY; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
     step(n, dt){ SC.manual = true; SC.fakeT = Math.max(SC.fakeT || 0, lastT); for (let i = 0; i < n; i++){ SC.fakeT = (SC.fakeT || 1000) + dt * 1000; render(SC.fakeT); } R.gl.finish(); }};
+  if (LOOK) window.__bsd.LOOK = LOOK;
 }
 // ---------- Shipyard scenes. Built on first use, once Three.js is in. Shares its source with the two animation pages. ----------
 function yardKit(){
