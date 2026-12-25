@@ -9,7 +9,7 @@ const deckOf = (u, f, h) => withStyle(u.hs || (u.hs = styleOf(u.d)), () => deckA
 // NavWeaps and Wikipedia gun pages; sources, conflicts and the figures still unconfirmed: claude/battle-data-check.md.
 // Keys without a MAIN_GUNS entry are other shells for the same gun, chosen by a design's main.shell.
 const SHELLS = {
-  us12_45:[394.6, 823], us12_50:[394.6, 869], us14_45:[635, 792], us14_50:[635, 823], us16_45:[957, 792], us16_45b:[1225, 701], us16_50:[1225, 762],
+  us12_45:[394.6, 823], us12_50:[394.6, 869], us14_45:[635, 792], us14_50:[635, 823], us16_45:[957, 792], us16_45b:[1225, 701], us16_50:[1225, 762], lx16_50:[957, 853], // lx16_50: Mark 2, 2,110-lb shell at 2,800 ft/s (NavWeaps)
   us14_45m:[680, 792], us16_45m5:[1016, 768], // modernized 14"/45 (1930s) and 16"/45 Mk 5 with heavier shells
   uk12_45:[386, 831], uk12_50:[389.8, 869], uk135:[567, 787], uk135h:[635, 759], uk15_42:[871, 747], uk16_45:[929, 788], uk14_45:[721, 757],
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
@@ -24,6 +24,7 @@ const SHELLS = {
 const ANY = [-10, 90];
 const LOADING = {
   us14_45:[38.6, 0, 0, 4], us14_45m:[31.9, 0, 0, 4], us14_50:[21, 0, 0, 3], us16_45:[37.8, 1, 1, 8], us16_50:[29.2, 5, 5, 12],
+  lx16_50:[28.8, 5, 5, 8], // 2 rounds a minute, loading at 5 degrees (NavWeaps); elevating speed not found: that of the 16"/45 Mark 1
   uk12_45:[40, ...ANY, 3], uk135:[34.3, ...ANY, 3], uk15_42:[36, ...ANY, 5], uk16_45:[38.6, 3, 3, 10], uk14_45:[28.8, 5, 5, 8],
   jp14_45:[30, -5, 20, 5], jp16_45:[30, -5, 20, 5], jp18_45:[30, 3, 3, 8],
   fr13_50:[34.3, -5, 15, 6], fr15_45:[36.4, ...ANY, 5.5],
