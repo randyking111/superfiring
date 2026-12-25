@@ -17,7 +17,7 @@ def ok(c, m):
     if not c: bad.append(m)
 
 FIT = """()=>{const q=s=>document.querySelector(s),r=e=>e.getBoundingClientRect(),c=r(q('#chCard')),o=r(q('#chOut')),p=q('#chCap'),k=r(p),b=q('#chBody'),f=[...document.querySelectorAll('#chCard button')].filter(e=>getComputedStyle(e).visibility==='visible').map(r);
-  return {in:c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight,over:f.some(e=>e.right>c.right+1||e.left<c.left-1),clash:o.bottom>c.top&&o.right>c.left,cap:!p.hidden&&(k.right>o.left&&k.bottom>o.top||k.bottom>c.top&&k.right>c.left),small:f.some(e=>e.height<43.5),scroll:b.scrollHeight-b.clientHeight,wide:document.documentElement.scrollWidth>innerWidth,warn:(q('#chBody strong')||{}).innerText||'',text:b.innerText}}"""
+  return {in:c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight,over:f.some(e=>e.right>c.right+1||e.left<c.left-1),clash:o.bottom>c.top&&o.right>c.left,cap:!p.hidden&&(k.right>o.left&&k.bottom>o.top||k.bottom>c.top&&k.right>c.left),small:f.some(e=>e.height<43.5),scroll:b.scrollHeight-b.clientHeight,wide:document.documentElement.scrollWidth>innerWidth,art:[...document.querySelectorAll('#chArt text,#chArt .sp')].filter(e=>e.textContent!=='Atlantic Ocean'&&getComputedStyle(e).opacity!=='0').some(e=>{const t=r(e),hit=z=>z.width&&t.right>z.left+1&&t.left<z.right-1&&t.bottom>z.top+1&&t.top<z.bottom-1;return hit(c)||!p.hidden&&hit(k)||hit(o)||t.width&&(t.right>innerWidth+1||t.left<-1)}),warn:(q('#chBody strong')||{}).innerText||'',text:b.innerText}}"""
 ORDER = ['1910', '1917a', '1917b', '1919', '1942', '1945', '1948']
 SEEN = {'1910': '1.1 1.2 ask then 1.3 1.4 1.5 1.6', '1917a': '2.1 2.2 ask then 2.3 2.4 2.5 2.6', '1917b': '3.1 3.2 ask then 3.3 3.4 3.5 3.6', '1919': '4.1 4.2 4.3 ask then 4.4 4.5 4.6 4.7',
         '1942': '5.1 5.2 ask then 5.3 5.4 5.5 5.6 5.7', '1945': 'I.1 I.2 I.3 I.4 I.5 I.6 I.7 I.8 I.9', '1948': '6.1 6.2 6.3 ask then 6.4 6.5 6.6 6.7 6.8 6.9 6.10 6.11'}
@@ -39,7 +39,7 @@ with sync_playwright() as p:
             press(f'#txDlg [data-ch="{s}"]'); ok(ev(f"()=>{C}.on&&{C}.state.set.id") == s, f'{at} {s}: did not open'); seen = []; pick = None
             while True:
                 g.wait_for_function(f"!document.querySelector('#chVeil').classList.contains('on')&&{C}.state.steps[{C}.state.i].k!=='wait'"); i = ev(f"()=>{C}.state.steps[{C}.state.i].id"); ev("()=>__bsd.step(1,.05)"); r = ev(FIT); seen.append(i); w = f'{at} {s} {i}'
-                ok(r['in'] and not r['over'] and not r['wide'], f'{w}: off the screen'); ok(not r['clash'], f'{w}: Chapters button over the card'); ok(not r['cap'], f'{w}: caption in the way'); ok(not r['small'], f'{w}: a button under 44 px'); ok(r['scroll'] <= 1, f'{w}: text needs scrolling ({r["scroll"]} px)')
+                ok(r['in'] and not r['over'] and not r['wide'], f'{w}: off the screen'); ok(not r['clash'], f'{w}: Chapters button over the card'); ok(not r['cap'], f'{w}: caption in the way'); ok(not r['art'], f'{w}: part of the drawing is hidden or cut off'); ok(not r['small'], f'{w}: a button under 44 px'); ok(r['scroll'] <= 1, f'{w}: text needs scrolling ({r["scroll"]} px)')
                 ok(not [t for t in ('HISTORY', 'YOUR CHOICE', 'Wrong', 'Correct', 'undefined') if t in r['text']], f'{w}: a label or a verdict'); ok(ev(store) == saved, f'{w}: something was saved')
                 if i in ('5.3', '6.4'): ok(r['warn'] == 'This is what really happened.', f'{w}: no warning that the real story is back')
                 if i == 'ask':
