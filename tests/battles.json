@@ -155,6 +155,36 @@
   "minutes": 10.5,
   "sunk": []
  },
+ "cherbourg simple seed 11": {
+  "end": "ced00d62",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg simple seed 12": {
+  "end": "5a808e6e",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg standard seed 11": {
+  "end": "39cf3d43",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg standard seed 12": {
+  "end": "6a8ca52b",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg full seed 11": {
+  "end": "d96b5c0c",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg full seed 12": {
+  "end": "9d3dfaed",
+  "minutes": 155,
+  "sunk": []
+ },
  "texas:1914 v bayern:1916 v noon standard seed 21": {
   "end": "b77d1a50",
   "minutes": 120,
