@@ -18950,7 +18950,7 @@ function moveMen(N, men, dt){
   let plans = 4, runs = 12; // a few new routes per frame, so a full crew never stalls the picture
   for (const l of N.links) l.want = 0; for (const w of men) if (w.link && w.path) w.link.l.want++;
   for (const w of men) w.nb = men.filter(o => o !== w && Math.abs(o.x - w.x) < 1.7 && Math.abs(o.z - w.z) < 1.7 && Math.abs(o.y - w.y) < 1.5);
-  const room = (w, x, z, gap = GAP) => { if (w.press > 0.5) gap = Math.min(gap, Math.max(0.3, GAP - (w.press - 0.5) * 0.12)); /* held up in a rush: squeezes past */ for (const o of w.nb){ const d = Math.hypot(o.x - x, o.z - z); if (d < gap && d < Math.hypot(o.x - w.x, o.z - w.z)) return o; } return null; };
+  const room = (w, x, z, gap = GAP) => { if (w.press > 0.5) gap = Math.min(gap, Math.max(w.press > 12 ? 0.12 : 0.3, GAP - (w.press - 0.5) * 0.12)); /* held up in a rush: squeezes past, and closer still after twelve seconds, or the pack could lock */ for (const o of w.nb){ const d = Math.hypot(o.x - x, o.z - z); if (d < gap && d < Math.hypot(o.x - w.x, o.z - w.z)) return o; } return null; };
   for (const w of men){ w.go = 0; if (SC.gq) w.gqT = (w.gqT || 0) + dt; else w.press = w.gqT = 0; const cell = navAt(N, w.x, w.z), out = !w.on && !N.clear[cell], under = !w.on && !w.hid && underGun(N, w.x, w.z, w.y); let want = w.yaw;
     if (w.hid > 0){ w.y = -60; if (SC.gq) continue; w.hid -= dt; if (w.hid <= 0){ const L = N.links.filter(l => l.exit && !l.man && N.free[l.c0]), l = L[Math.floor(Math.random() * L.length)]; if (!l) w.hid = 1; else { l.man = w; const p = l.pts[l.pts.length - 1]; w.on = {l, back:true, i:0, s:0}; w.x = p[0]; w.y = p[1]; w.z = p[2]; w.hid = 0; } } continue; }
     if (SC.gq && w.on && w.on.l.exit && !w.on.p){ // clearing the deck: a man on his way up turns round, and one who walked onto the way below gives way like those who rushed to it
@@ -18976,7 +18976,7 @@ function moveMen(N, men, dt){
         else if (near && dm < 1.15 && dm > 0.7){ w.stuck += dt; want = Math.atan2(mz * -1 + w.z, mx - w.x); if (w.stuck > 9){ w.stuck = 0; w.path = null; w.link = null; } } // the rest wait in a half ring round it
         else if (K && last && l < (gq ? 0.9 : 1.7) && K.l.man && K.l.man !== w){ w.stuck += dt; want = Math.atan2(-dz, dx); if (w.stuck > (gq ? 4 : 6) + w.ph){ w.stuck = 0; w.path = null; w.link = null; } } // wait for the ladder to clear
         else { if (K && last && l < 1.7 && !gq && !out) K.l.man = w;
-          if (!last && l < 0.9 && l > step && room(w, w.x + dx / l * 0.3, w.z + dz / l * 0.3) && navClear(N, w.x, w.z, w.path[w.at + 1][0], w.path[w.at + 1][1])){ w.at++; w.go = 1; } // corner taken by someone: cut it
+          if (!last && l < 0.9 && l > step && (w.off > 0.2 || room(w, w.x + dx / l * 0.3, w.z + dz / l * 0.3)) && navClear(N, w.x, w.z, w.path[w.at + 1][0], w.path[w.at + 1][1])){ w.at++; w.go = 1; } // corner taken by someone, or he is sidestepping round it: cut it
           else if (l <= Math.max(step, 0.03) || (last && !K && l < 0.9 && room(w, p[0], p[1]))){ if (!room(w, p[0], p[1]) && (under || !underGun(N, p[0], p[1], w.y))){ w.x = p[0]; w.z = p[1]; } w.go = 1; w.off = 0;
             if (last){ w.path = null; if (K && l <= Math.max(step, 0.03)){ w.on = {l:K.l, back:K.back, i:0, s:0}; w.link = null; } else w.pause = Math.random() < 0.6 ? 2 + Math.random() * 8 : 0; } else w.at++; }
           else { let done = false; const walk = out ? N.base : N.free[cell] ? N.free : N.clear;
