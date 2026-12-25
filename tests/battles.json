@@ -81,8 +81,8 @@
   ]
  },
  "surigao simple seed 11": {
-  "end": "a94a3bb8",
-  "minutes": 13,
+  "end": "cb32d7fe",
+  "minutes": 9.7,
   "sunk": [
    "Yamashiro"
   ]
@@ -95,15 +95,15 @@
   ]
  },
  "surigao standard seed 11": {
-  "end": "89b20328",
-  "minutes": 29,
+  "end": "9c6f530a",
+  "minutes": 16.2,
   "sunk": [
    "Yamashiro"
   ]
  },
  "surigao standard seed 12": {
-  "end": "e3927d9c",
-  "minutes": 26.7,
+  "end": "e3d5dcff",
+  "minutes": 15.7,
   "sunk": [
    "Yamashiro"
   ]
@@ -114,9 +114,12 @@
   "sunk": []
  },
  "surigao full seed 12": {
-  "end": "2d17f4ad",
-  "minutes": 45,
-  "sunk": []
+  "end": "2d12d71c",
+  "minutes": 30.7,
+  "sunk": [
+   "USS Heywood L. Edwards",
+   "Yamashiro"
+  ]
  },
  "guadalcanal simple seed 11": {
   "end": "27c46216",
@@ -153,7 +156,7 @@
   "sunk": []
  },
  "texas:1914 v bayern:1916 v noon standard seed 21": {
-  "end": "e6519211",
+  "end": "b77d1a50",
   "minutes": 120,
   "sunk": []
  },
