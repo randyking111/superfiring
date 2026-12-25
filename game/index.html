@@ -516,6 +516,7 @@ body.pland.home #home{padding:8px max(24px,var(--sr)) 8px max(40px,var(--sl));gr
 </section></dialog>
 <script src="battle.js"></script>
 <script src="tour.js"></script>
+<script src="shot.js"></script>
 <script>
 (() => {'use strict';
 // ---------- Nations ----------
@@ -21179,6 +21180,7 @@ const BT = BAT ? BAT.BT : {active:false, S:null};
 // ---------- FULL-WINDOW DESIGNER: which sheets are open, and picking parts on the ship ----------
 // Off during gunnery lessons, whose steps point at the older layout, and during any lesson on a narrow screen.
 let TOUR = {on:false, sync(){}}; // guided ship tour: tour.js beside this page; without it there is no Tour button
+let SHOT = null; // the story of Texas and U-203: shot.js beside this page; without it there is no card for it
 const DF = {open:false, plan:false, auto:false, view:false, tab:null, want:false, sx:0, sy:0, sk:1, down:null, tipT:0};
 // Phones: body.touch when the main pointer is a finger, body.pland when a phone lies on its side. An upright phone is asked once to turn; a battle waits meanwhile.
 const pLand = () => document.body.classList.contains('pland'), TURN = {no:false, held:false};
@@ -21222,6 +21224,7 @@ function dPick(cx, cy){
   if (up > 4 && (SC.built.funnelTops || []).some(k => Math.hypot(h[0] - k[0], (h[2] - k[2]) * 1.4) < (k[3] || 3) + 0.8)) return ['hull', 'Funnel and machinery']; return ['deck', up > 1 ? 'Bridge, masts and deck' : 'Deck'];
 }
 function wireFull(){
+  if (BAT && window.__BSD_SHOT) SHOT = window.__BSD_SHOT({$, BAT, BT, SC, SND:BAT.SND, GFX, TEMPLATES, esc});
   if (window.__BSD_TOUR) TOUR = window.__BSD_TOUR({$, ST, SC, CAM, DF, LN, BT, M4, SRC, TEMPLATES, rayHit, modelOf, esc, dNarrow, pLand, dOn, cwOn});
   ST.view.yard = LS.get('bsd.yard', true) !== false; $('#vYard').value = ST.view.yard ? '1' : '0'; $('#vYard').addEventListener('change', e => { ST.view.yard = e.target.value === '1'; LS.set('bsd.yard', ST.view.yard); });
   $('#dPlan').addEventListener('click', () => { DF.plan = !DF.plan; DF.auto = false; if (DF.plan && dNarrow()) DF.open = false; dSync(); }); $('#dView').addEventListener('click', () => { DF.view = !DF.view; if (DF.view){ DF.open = false; if (DF.auto) DF.plan = DF.auto = false; } renderTabs(); });
@@ -21395,7 +21398,7 @@ function boot(){
   wirePhone(); wireHome(); if (ok && !LN.on && (!navigator.webdriver || location.hash === '#home')){ homeShow(true); requestAnimationFrame(frame); } // the player's own ship is built when the home screen closes. Test browsers go straight to the designer unless the address ends in #home
   else { renderAll(); if (ok){ rebuild(); camPreset('overview'); CAM.goal = null; Object.assign(CAM, {yaw:0.65, pitch:0.28, dist:ST.d.hull.L * 1.15, pitch:0.24}); requestAnimationFrame(frame); } }
   gunResume();
-  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
+  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, get SHOT(){ return SHOT; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
     step(n, dt){ SC.manual = true; SC.fakeT = Math.max(SC.fakeT || 0, lastT); for (let i = 0; i < n; i++){ SC.fakeT = (SC.fakeT || 1000) + dt * 1000; render(SC.fakeT); } R.gl.finish(); }};
 }
 // ---------- Shipyard scenes. Built on first use, once Three.js is in. Shares its source with the two animation pages. ----------
