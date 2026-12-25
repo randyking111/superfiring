@@ -337,6 +337,7 @@ const LION_T = {t:'uk_mk2', carry:14, at:both(90)}, SEYD_T = {t:'de_g7', carry:1
 const PZ_T = {t:'de_g7a', carry:8, at:both(90, 90, 90, 90), deck:60, salvo:4, x:-0.382, once:true};
 const TUBES = {
   texas1914:{t:'us_mk3', carry:12, at:both(90, 90)}, texas1918:{t:'us_mk9', carry:12, at:both(90, 90)},
+  newyork1918:{t:'us_mk9', carry:12, at:both(90, 90)}, // four submerged beam tubes (Navy ship history); torpedo type and number aboard as Texas
   warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)}, barham1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, valiant1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, malaya1916:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
