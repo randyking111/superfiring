@@ -289,6 +289,7 @@ td .note{margin:0}
 .wcg{display:flex;align-items:center;gap:16px;margin:8px 0}.wcg input{flex:1;height:32px;margin:0;appearance:none;-webkit-appearance:none;background:none}.wcg output{min-width:56px;text-align:right;font:600 24px/32px var(--cond);font-variant-numeric:tabular-nums}
 .wcb{margin:12px 0}.wct{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;line-height:20px}.wct small{font-size:13px;color:var(--muted);white-space:nowrap}
 .wcs{display:flex;gap:2px;height:24px;border-radius:4px;overflow:hidden;background:var(--line)}.wcs i{flex:0 1 0;min-width:2px;display:grid;place-items:center;font:600 13px/1 var(--cond);font-style:normal;font-variant-numeric:tabular-nums}.wcs .w0{background:var(--accent);color:var(--accentInk)}.wcs .w1{background:var(--edge);color:var(--bg)}@supports(color:light-dark(#000,#fff)){.wcs .w1{color:light-dark(#101418,#f2f4f2)}}.wcs .w2{background:var(--amber);color:var(--accentInk)}
+.wcst{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--ink2)}.wcf{margin:16px 0}
 .wcq summary{cursor:pointer;min-height:32px;line-height:32px;font-weight:500}.wcq ul{margin:4px 0;padding-left:20px;line-height:22px}
 @media(max-width:1023px){.wch button,.wcq summary{min-height:44px;line-height:44px}.wcp li:not(.on) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wcp li.on span{white-space:nowrap}.wcg input{height:44px}}
 @media(max-width:600px){.wcv{grid-template-columns:1fr;gap:16px}}
@@ -18561,65 +18562,29 @@ function wireGunnery(){
 }
 
 // ---------- Naval academy: war college ----------
-// Each lesson takes one naval theory: the idea, the argument inside the navy, the player's guess, one battle, many unseen battles, and what
-// really happened. Plan, history and sources: claude/war-college-design.md. The player's design stays open and untouched: a lesson only borrows
-// the battle view. No battle rule is changed here. Names here start with wc or WC_.
+// Each lesson takes one naval theory: the idea, the argument, the player's guess, one battle, many unseen battles, and what really happened.
+// Plan, history and sources: claude/war-college-design.md. The player's design stays open and untouched: a lesson only borrows the battle view.
+// No battle rule is changed here. Names here start with wc or WC_. In every lesson P is the first side (blue) and Q the second (amber).
 // The stored results come from wcFight itself: tests/war_college.py fights them again. Run it with --update when RULES goes up.
+// Stored: rules, battles per setting, then per lesson and setting [P better, even, Q better, P sunk, Q sunk, P hits, Q hits], all summed.
+const WC_STORED = {rules:15, n:200, res:{'W1': {'0|even': [92, 90, 18, 164, 93, 18759, 14016], '1|even': [91, 84, 25, 149, 103, 18753, 14122], '2|even': [50, 86, 64, 163, 63, 15102, 14556], '3|even': [15, 78, 107, 134, 37, 13579, 15441], '0|elite': [81, 102, 17, 171, 95, 18177, 15815], '1|elite': [76, 90, 34, 160, 84, 17450, 15221], '2|elite': [34, 84, 82, 183, 58, 14404, 16111], '3|elite': [13, 59, 128, 150, 48, 12690, 16934]}, 'W2': {'180|13': [125, 51, 24, 31, 38, 3556, 2400], '225|13': [32, 47, 121, 44, 25, 2780, 3859], '90|13': [70, 72, 58, 52, 46, 3602, 3494], '180|9': [95, 60, 45, 79, 75, 7102, 5876], '225|9': [54, 65, 81, 82, 79, 5409, 5993], '90|9': [67, 58, 75, 88, 87, 6437, 6752]}, 'W3': {'bc|then': [25, 42, 133, 258, 34, 4554, 7129], 'bb|then': [28, 32, 140, 329, 46, 5038, 6694], 'bc|after': [36, 85, 79, 92, 50, 5236, 7171], 'bb|after': [56, 64, 80, 118, 56, 6081, 7087]}, 'W4': {'3|then': [155, 23, 22, 292, 219, 12549, 6005], '4|then': [102, 33, 65, 438, 186, 11771, 8670], '5|then': [38, 38, 124, 562, 149, 10466, 11270], '6|then': [15, 27, 158, 666, 119, 9259, 13589], '3|after': [184, 13, 3, 104, 229, 13858, 5786], '4|after': [166, 23, 11, 124, 222, 13952, 8443], '5|after': [104, 52, 44, 204, 206, 12684, 11327], '6|after': [64, 53, 83, 251, 175, 12236, 14418]}}};
+const wcCls = (id, s, names, y) => names.map(n => [id, s, n, y]);
+const wcShip = ([id, s, , y]) => { const d = TEMPLATES.find(t => t.id === id).make(s); if (y) d.year = y; return d; };
+let WC_T = {}; const wcFig = q => { const k = q[0] + q[1]; return WC_T[k] || (WC_T[k] = compute(wcShip(q))); }, wcTons = l => l.reduce((a, q) => a + std(wcFig(q)), 0), wcCost = l => l.reduce((a, q) => a + wcFig(q).cost, 0);
+const wcAnd = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');
+const wcN = t => t ? t.r[0] + t.r[1] + t.r[2] : 0, WC_MIN = 50; // fewer battles than this are shown but don't count
+const wcAv = (t, i, dp = 1) => (t.r[i] / wcN(t)).toFixed(dp);
+const wcPct = r => { const n = r[0] + r[1] + r[2] || 1; return r.slice(0, 3).map(v => Math.round(v / n * 100)); };
+const WC_LEVEL = 15; // fewer points apart than this counts as level: 100 battles can swing that far by chance
+
+// ---- W1 ----
 const WC_US = [['colorado', '1923', 'Colorado'], ['colorado', '1923', 'Maryland'], ['pennsylvania', '1931', 'Pennsylvania'], ['pennsylvania', '1931', 'Arizona'], ['nevada', '1941', 'Nevada'], ['nevada', '1941', 'Oklahoma'], ['texas', '1927', 'Texas'], ['texas', '1927', 'New York'], ['colorado', '1923', 'West Virginia']];
 const WC_JP = [['nagato', '1936', 'Nagato'], ['nagato', '1936', 'Mutsu'], ['fuso', '1935', 'Fusō'], ['fuso', '1935', 'Yamashiro'], ['kongo', '1937', 'Kongō']];
 const WC_LOST = [[], ['New York'], ['New York', 'Arizona'], ['New York', 'Arizona', 'Maryland']]; // who is missing at each loss setting
-const WC_CREW = [['even', 'Both regular', ['regular', 'regular']], ['elite', 'Japan elite', ['regular', 'elite']]];
-const WC_STORED = {rules:15, n:200, res:{'0even':[92, 90, 18], '1even':[91, 84, 25], '2even':[50, 86, 64], '3even':[15, 78, 107], '0elite':[81, 102, 17], '1elite':[76, 90, 34], '2elite':[34, 84, 82], '3elite':[13, 59, 128]}}; // key: ships lost + crew; value: [US better, even, Japan better]
-const WC_EDGE = 0.1; // a side comes off better when its share of damage is at least this much lower
-const wcFleet = k => WC_US.filter(s => !WC_LOST[k].includes(s[2]));
-const wcShip = ([id, s]) => TEMPLATES.find(t => t.id === id).make(s);
-let WC_T = null; const wcTons = l => l.reduce((a, s) => { const k = s[0] + s[1]; WC_T = WC_T || {}; return a + (WC_T[k] || (WC_T[k] = std(compute(wcShip(s))))); }, 0);
+const wcFleet = k => WC_US.filter(q => !WC_LOST[k].includes(q[2]));
 const wcLoss = k => Math.round((1 - wcTons(wcFleet(k)) / wcTons(WC_US)) * 100), wcShare = k => Math.round(wcTons(WC_JP) / wcTons(wcFleet(k)) * 100);
-// first: which fleet is listed first, 'US' or 'JP'. The player always commands the first. ai: captains on both sides
-function wcSpec(k, crew, first, ai){
-  const F = {US:wcFleet(k), JP:WC_JP}, two = first === 'US' ? 'JP' : 'US', tr = (WC_CREW.find(c => c[0] === crew) || WC_CREW[0])[2], T = {US:tr[0], JP:tr[1]}, nm = {US:'Blue (US battle line)', JP:'Orange (Japan’s battle line)'};
-  const sc = BAT.customSpec({A:F[first].map(wcShip), B:F[two].map(wcShip), range:20000, bearing:first === 'US' ? 0 : 180, courseA:90, courseB:90, speedA:18, speedB:18, light:'noon', sea:1, vis:25000, training:{A:T[first], B:T[two]}, nameA:nm[first], nameB:nm[two]});
-  sc.name = 'War college: the decisive battle'; [['A', first], ['B', two]].forEach(([s, f]) => sc.sides[s].ships.forEach((x, i) => { x.name = F[f][i][2]; if (ai) x.ai = true; }));
-  return sc;
-}
-const wcSet = () => Object.assign({preset:'standard'}, BAT.LEVELS.standard);
-const wcMake = (k, crew, first, seed) => BAT.makeBattle(wcSpec(k, crew, first, true), Object.assign(wcSet(), {rules:BAT.RULES, sight:true}), seed);
-// how hurt she is, 0 to 1: the same figure as shipState in battle.js, which the after-action report shows; a sunk ship counts as 1
-const wcHurt = u => { if (u.sunk || u.sinking || u.dmg.out) return 1; const D = u.dmg; return clamp(Math.max(D.flood / D.floodMax, 0.9 * (1 - Math.max(0, D.hp[0] + D.hp[1] + D.hp[2]) / D.hp0), u.turrets.filter(t => t.ok === 'out').length / Math.max(1, u.turrets.length)), 0, 1); };
-function wcRead(S, first){
-  const f = side => { const us = S.ships.filter(u => u.side === side), t = us.reduce((a, u) => a + u.s.standard, 0); return {dmg:us.reduce((a, u) => a + wcHurt(u) * u.s.standard, 0) / t, sunk:us.filter(u => u.sunk || u.sinking).length}; };
-  const a = f('A'), b = f('B'), US = first === 'US' ? a : b, JP = first === 'US' ? b : a, g = JP.dmg - US.dmg; return {US, JP, win:g >= WC_EDGE ? 0 : g <= -WC_EDGE ? 2 : 1};
-}
-// one unseen battle from start to finish. Odd seeds list Japan first
-function wcFight(k, crew, seed){ const first = seed % 2 ? 'JP' : 'US', S = wcMake(k, crew, first, seed); while (!S.over && S.tick < 30000){ BAT.simStep(S); S.fx = []; } return wcRead(S, first); }
-
-const WC_LESSONS = [
-  {id:'W1', t:'Japan’s decisive battle', teach:'Can a smaller fleet win by wearing the larger one down first?'},
-  {id:'W2', t:'Crossing the T', teach:'What is it worth to lie across the enemy’s bows?', later:true},
-  {id:'W3', t:'Fisher’s battlecruisers', teach:'Is speed as good as armor?', later:true},
-  {id:'W4', t:'Tirpitz’s risk fleet', teach:'Can a small fleet hurt a great one enough to scare it off?', later:true}];
-const WC_STEPS = ['Idea', 'Debate', 'Guess', 'Fight', 'Test', 'History'];
-const WC_CARDS = [
-  ['One battle to win a war', 'In May 1905 a Japanese fleet destroyed a Russian one off Tsushima. Russia lost eight battleships, Japan three torpedo boats. The navy drew a lesson from it: a war at sea can be settled in one great battle.'],
-  ['Seven tenths', 'From 1907 the navy planned for a war with the United States. It could never build as many ships, but its planners judged that a fleet 70% as strong could win. The Washington Treaty of 1922 held Japan’s battleships to 60%.'],
-  ['Wear them down', 'The American fleet would have to cross an ocean. Submarines would meet it first and take about a tenth. Aircraft from the islands and carriers would take another tenth. By the time the lines met, the odds should be nearly even.'],
-  ['Then the night, then the line', 'Near the end of the crossing, fast cruisers and destroyers would attack in the dark with torpedoes. After that the battleships would finish it, somewhere near the Marianas.']];
-const WC_SRC = [
-  ['Tsushima, the 70% figure and the stages of the plan', 'Wikipedia, “Kantai kessen”', 'https://en.wikipedia.org/wiki/Kantai_kessen'],
-  ['The 1930 treaty quarrel', 'National Diet Library, Japan', 'https://ndl.go.jp/modern/e/cha3/description17.html'],
-  ['Pro-treaty officers forced out', 'US State Department papers, 1934', 'https://history.state.gov/historicaldocuments/frus1934v01/d168'],
-  ['Newport’s game of 1933', 'Naval War College, Operations Problem IV', 'https://nhc.duracloud.org/durastore/collections/RG04_94_18_01.pdf'],
-  ['Why the plan failed', 'Marine Corps University Press, “Lying to Ourselves”', 'https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/Expeditions-with-MCUP-digital-journal/Lying-to-Ourselves/']];
-
-// ---- where the player is; kept in the browser ----
-const WC = Object.assign({on:null, step:0, card:0, guess:null, camp:null, side:'US', k:0, crew:'even', fight:null, tests:{}}, LS.get('bsd.warCollege', null) || {}, {live:null, run:null});
-if (!WC_LESSONS.some(l => l.id === WC.on && !l.later)) WC.on = null;
-const wcSave = () => { const {live, run, ...k} = WC; LS.set('bsd.warCollege', k); };
-const wcKey = (k, crew) => k + crew, wcN = t => t ? t.r[0] + t.r[1] + t.r[2] : 0, WC_MIN = 50, wcTried = () => Object.values(WC.tests).filter(t => wcN(t) >= WC_MIN).length; // fewer battles than WC_MIN are shown but don't count
 const wcNear = g => [0, 1, 2, 3].reduce((b, k) => Math.abs(wcLoss(k) - g) < Math.abs(wcLoss(b) - g) ? k : b, 0);
-const wcPct = r => { const n = r[0] + r[1] + r[2] || 1; return r.map(v => Math.round(v / n * 100)); };
-
-// ---- the chart: places by latitude and longitude, coasts drawn by eye ----
+// ---- W1's chart: places by latitude and longitude, coasts drawn by eye ----
 const wcX = lon => (lon - 116) * 3.55, wcY = lat => (48 - lat) * 4.6;
 const wcLand = [[[130, 31.2], [131.5, 31.5], [132, 33.7], [135.8, 33.6], [137, 34.6], [140, 35], [141, 36.8], [142, 39.5], [141.4, 41.4], [143.3, 42], [145.5, 43.3], [142, 45.4], [141.3, 43.2], [140, 41.6], [139.8, 39], [137, 37], [136, 35.7], [132.7, 35.4], [130.9, 34], [129.8, 33]],
   [[120.3, 16], [120.6, 18.5], [122.2, 18.4], [121.6, 15.8], [124, 13], [121, 13.7]], [[122, 7], [123.4, 8.6], [125.5, 9.8], [126.5, 7.5], [125.4, 5.8]], [[120.1, 23], [121.5, 25.2], [122, 24.8], [120.9, 22]], [[116, 40], [121, 39], [117.6, 38.6], [122.4, 37], [119.2, 35], [121.8, 31.8], [121.8, 29], [119.5, 25.4], [116, 23]], [[125, 39.6], [127.5, 39.7], [129.4, 37], [129.2, 35.2], [126.4, 34.4], [126.6, 37.4]]];
@@ -18632,104 +18597,214 @@ function wcMap(stage){
   const mark = stage === 2 ? T(181, 24.5, 'Submarines') + `<path d="M${wcX(178)} ${wcY(20.4) - 6}l8 12m0-12l-8 12M${wcX(169)} ${wcY(19.4) - 6}l8 12m0-12l-8 12" stroke="var(--warn)" stroke-width="2"/>` + T(173, 13.4, 'Aircraft') : stage === 3 ? `<circle cx="${wcX(147.5)}" cy="${wcY(17)}" r="30" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 4"/>` + T(158, 10.5, 'The battle', 'start') : '';
   return `<figure class="lfig"><svg viewBox="0 0 330 206" role="img" aria-label="${['Chart of the Pacific with the US fleet at Hawaii and Japan’s at home', 'Chart of the Pacific: nine US battleships at Hawaii, five Japanese at home', 'Chart: the US fleet halfway across, with two ships lost', 'Chart: the two fleets meet near the Marianas'][stage]}"><rect width="330" height="206" rx="8" fill="var(--sheet2)"/><g fill="var(--line)" stroke="var(--edge)" stroke-width=".8" stroke-linejoin="round">${wcLand.map(p => `<path d="M${p.map(([a, b]) => wcX(a).toFixed(1) + ' ' + wcY(b).toFixed(1)).join('L')}Z"/>`).join('')}</g>${isle}<path d="${track}" fill="none" stroke="var(--accent)" stroke-dasharray="3 5"/>${T(143.5, 38.6, 'Japan', 'start')}${T(202, 25, 'Hawaii')}${T(117.2, 11.2, 'Philippines', 'start')}${T(145, 7.6, 'Marianas')}${mark}${line(at, n, '--accent')}${line(O, 5, '--amber')}</svg><div class="gkey"><span><i style="background:var(--accent);border-radius:50%"></i>Blue: US, ${n} battleships</span><span><i style="background:var(--amber);border-radius:50%"></i>Orange: Japan, 5</span></div><div class="note">A sketch, not a sailing chart. American planners called the US Blue and Japan Orange.</div></figure>`;
 }
-// ---- results as bars: US better, even, Japan better ----
-function wcBar(r, label, sub){ const p = wcPct(r), n = r[0] + r[1] + r[2];
-  return `<div class="wcb"><div class="wct"><span>${label}</span><small>${sub}</small></div><div class="wcs" role="img" aria-label="${label}: US better ${p[0]}%, even ${p[1]}%, Japan better ${p[2]}%">${n ? p.map((v, i) => v ? `<i class="w${i}" style="flex-grow:${v}">${v >= 9 ? v + '%' : ''}</i>` : '').join('') : ''}</div></div>`; }
-const wcKeyRow = '<div class="gkey"><span><i style="background:var(--accent)"></i>US comes off better</span><span><i style="background:var(--edge)"></i>Even</span><span><i style="background:var(--amber)"></i>Japan comes off better</span></div>';
-const wcLabel = key => { const k = +key[0], c = key.slice(1); return `${wcLoss(k)}% lost on the way${c === 'elite' ? ', Japan elite' : ''}`; };
-function wcResults(){ const ks = Object.keys(WC.tests).sort(); return ks.length ? `<figure class="lfig"><figcaption>Your results</figcaption>${ks.map(k => { const t = WC.tests[k]; return wcBar(t.r, wcLabel(k), `${wcN(t)} ${wcN(t) === 1 ? 'battle' : 'battles'}${wcN(t) < WC_MIN ? ', too few to count' : ''}`); }).join('')}${wcKeyRow}</figure>` : ''; }
+
+// ---- W2's drawings, seen from above ----
+function wcShipTop(x, y, h, col, on, k = 1){ const T = [-52, -36, 0, 34, 50]; // turrets from the bow; on: which bear
+  return `<g transform="translate(${x} ${y}) rotate(${h}) scale(${k})"><path d="M0 -78C9 -58 12 -34 12 0C12 40 11 62 6 74H-6C-11 62 -12 40 -12 0C-12 -34 -9 -58 0 -78Z" fill="var(--sheet)" stroke="var(${col})" stroke-width="${(1.5 / k).toFixed(1)}"/>${T.map((v, i) => `<circle cx="0" cy="${v}" r="7" fill="var(${on.includes(i) ? col : '--sheet'})" stroke="var(${col})" stroke-width="${(1.5 / k).toFixed(1)}"/>`).join('')}</g>`; }
+function wcTee(st){
+  const all = [0, 1, 2, 3, 4], box = (h, a, b) => `<figure class="lfig"><svg viewBox="0 0 330 ${h}" role="img" aria-label="${a}"><rect width="330" height="${h}" rx="8" fill="var(--sheet2)"/>${b}</svg></figure>`, tx = (x, y, t, an = 'middle', c = '') => `<text x="${x}" y="${y}" text-anchor="${an}" class="${c}">${t}</text>`, arr = (x, y, d) => `<path d="M${x} ${y}${d}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  if (st === 0) return box(206, 'A battleship from above. With the enemy ahead two of five turrets bear, with the enemy abeam all five', wcShipTop(80, 112, 0, '--accent', [0, 1], .8) + arr(80, 44, 'V22') + tx(80, 16, 'Enemy ahead') + tx(80, 194, '4 of 10 guns', 'middle', 'k') + wcShipTop(240, 112, 0, '--accent', all, .8) + arr(256, 112, 'H318') + tx(240, 16, 'Enemy abeam') + tx(240, 194, '10 of 10 guns', 'middle', 'k'));
+  const blue = [45, 125, 205, 285].map(x => wcShipTop(x, 34, 90, '--accent', all, .44)).join('');
+  if (st === 1) return box(230, 'The crossing line steams across the head of the other line', blue + [92, 142, 192].map((y, i) => wcShipTop(165, y + 6, 0, '--amber', [0, 1], .3)).join('') + [45, 125, 205, 285].map(x => arr(x, 44, `L165 72`)).join('') + tx(12, 88, 'Blue crosses', 'start', 'k') + tx(184, 152, 'Orange in column', 'start', 'k'));
+  if (st === 2) return box(206, 'Shells scatter mostly along the line of fire, so a ship seen end-on catches more of them', [[80, 0], [240, 90]].map(([x, h]) => wcShipTop(x, 100, h, '--amber', [], .6) + `<ellipse cx="${x}" cy="100" rx="9" ry="66" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)"/>`).join('') + tx(80, 18, 'End-on') + tx(240, 18, 'Broadside') + tx(165, 196, 'Blue: where most shells fall. The guns are below'));
+  return box(214, 'The other line turns at an angle and all its turrets bear', blue + [[120, 96], [158, 134], [196, 172]].map(([x, y]) => wcShipTop(x, y, -45, '--amber', all, .36)).join('') + tx(12, 72, 'Blue crosses', 'start', 'k') + tx(218, 150, 'Orange turns:', 'start', 'k') + tx(218, 166, 'all guns bear', 'start'));
+}
+// ---- W3 and W4 ----
+const wcPow = b => b === 'after' ? 1918 : undefined; // the battle rules make British ships dated 1917 or later a third as likely to blow up
+const WC_CATS = [['lion', '1916', 'Lion'], ['princessroyal', '1916', 'Princess Royal'], ['queenmary', '1916', 'Queen Mary'], ['tiger', '1916', 'Tiger']], WC_ID = wcCls('ironduke', '1914', ['Iron Duke', 'Marlborough', 'Benbow', 'Emperor of India']), WC_KO = ['König', 'Grosser Kurfürst', 'Markgraf', 'Kronprinz'];
+const wcRow = (l, v, mx, t, a) => `<span>${l}</span><span class="tr"><i class="${a ? 'a' : ''}" style="width:${(v / mx * 100).toFixed(0)}%"></i></span><b>${t}</b>`;
+function wcCompare(){ const L = wcFig(WC_CATS[0]), D = wcFig(WC_ID[0]), bl = wcShip(WC_CATS[0]).armor.belt, bd = wcShip(WC_ID[0]).armor.belt;
+  const g = (t, a, b, f) => `<h3>${t}</h3><div class="wb">${wcRow('Lion', a, Math.max(a, b), f(a))}${wcRow('Iron Duke', b, Math.max(a, b), f(b), 1)}</div>`;
+  return `<div class="wcf">${g('Speed', L.speed, D.speed, v => v.toFixed(1) + ' kn')}${g('Main belt', bl, bd, v => v + ' mm')}${g('Cost', L.cost, D.cost, v => '$' + v.toFixed(1) + 'M')}<div class="note">Lion is a battlecruiser, Iron Duke a battleship of the same years with the same size of gun.</div></div>`; }
+function wcDots(rows){ return `<figure class="lfig"><svg viewBox="0 0 330 ${rows.length * 34 + 10}" role="img" aria-label="${rows.map(r => r[0] + ': ' + r[1]).join(', ')}"><rect width="330" height="${rows.length * 34 + 10}" rx="8" fill="var(--sheet2)"/>${rows.map(([t, n, c], i) => `<text x="12" y="${27 + i * 34}">${t}</text>${Array.from({length:n}, (_, k) => `<circle cx="${176 + k * 26}" cy="${22 + i * 34}" r="9" fill="var(${c})"/>`).join('')}`).join('')}</svg></figure>`; }
+
+const WC_LESSONS = [
+  {id:'W1', t:'Japan’s decisive battle', teach:'Can a smaller fleet win by wearing the larger one down first?', nm:['The US', 'Japan'], sh:['US', 'Japan'], full:['Blue (US battle line)', 'Orange (Japan’s battle line)'],
+    cards:[
+  ['One battle to win a war', 'In May 1905 a Japanese fleet destroyed a Russian one off Tsushima. Russia lost eight battleships, Japan three torpedo boats. The navy drew a lesson from it: a war at sea can be settled in one great battle.'],
+  ['Seven tenths', 'From 1907 the navy planned for a war with the United States. It could never build as many ships, but its planners judged that a fleet 70% as strong could win. The Washington Treaty of 1922 held Japan’s battleships to 60%.'],
+  ['Wear them down', 'The American fleet would have to cross an ocean. Submarines would meet it first and take about a tenth. Aircraft from the islands and carriers would take another tenth. By the time the lines met, the odds should be nearly even.'],
+  ['Then the night, then the line', 'Near the end of the crossing, fast cruisers and destroyers would attack in the dark with torpedoes. After that the battleships would finish it, somewhere near the Marianas.']], fig:wcMap,
+    deb:{h:'Not every Japanese officer agreed', p:'In the 1920s and 1930s the navy was split. These are the two cases, in our words.', q:'Whose side would you take?',
+      v:[['The treaty faction', 'Japan cannot win a building race with the Western powers. A treaty holds them back as well as us. Sixty percent under a treaty is worth more than what we could afford without one.'], ['The fleet faction', 'Sixty percent is not enough for the battle we must win. The limits have to go. Build larger ships with larger guns, and train harder than anyone.']], o:['Treaty faction', 'Fleet faction'],
+      r:c => `${c ? 'Your side won the argument.' : 'You would have lost the argument.'} In 1930 the government signed the London Treaty over the naval staff’s objections, and the quarrel shook the country. By early 1934 the officers who had backed the treaty were being retired or sidelined. The plan you are about to test belonged to the winners.`},
+    g:{h:'How much must the US fleet lose on the way?', p:() => `Here are about half of each battle line of the 1930s. Japan starts with ${wcShare(0)}% of the American tonnage.`, table:1, tn:'Sister ships share one model. Nevada and Oklahoma are as of 1941.', l:'Before the odds turn in Japan’s favor, the US must lose', min:0, max:50, step:1, def:20, f:v => v + '%', n:'Japan’s planners counted on about 20%, before the night attack.'},
+    L:[{k:'a', h:'US losses on the way', o:() => [0, 1, 2, 3].map(k => [k, wcLoss(k) + '%']), n:v => `${wcFleet(v).length} American battleships against 5. Japan has ${wcShare(v)}% of the tonnage.`}, {k:'b', h:'Crews', o:() => [['even', 'Both regular'], ['elite', 'Japan elite']]}],
+    F:a => [wcFleet(a), WC_JP], o:(a, b) => ({tr:['regular', b === 'elite' ? 'elite' : 'regular']}), at:g => [wcNear(g), 'even'], sides:['Blue: US', 'Orange: Japan'],
+    ft:g => { const k = wcNear(g), l = WC_LOST[k]; return `You guessed ${g}%, so ${wcFleet(k).length} of the 9 American battleships arrive${l.length ? `. ${wcAnd(l)} ${l.length > 1 ? 'are' : 'is'} gone` : ''}. It is a clear noon with 20 km between the lines.`; },
+    lab:(a, b) => `${wcLoss(a)}% lost on the way${b === 'elite' ? ', Japan elite' : ''}`, st:t => `Sunk on average: US ${wcAv(t, 3)}, Japan ${wcAv(t, 4)}`,
+    say(g, T){ const o = [0, 1, 2, 3].filter(k => T(k, 'even')), d = k => { const p = wcPct(T(k, 'even').r); return p[2] - p[0]; }, j = o.find(k => d(k) >= WC_LEVEL), lev = o.filter(k => Math.abs(d(k)) < WC_LEVEL).map(k => wcLoss(k) + '%').join(' and ');
+      if (!o.length) return 'You tested only with elite Japanese crews, so there is no plain answer to set beside your guess.';
+      return `You guessed ${g}%. ` + (lev ? `In your tests the two sides were about level with ${lev} of the US fleet gone` + (j === undefined ? '.' : `, and Japan was clearly ahead at ${wcLoss(j)}%.`) : j === undefined ? `In your tests the US stayed ahead, even with ${wcLoss(o[o.length - 1])}% of its fleet gone.` : `In your tests Japan was clearly ahead once ${wcLoss(j)}% of the US fleet was gone.`) + (j === undefined && !o.includes(3) ? ' Go back and try heavier losses.' : ''); },
+    end:[['The battle never came.', 'The planned losses on the crossing were never inflicted. Four Japanese carriers were lost at Midway in June 1942, and carriers took the battleships’ place in the plans. The United States chose a long war and built a new fleet. Japan could not.'], ['The Americans played it too.', 'In a Naval War College game of 1933, Blue crossed the Pacific under two massed night torpedo attacks. Three of its battleships were sunk or slowed below 10 knots. The report doubted that such a rush across the ocean was wise.']],
+    out:'Submarines and aircraft are only a number of missing ships here. The night torpedo attack is missing altogether, and so are damage from earlier fights, fuel and the weather.', src:[
+  ['Tsushima, the 70% figure and the stages of the plan', 'Wikipedia, “Kantai kessen”', 'https://en.wikipedia.org/wiki/Kantai_kessen'],
+  ['The 1930 treaty quarrel', 'National Diet Library, Japan', 'https://ndl.go.jp/modern/e/cha3/description17.html'],
+  ['Pro-treaty officers forced out', 'US State Department papers, 1934', 'https://history.state.gov/historicaldocuments/frus1934v01/d168'],
+  ['Newport’s game of 1933', 'Naval War College, Operations Problem IV', 'https://nhc.duracloud.org/durastore/collections/RG04_94_18_01.pdf'],
+  ['Why the plan failed', 'Marine Corps University Press, “Lying to Ourselves”', 'https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/Expeditions-with-MCUP-digital-journal/Lying-to-Ourselves/']]},
+
+  {id:'W2', t:'Crossing the T', teach:'What is it worth to lie across the enemy’s bows?', nm:['The crossing line', 'The other line'], sh:['Crossing line', 'Other line'], full:['Blue squadron', 'Orange squadron'], met:'hits',
+    cards:[['All guns or some', 'A battleship’s turrets stand in a row from bow to stern. With the enemy abeam, all of them can fire. With the enemy straight ahead, the after turrets are masked by her own masts and funnels. Texas has ten guns, and only four fire ahead.'], ['The bar of the T', 'So an admiral wants to steam across the head of the enemy’s line, like the bar of a T. All his ships can fire their whole broadside at the leading enemy. The enemy answers with forward guns only.'], ['Shells fall in a long, thin patch', 'Guns err far more in distance than to the side. A ship seen end-on lies along that error. A shell that would pass over her bow can still come down on her stern.'], ['But the enemy can turn', 'The advantage lasts only while he holds on. Even a turn of 45° lets all his guns bear again, while he is still closing.']], fig:wcTee,
+    deb:{h:'Is it worth chasing?', p:'Two views, in our words. Admirals had to weigh both.', q:'Which would you follow?', o:['Go for the T', 'Keep the line'],
+      v:[['The tactician', 'Nothing else doubles your guns for free. Use speed and scouting to get across his bows. A few minutes there can settle the day.'], ['The skeptic', 'He sees it coming and turns away. Bending a long line in smoke, under fire, risks confusion. Hold a steady course and let the gunnery decide.']],
+      r:c => `Both had cases to point to. Togo got across the Russian line at Tsushima in 1905 and destroyed it. Jellicoe crossed the German T twice at Jutland in 1916, and both times the Germans reversed course in poor visibility and got away.`},
+    g:{h:'How big is the advantage?', p:() => 'Two squadrons of four, all like Texas in 1914, so only the position differs. The other line comes straight on for twelve minutes, from 13 km.', l:'For each hit it takes, the crossing line will score', min:1, max:4, step:.1, def:2, f:v => (+v).toFixed(1) + ' hits', n:'By guns alone it would be 10 to 4, or 2.5.'},
+    L:[{k:'a', h:'How the other line approaches', o:() => [['180', 'Straight on'], ['225', 'At 45°'], ['90', 'Alongside']], n:v => ({180:'Bows on, four guns of ten.', 225:'Closing at an angle with every gun bearing.', 90:'The same course as the crossing line: no T at all.'})[v]}, {k:'b', h:'Distance at the start', o:() => [['13', '13 km'], ['9', '9 km']]}],
+    F:() => [wcCls('texas', '1914', ['Blue 1', 'Blue 2', 'Blue 3', 'Blue 4']), wcCls('texas', '1914', ['Orange 1', 'Orange 2', 'Orange 3', 'Orange 4'])], o:(a, b) => ({range:b * 1000, c:[90, +a], hold:1, limit:720}), at:() => ['180', '13'], sides:null,
+    ft:() => 'You command the crossing line. The other squadron has orders to come straight on for the whole twelve minutes, bows toward you. Keep your broadside to it.',
+    lab:(a, b) => `${({180:'Straight on', 225:'At 45°', 90:'Alongside'})[a]}, ${b} km`, st:t => `Hits on average: ${wcAv(t, 5, 0)} scored, ${wcAv(t, 6, 0)} taken`,
+    say(g, T){ const r = t => (t.r[5] / Math.max(1, t.r[6])).toFixed(1), A = [['13', '13 km'], ['9', '9 km']].filter(([b]) => T('180', b)), q = T('90', '13') || T('90', '9'), z = T('225', '13') || T('225', '9');
+      return `You guessed ${(+g).toFixed(1)} hits for each one taken. ` + (A.length ? `In your tests the crossing line scored ${wcAnd(A.map(([b, t]) => `${r(T('180', b))} at ${t}`))} against a line coming straight on.` : 'You did not test a line coming straight on. Go back and try it.') + (q ? ` With both lines alongside it was ${r(q)}.` : '') + (z ? ` Against a line closing at 45° it was ${r(z)}.` : ''); },
+    end:[['It was real, but it had to be used at once.', 'At Tsushima ranges were about 5 km and the Russians held on. By Jutland ranges had grown to as much as 18 km, and a fleet that turned away was soon out of sight.'], ['The last T.', 'In Surigao Strait, on the night of 25 October 1944, six American battleships lay across the bows of Yamashiro. It was the last time battleships fought each other. You can fight it under Battle, Historical scenario.']],
+    out:'Both captains are made to hold their course, which no real admiral would do for long. Smoke, confusion in the line and the risk of torpedoes are missing.', src:[['The tactic and its battles', 'Wikipedia, “Crossing the T”', 'https://en.wikipedia.org/wiki/Crossing_the_T'], ['Why it was not always decisive', 'The Tides of History', 'https://thetidesofhistory.com/2019/08/04/crossing-the-t/']]},
+
+  {id:'W3', t:'Fisher’s battlecruisers', teach:'Is speed as good as armor?', nm:['Britain', 'Germany'], sh:['Britain', 'Germany'], full:['Grand Fleet squadron', 'High Seas Fleet squadron'],
+    cards:[['A ship to catch anything', 'Admiral Sir John Fisher took charge of the Royal Navy in 1904. He wanted a ship with a battleship’s big guns and a cruiser’s speed, to guard trade and hunt down raiders. Invincible, the first battlecruiser, entered service in 1908.'], ['“Speed is armor”', 'Weight spent on engines cannot be spent on armor. Fisher answered that speed would let her choose the distance and spoil the enemy’s aim. The later Lion shows the trade.'], ['Then others built them too', 'Germany laid down its own battlecruisers from 1908. A ship with battleship guns was also tempting to put in the battle line. There she would meet guns as heavy as her own.']], fig:i => i === 1 ? wcCompare() : '',
+    deb:{h:'What was wrong with the ships?', p:'At Jutland on 31 May 1916 three British battlecruisers blew up. Of 3,326 men aboard them, 17 lived. Two answers were given, in our words.', q:'Which do you find more likely?', o:['The armor', 'The powder'],
+      v:[['The armor', 'They were cruisers sent to fight battleships. Their armor was too thin, and speed did not save them.'], ['The powder', 'Crews in a hurry stacked bare powder charges below the turrets and left the safety doors open or took them off. One flash could run down to the magazine.']],
+      r:c => `A private navy report of 1916 blamed ${c ? 'the powder too' : 'the powder instead'}: charges lay in an open train from turret to magazine. Historians still argue about how much each counted. The test lets you change one without the other.`},
+    g:{h:'How many would you lose?', p:() => `Britain’s four big battlecruisers of 1916 meet the four ships of the König class, among Germany’s best battleships. The British ships cost a little more: $${wcCost(WC_CATS).toFixed(0)}M against $${wcCost(wcCls('konig', '1916', WC_KO)).toFixed(0)}M in the game.`, table:1, l:'Of the four battlecruisers, Britain will lose on average', min:0, max:4, step:.5, def:2, f:v => (+v).toFixed(1), n:'They start 15 km apart on a clear day and fight for up to two hours.'},
+    L:[{k:'a', h:'Britain sends', o:() => [['bc', 'Battlecruisers'], ['bb', 'Battleships']], n:v => v === 'bb' ? `The four Iron Dukes: ${wcFig(WC_ID[0]).speed.toFixed(0)} knots, thicker armor.` : 'Lion, Princess Royal, Queen Mary and Tiger: 28 knots, thinner armor.'}, {k:'b', h:'British powder handling', o:() => [['then', 'As at Jutland'], ['after', 'After the changes']], n:v => v === 'after' ? 'The game makes British magazines a third as likely to blow up.' : 'The game’s setting for British ships up to 1916.'}],
+    F:(a, b) => [(a === 'bb' ? WC_ID : WC_CATS).map(q => [q[0], q[1], q[2], wcPow(b)]), wcCls('konig', '1916', WC_KO)], o:() => ({range:15000, v:[20, 18]}), at:() => ['bc', 'then'], sides:['Britain', 'Germany'],
+    ft:g => `You expect to lose ${(+g).toFixed(1)} of the four. The battlecruisers have about 7 knots more than the Königs. See whether you can make that count.`,
+    lab:(a, b) => `${a === 'bb' ? 'Battleships' : 'Battlecruisers'}, ${b === 'after' ? 'safer powder' : 'powder as at Jutland'}`, st:t => `Sunk on average: Britain ${wcAv(t, 3)} of 4, Germany ${wcAv(t, 4)} of 4`,
+    say(g, T){ const n = (a, b) => T(a, b) && +wcAv(T(a, b), 3), c = n('bc', 'then'), s = n('bc', 'after'), d = n('bb', 'then'), e = n('bb', 'after'), has = v => v !== undefined;
+      return `You guessed ${(+g).toFixed(1)}. ` + (has(c) ? `In your tests Britain lost ${c.toFixed(1)} of its four battlecruisers on average.` : 'You did not test battlecruisers with the powder handling of Jutland. Go back and try it.') + (has(c) && has(s) ? ` With safer powder it was ${s.toFixed(1)}.` : '') + (has(d) ? ` Battleships with the old powder handling lost ${d.toFixed(1)}${has(c) ? d > c + .2 ? ', so armor alone did not save them' : d < c - .2 ? ', so their armor helped' : ', about the same' : ''}.` : '') + (has(e) ? ` Battleships with safer powder lost ${e.toFixed(1)}.` : ''); },
+    end:[['They did well at their own job.', 'In December 1914 Invincible and Inflexible were sent to the Falkland Islands, where they ran down and sank Germany’s cruisers Scharnhorst and Gneisenau.'], ['After Jutland the navy changed how it handled powder.', 'Britain also gave later ships more armor on deck. Hood, the last British battlecruiser, had a battleship’s belt. She still blew up in 1941.']],
+    out:'How easily a magazine blows up is a value chosen for this game to fit the losses at Jutland, so the size of the powder’s effect is partly built in. Captains here also keep their distance less cleverly than Fisher hoped.', src:[['The navy’s private report', 'The National Archives, ADM 1/8477/308', 'https://www.nationalarchives.gov.uk/education/resources/jutland-death-sea/source-4/'], ['The losses and the powder', 'Naval Gazing', 'https://www.navalgazing.net/There-Seems-To-Be-Something-Wrong-With-Our-Bloody-Ships-Today'], ['What battlecruisers were for', 'Naval Gazing', 'https://www.navalgazing.net/Battlecruisers-Part-1'], ['Invincible and the Falklands', 'Wikipedia, “Invincible-class battlecruiser”', 'https://en.wikipedia.org/wiki/Invincible-class_battlecruiser']]},
+
+  {id:'W4', t:'Tirpitz’s risk fleet', teach:'Can a small fleet hurt a great one enough to scare it off?', nm:['Britain', 'Germany'], sh:['Britain', 'Germany'], full:['British battle squadron', 'German battle squadron'],
+    cards:[['A fleet meant to frighten', 'Around 1900 Admiral Alfred von Tirpitz persuaded Germany to build a battle fleet. It did not have to beat Britain. It had to be strong enough that beating it would cost Britain too much.'], ['Two thirds', 'A navy office memo of February 1900 gave the figures. Germany’s battle fleet was one third as strong as Britain’s. With the new law it would be two thirds.'], ['Why Britain would hold back', 'Britain guarded an empire with its fleet. If it won in the North Sea but lost too many ships, other powers could take advantage. So, the theory went, it would rather leave Germany alone.']], fig:i => i === 1 ? wcDots([['Britain', 6, '--accent'], ['Germany, 1900', 2, '--amber'], ['Germany, planned', 4, '--amber']]) : '',
+    deb:{h:'A German admiral objected', p:'Admiral Karl Galster argued against the big-ship plan in public. These are the two cases, in our words.', q:'Where would you put the money?', o:['Battleships', 'Submarines'],
+      v:[['Tirpitz', 'Only a battle fleet makes Britain think twice. Small craft cannot win command of the sea, and a power without a fleet is not taken seriously.'], ['Galster', 'We will never catch up in battleships. For the price of one we can build 30 submarines, and they suit our needs better.']],
+      r:c => `${c ? 'Germany chose the other way.' : 'That is what Germany did.'} In 1909 Galster made the submarine case in the newspapers, but the battleships went ahead. In the war it was submarines that came closest to cutting Britain off, while the battle fleet spent most of its time in harbor.`},
+    g:{h:'What would victory cost?', p:() => 'Six British battleships of 1914 meet four German ones: Tirpitz’s two thirds.', table:1, tn:'Conqueror and Thunderer use Iron Duke’s model, and so do Kaiser and Kaiserin with König’s when Germany sends more than four.', l:'Of the six British battleships, Britain will lose on average', min:0, max:6, step:.5, def:1, f:v => (+v).toFixed(1), n:'They start 15 km apart on a clear day and fight for up to two hours.'},
+    L:[{k:'a', h:'German battleships against six British', o:() => [3, 4, 5, 6].map(v => [v, v]), n:v => `${Math.round(v / 6 * 100)}% of the British number.`}, {k:'b', h:'British powder handling', o:() => [['then', 'As in 1914'], ['after', 'After Jutland']], n:v => v === 'after' ? 'The game makes British magazines a third as likely to blow up.' : 'The game’s setting for British ships up to 1916.'}],
+    F:(a, b) => [[...WC_ID, ...wcCls('ironduke', '1914', ['Conqueror', 'Thunderer'])].map(q => [q[0], q[1], q[2], wcPow(b)]), wcCls('konig', '1914', [...WC_KO, 'Kaiser', 'Kaiserin'].slice(0, +a))], o:() => ({range:15000}), at:() => [4, 'then'], sides:['Britain', 'Germany'],
+    ft:g => `You expect Britain to lose ${(+g).toFixed(1)} of its six. Germany brings four.`,
+    lab:(a, b) => `${a} German against 6${b === 'after' ? ', safer powder' : ''}`, st:t => `Sunk on average: Britain ${wcAv(t, 3)} of 6, Germany ${wcAv(t, 4)}`,
+    say(g, T){ const t = T(4, 'then'), u = T(4, 'after'), v = T(6, 'then'); const w = q => { const p = wcPct(q.r); return p[0] - p[2] >= WC_LEVEL ? 'came off better more often' : p[2] - p[0] >= WC_LEVEL ? 'came off worse more often' : 'was about level'; };
+      return `You guessed ${(+g).toFixed(1)}. ` + (t ? `In your tests against four Germans, Britain ${w(t)}, and lost ${wcAv(t, 3)} of its six ships on average.` : 'You did not test four Germans with the powder handling of 1914. Go back and try it.') + (u ? ` With safer powder ${t ? 'it lost' : 'and four Germans, Britain lost'} ${wcAv(u, 3)}.` : '') + (v ? ` Against six Germans Britain ${w(v)} and lost ${wcAv(v, 3)}.` : ''); },
+    end:[['Britain was not frightened off.', 'It built faster instead, and drew closer to France and Russia. In 1914 it blockaded Germany from far away, so the battle near the German coast that the theory counted on never came.'], ['Jutland showed both sides of the theory.', 'Britain lost 14 ships and Germany 11. Yet on the next day 105 British warships were ready to fight again and 40 German ones. The blockade went on.']],
+    out:'A real war would not turn on six ships against four. Britain could replace its losses, other powers did not pounce, and mines, submarines and destroyers are missing here. How easily British magazines blow up is a value chosen for this game.', src:[['The memo of February 1900', 'German History in Documents and Images', 'https://germanhistorydocs.org/en/wilhelmine-germany-and-the-first-world-war-1890-1918/the-risk-fleet-excerpt-from-a-draft-memo-from-the-budget-department-of-the-imperial-naval-office-february-1900.pdf'], ['Galster on submarines, 1909', 'Papers Past, National Library of New Zealand', 'https://paperspast.natlib.govt.nz/newspapers/DOM19090930.2.38'], ['Ships ready after Jutland', 'Royal Museums Greenwich', 'https://www.rmg.co.uk/stories/maritime-history/curatorial/who-won-battle-jutland'], ['The plan and its assumptions', 'Wikipedia, “Tirpitz Plan”', 'https://en.wikipedia.org/wiki/Tirpitz_Plan']]}];
+const WC_STEPS = ['Idea', 'Debate', 'Guess', 'Fight', 'Test', 'History'];
+const wcL = id => WC_LESSONS.find(l => l.id === id);
+
+// ---- setting up and judging a battle ----
+// first: which side is listed first, 0 for P or 1 for Q. The player always commands the first. ai: captains on both sides
+function wcSpec(l, a, b, first, ai){
+  const F = l.F(a, b), o = Object.assign({range:20000, c:[90, 90], v:[18, 18], tr:['regular', 'regular']}, l.o(a, b)), i = first, j = 1 - first;
+  const sc = BAT.customSpec({A:F[i].map(wcShip), B:F[j].map(wcShip), range:o.range, bearing:i ? 180 : 0, courseA:o.c[i], courseB:o.c[j], speedA:o.v[i], speedB:o.v[j], light:'noon', sea:1, vis:25000, limit:o.limit, training:{A:o.tr[i], B:o.tr[j]}, nameA:l.full[i], nameB:l.full[j]});
+  sc.name = `War college: ${l.t}`; [['A', i], ['B', j]].forEach(([s, f]) => sc.sides[s].ships.forEach((x, n) => { x.name = F[f][n][2]; x.key = s + n; if (ai) x.ai = true; }));
+  if (o.hold) sc.events = (ai ? [['A0', i], ['B0', j]] : [['B0', j]]).map(([ship, f]) => ({t:0, ship, fx:'course', v:o.c[f]})); // these lines keep their course
+  return sc;
+}
+const wcSet = () => Object.assign({preset:'standard'}, BAT.LEVELS.standard);
+const wcMake = (l, a, b, first, seed) => BAT.makeBattle(wcSpec(l, a, b, first, true), Object.assign(wcSet(), {rules:BAT.RULES, sight:true}), seed);
+// how hurt she is, 0 to 1: the same figure as shipState in battle.js, which the after-action report shows; a sunk ship counts as 1
+const wcHurt = u => { if (u.sunk || u.sinking || u.dmg.out) return 1; const D = u.dmg; return clamp(Math.max(D.flood / D.floodMax, 0.9 * (1 - Math.max(0, D.hp[0] + D.hp[1] + D.hp[2]) / D.hp0), u.turrets.filter(t => t.ok === 'out').length / Math.max(1, u.turrets.length)), 0, 1); };
+function wcRead(l, S, first){
+  const f = side => { const us = S.ships.filter(u => u.side === side), t = us.reduce((a, u) => a + u.s.standard, 0); return {dmg:us.reduce((a, u) => a + wcHurt(u) * u.s.standard, 0) / t, sunk:us.filter(u => u.sunk || u.sinking).length, hits:us.reduce((a, u) => a + u.st.hits, 0)}; };
+  const a = f('A'), b = f('B'), P = first ? b : a, Q = first ? a : b, g = Q.dmg - P.dmg;
+  return {P, Q, win:l.met === 'hits' ? P.hits >= 1.25 * Q.hits && P.hits > Q.hits ? 0 : Q.hits >= 1.25 * P.hits && Q.hits > P.hits ? 2 : 1 : g >= 0.1 ? 0 : g <= -0.1 ? 2 : 1};
+}
+const wcAdd = (r, x) => { r[x.win]++; [x.P.sunk, x.Q.sunk, x.P.hits, x.Q.hits].forEach((v, i) => { r[3 + i] += v; }); return r; };
+// one unseen battle from start to finish. Odd seeds list the second side first
+function wcFight(id, a, b, seed){ const l = wcL(id), first = seed % 2, S = wcMake(l, a, b, first, seed); while (!S.over && S.tick < 30000){ BAT.simStep(S); S.fx = []; } return wcAdd([0, 0, 0, 0, 0, 0, 0], wcRead(l, S, first)); }
+
+// ---- where the player is, for each lesson; kept in the browser ----
+const wcFresh = l => ({step:0, card:0, guess:null, camp:null, side:0, a:l.L[0].o()[0][0], b:l.L[1].o()[0][0], fight:null, tests:{}});
+const WC = {on:null, at:{}, live:null, run:null}; { const k = LS.get('bsd.warCollege', null); if (k && k.v === 2 && k.at) Object.assign(WC, {on:wcL(k.on) ? k.on : null, at:k.at}); }
+const wcSave = () => LS.set('bsd.warCollege', {v:2, on:WC.on, at:WC.at}), wcMe = id => { const k = id || WC.on; return WC.at[k] || (WC.at[k] = wcFresh(wcL(k))); };
+const wcKey = (a, b) => a + '|' + b, wcCount = m => Object.values(m.tests).filter(t => wcN(t) >= WC_MIN).length, wcOld = (l, key) => (WC_STORED.res[l.id] || {})[key];
+
+// ---- results as bars: P better, even, Q better ----
+function wcBar(l, t, label, sub){ const n = wcN(t), p = wcPct(t.r);
+  return `<div class="wcb"><div class="wct"><span>${label}</span><small>${sub}</small></div><div class="wcs" role="img" aria-label="${label}: ${l.sh[0]} better ${p[0]}%, even ${p[1]}%, ${l.sh[1]} better ${p[2]}%">${n ? p.map((v, i) => v ? `<i class="w${i}" style="flex-grow:${v}">${v >= 9 ? v + '%' : ''}</i>` : '').join('') : ''}</div>${n ? `<p class="wcst">${l.st(t)}</p>` : ''}</div>`; }
+const wcKeyRow = l => `<div class="gkey"><span><i style="background:var(--accent)"></i>${l.sh[0]} better</span><span><i style="background:var(--edge)"></i>Even</span><span><i style="background:var(--amber)"></i>${l.sh[1]} better</span></div>`;
+const wcOrder = l => l.L[1].o().flatMap(([b]) => l.L[0].o().map(([a]) => [a, b]));
+function wcResults(l, m){ const h = wcOrder(l).filter(([a, b]) => m.tests[wcKey(a, b)]).map(([a, b]) => { const t = m.tests[wcKey(a, b)], n = wcN(t); return wcBar(l, t, l.lab(a, b), `${n} ${n === 1 ? 'battle' : 'battles'}${n < WC_MIN ? ', too few to count' : ''}`); }).join(''); return h ? `<figure class="lfig"><figcaption>Your results</figcaption>${h}${wcKeyRow(l)}</figure>` : ''; }
 
 // ---- pages ----
 const wcSeg = (act, list, cur, label) => `<div class="seg" role="group" aria-label="${label}">${list.map(([v, t]) => `<button data-wc="${act}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('')}</div>`;
 const wcBtn = (act, t, pri, dis, v) => `<button class="btn ${pri ? 'pri' : ''}" data-wc="${act}" ${v != null ? `data-v="${v}"` : ''} ${dis ? 'disabled' : ''}>${t}</button>`;
-const wcAble = () => !!(BAT && BAT.customSpec);
+const wcAble = () => !!(BAT && BAT.customSpec), wcMid = id => { const m = WC.at[id]; return !!m && (m.step > 0 || m.card > 0); };
 function wcList(a){
-  const n = WC_LESSONS.filter(l => (a[l.id] || {}).st).length, ready = WC_LESSONS.filter(l => !l.later).length;
-  return `<h2 class="lh">War college</h2><p class="lp">Take one theory about winning a war at sea. Learn it, guess, fight it, then test it over many battles. There is no pass mark. Your own design is left as it is.</p><div class="note">${n} of ${ready} tested</div>`
-    + WC_LESSONS.map(l => { if (l.later) return `<div class="ll"><div class="t">${l.id}. ${l.t}<span>Coming later</span></div><p>${l.teach}</p></div>`; const st = (a[l.id] || {}).st, mid = WC.step > 0 || WC.card > 0;
-      return `<div class="ll"><div class="t">${l.id}. ${l.t}<span class="${st ? 'y' : ''}">${st ? 'Tested' : mid ? WC_STEPS[WC.step] : ''}</span></div><p>${l.teach}</p><div class="row">${wcBtn('open', st && !mid ? 'Do it again' : mid ? 'Go on' : 'Open', !st, !wcAble(), l.id).replace('btn ', 'btn sm ')}</div></div>`; }).join('');
+  const n = WC_LESSONS.filter(l => (a[l.id] || {}).st).length, first = WC_LESSONS.find(l => !(a[l.id] || {}).st);
+  return `<h2 class="lh">War college</h2><p class="lp">Take one theory about winning a war at sea. Learn it, guess, fight it, then test it over many battles. There is no pass mark, and you can take them in any order. Your own design is left as it is.</p><div class="note">${n} of ${WC_LESSONS.length} tested</div>`
+    + WC_LESSONS.map(l => { const st = (a[l.id] || {}).st, mid = wcMid(l.id);
+      return `<div class="ll"><div class="t">${l.id}. ${l.t}<span class="${st ? 'y' : ''}">${st ? 'Tested' : mid ? WC_STEPS[WC.at[l.id].step] : ''}</span></div><p>${l.teach}</p><div class="row">${wcBtn('open', st ? mid && WC.at[l.id].step < 5 ? 'Go on' : 'Do it again' : mid ? 'Go on' : 'Open', l === first, !wcAble(), l.id).replace('btn ', 'btn sm ')}</div></div>`; }).join('');
 }
 function wcPage(){
-  const l = WC_LESSONS.find(q => q.id === WC.on), i = WC.step, nav = (next, ok = true, t = 'Next') => `<div class="lgo">${i || WC.card ? wcBtn('back', 'Back') : ''}${next ? wcBtn('next', t, 1, !ok) : ''}</div>`;
+  const l = wcL(WC.on), m = wcMe(), i = m.step, G = l.g, nav = (ok = true, t = 'Next') => `<div class="lgo">${i || m.card ? wcBtn('back', 'Back') : ''}${wcBtn('next', t, 1, !ok)}</div>`;
   const head = `<div class="wch"><span class="note" style="margin:0">${l.id}. ${l.t}</span><button data-wc="list">All lessons</button></div><ol class="wcp" aria-label="Steps">${WC_STEPS.map((s, k) => `<li class="${k < i ? 'done' : k === i ? 'on' : ''}" ${k === i ? 'aria-current="step"' : ''}><span>${s}</span></li>`).join('')}</ol>`;
-  if (i === 0){ const c = WC_CARDS[WC.card]; return head + `<h2 class="lh">${c[0]}</h2><p class="lp">${c[1]}</p>${wcMap(WC.card)}<div class="note">Card ${WC.card + 1} of ${WC_CARDS.length}</div>` + nav(1); }
-  if (i === 1) return head + `<h2 class="lh">Not every Japanese officer agreed</h2><p class="lp">In the 1920s and 1930s the navy was split. These are the two cases, in our words.</p>
-    <div class="wcv"><div><h3>The treaty faction</h3><p>Japan cannot win a building race with the Western powers. A treaty holds them back as well as us. Sixty percent under a treaty is worth more than what we could afford without one.</p></div><div><h3>The fleet faction</h3><p>Sixty percent is not enough for the battle we must win. The limits have to go. Build larger ships with larger guns, and train harder than anyone.</p></div></div>
-    <h3>Whose side would you take?</h3>${wcSeg('camp', [['treaty', 'Treaty faction'], ['fleet', 'Fleet faction']], WC.camp, 'Whose side would you take?')}
-    ${WC.camp ? `<p class="lsay" role="status">${WC.camp === 'treaty' ? 'You would have lost the argument.' : 'Your side won the argument.'} In 1930 the government signed the London Treaty over the naval staff’s objections, and the quarrel shook the country. By early 1934 the officers who had backed the treaty were being retired or sidelined. The plan you are about to test belonged to the winners.</p>` : ''}` + nav(1, !!WC.camp);
-  if (i === 2) return head + `<h2 class="lh">How much must the US fleet lose on the way?</h2><p class="lp">Here are about half of each battle line of the 1930s. Japan starts with ${wcShare(0)}% of the American tonnage.</p>
-    <table><thead><tr><th></th><th>Ships</th><th class="n">Tons</th></tr></thead><tbody><tr><td>US</td><td>${WC_US.map(s => s[2]).join(', ')}</td><td class="n">${fmt(wcTons(WC_US))}</td></tr><tr><td>Japan</td><td>${WC_JP.map(s => s[2]).join(', ')}</td><td class="n">${fmt(wcTons(WC_JP))}</td></tr></tbody></table><div class="note">Sister ships share one model. Nevada and Oklahoma are as of 1941.</div>
-    <h3><label for="wcG">Before the odds turn in Japan’s favor, the US must lose</label></h3><div class="wcg"><input type="range" id="wcG" min="0" max="50" step="1" value="${WC.guess ?? 20}" style="--hi:${(WC.guess ?? 20) / 50}"><output id="wcGo" for="wcG">${WC.guess ?? 20}%</output></div><div class="note">Japan’s planners counted on about 20%, before the night attack.</div>` + nav(1, true, 'That is my guess');
-  if (i === 3){ const k = wcNear(WC.guess), F = WC.fight;
-    return head + `<h2 class="lh">Fight it once</h2><p class="lp">You guessed ${WC.guess}%, so ${wcFleet(k).length} of the 9 American battleships arrive${WC_LOST[k].length ? `. ${WC_LOST[k].join(', ').replace(/, (?=[^,]*$)/, ' and ')} ${WC_LOST[k].length > 1 ? 'are' : 'is'} gone` : ''}. It is a clear noon with 20 km between the lines. You drive one ship and your captains run the rest.</p>
-    <h3>Your side</h3>${wcSeg('side', [['US', 'Blue: US'], ['JP', 'Orange: Japan']], WC.side, 'Your side')}
-    ${F ? `<div class="lmsg" role="status"><p><b>${F.done ? ['The US came off better.', 'Neither side came off clearly better.', 'Japan came off better.'][F.win] : 'You left before the battle was over.'}</b></p>${F.done ? `<p>US fleet ${Math.round(F.US.dmg * 100)}% damaged, ${F.US.sunk} sunk. Japan’s ${Math.round(F.JP.dmg * 100)}% damaged, ${F.JP.sunk} sunk.</p><p>One battle is mostly luck. That is why the next step fights a great many.</p>` : ''}</div>` : ''}
-    <div class="lgo">${wcBtn('back', 'Back')}${wcBtn('fight', F ? 'Fight again' : 'Start the battle', !F, !R.gl)}${wcBtn('next', F ? 'Next' : 'Skip the battle', !!F)}</div><div class="note">A battle runs up to two hours. Speeds go up to 30×, and “End battle” in the menu stops it early.</div>`; }
-  if (i === 4){ const key = wcKey(WC.k, WC.crew), n = wcTried(), run = WC.run, st = WC_STORED.res[key], fresh = WC_STORED.rules === BAT.RULES;
-    return head + `<h2 class="lh">Now test it</h2><p class="lp">Captains fight on both sides, out of sight. Change one thing at a time and compare.</p>
-    <h3>US losses on the way</h3>${wcSeg('k', [0, 1, 2, 3].map(k => [k, wcLoss(k) + '%']), WC.k, 'US losses on the way')}<div class="note">${wcFleet(WC.k).length} American battleships against 5. Japan has ${wcShare(WC.k)}% of the tonnage.</div>
-    <h3>Crews</h3>${wcSeg('crew', WC_CREW.map(c => [c[0], c[1]]), WC.crew, 'Crews')}
-    <div id="wcRun">${run ? wcRunHTML() : `<div class="lgo">${st ? wcBtn('stored', `Show ${WC_STORED.n} stored battles`, fresh) : ''}${wcBtn('run', 'Fight 100 new ones', !st || !fresh)}</div>${st && !fresh ? '<div class="note">The stored battles were fought under older battle rules.</div>' : ''}`}</div>
-    ${wcResults()}<div class="note">A side comes off better when its fleet is at least 10 points less damaged, by tonnage.</div>` + `<div class="lgo">${wcBtn('back', 'Back')}${wcBtn('next', 'Next', n > 1, n < 2)}</div>${n < 2 ? `<div class="note">Try ${n ? 'one more setting' : 'two settings'} to go on.</div>` : ''}`; }
-  return head + wcEnd() + `<div class="lgo">${wcBtn('back', 'Back')}${wcBtn('list', 'All lessons', 1)}${wcBtn('again', 'Start over')}</div>`;
+  if (i === 0){ const c = l.cards[m.card]; return head + `<h2 class="lh">${c[0]}</h2><p class="lp">${c[1]}</p>${l.fig(m.card)}<div class="note">Card ${m.card + 1} of ${l.cards.length}</div>` + nav(); }
+  if (i === 1){ const D = l.deb; return head + `<h2 class="lh">${D.h}</h2><p class="lp">${D.p}</p><div class="wcv">${D.v.map(([h, p]) => `<div><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+    <h3>${D.q}</h3>${wcSeg('camp', D.o.map((t, k) => [k, t]), m.camp, D.q)}${m.camp != null ? `<p class="lsay" role="status">${D.r(+m.camp)}</p>` : ''}` + nav(m.camp != null); }
+  if (i === 2){ const v = m.guess ?? G.def, F = l.F(...l.at(v)), F0 = l.id === 'W1' ? [WC_US, WC_JP] : F;
+    return head + `<h2 class="lh">${G.h}</h2><p class="lp">${G.p()}</p>${G.table ? `<table><thead><tr><th></th><th>Ships</th><th class="n">Tons</th></tr></thead><tbody>${F0.map((f, k) => `<tr><td>${l.sh[k]}</td><td>${f.map(q => q[2]).join(', ')}</td><td class="n">${fmt(wcTons(f))}</td></tr>`).join('')}</tbody></table>${G.tn ? `<div class="note">${G.tn}</div>` : ''}` : ''}
+    <h3><label for="wcG">${G.l}</label></h3><div class="wcg"><input type="range" id="wcG" min="${G.min}" max="${G.max}" step="${G.step}" value="${v}" style="--hi:${(v - G.min) / (G.max - G.min)}"><output id="wcGo" for="wcG">${G.f(v)}</output></div><div class="note">${G.n}</div>` + nav(true, 'That is my guess'); }
+  if (i === 3){ const F = m.fight, sd = k => `${Math.round(F[k].dmg * 100)}% damaged, ${F[k].sunk} sunk, ${F[k].hits} hits scored`;
+    return head + `<h2 class="lh">Fight it once</h2><p class="lp">${l.ft(m.guess)} You drive one ship and your captains run the rest.</p>${l.sides ? `<h3>Your side</h3>${wcSeg('side', l.sides.map((t, k) => [k, t]), m.side, 'Your side')}` : ''}
+    ${F ? `<div class="lmsg" role="status"><p><b>${F.done ? [`${l.nm[0]} came off better.`, 'Neither side came off clearly better.', `${l.nm[1]} came off better.`][F.win] : 'You left before the battle was over.'}</b></p>${F.done ? `<p>${l.sh[0]}: ${sd('P')}.<br>${l.sh[1]}: ${sd('Q')}.</p><p>One battle is mostly luck. That is why the next step fights a great many.</p>` : ''}</div>` : ''}
+    <div class="lgo">${wcBtn('back', 'Back')}${wcBtn('fight', F ? 'Fight again' : 'Start the battle', !F, !R.gl)}${wcBtn('next', F ? 'Next' : 'Skip the battle', !!F)}</div><div class="note">Speeds go up to 30×, and “End battle” in the menu stops it early.</div>`; }
+  if (i === 4){ const n = wcCount(m), st = wcOld(l, wcKey(m.a, m.b)), fresh = WC_STORED.rules === BAT.RULES;
+    return head + `<h2 class="lh">Now test it</h2><p class="lp">Captains fight on both sides, out of sight. Change one thing at a time and compare.</p>${l.L.map(L => `<h3>${L.h}</h3>${wcSeg(L.k, L.o(), m[L.k], L.h)}${L.n ? `<div class="note">${L.n(m[L.k])}</div>` : ''}`).join('')}
+    <div id="wcRun" class="wcf">${WC.run ? wcRunHTML() : `<div class="lgo">${st ? wcBtn('stored', `Show ${WC_STORED.n} stored battles`, fresh) : ''}${wcBtn('run', 'Fight 100 new ones', !st || !fresh)}</div>${st && !fresh ? '<div class="note">The stored battles were fought under older battle rules.</div>' : ''}`}</div>
+    ${wcResults(l, m)}<div class="note">${l.met === 'hits' ? 'A line comes off better when it scores at least a quarter more hits than it takes.' : 'A side comes off better when its fleet is at least 10 points less damaged, by tonnage.'}</div><div class="lgo">${wcBtn('back', 'Back')}${wcBtn('next', 'Next', n > 1, n < 2)}</div>${n < 2 ? `<div class="note">Try ${n ? 'one more setting' : 'two settings'} to go on.</div>` : ''}`; }
+  const T = (a, b) => { const t = m.tests[wcKey(a, b)]; return wcN(t) >= WC_MIN ? t : undefined; }, nx = WC_LESSONS.find(q => !(acad()[q.id] || {}).st);
+  return head + `<h2 class="lh">What happened</h2><p class="lsay">${l.say(m.guess, T)}</p>${wcResults(l, m)}${l.end.map(([h, p]) => `<p class="lsay"><b>${h}</b> ${p}</p>`).join('')}
+    <h3>What this test leaves out</h3><p>${l.out} So this shows what holds in this game’s rules, not what would have happened.</p>
+    <details class="wcq"><summary>Sources</summary><ul>${l.src.map(([t, b, u]) => `<li>${t}: <a href="${u}" target="_blank" rel="noopener">${b}</a></li>`).join('')}</ul></details>
+    <div class="lgo">${wcBtn('back', 'Back')}${nx ? wcBtn('open', `Next: ${nx.t}`, 1, false, nx.id) : ''}${wcBtn('list', 'All lessons', !nx)}${wcBtn('again', 'Start over')}</div>`;
 }
-// what the tests with even crews say. Fewer than 15 points apart counts as level: 100 battles can swing that far by chance
-function wcTurn(){ const o = [0, 1, 2, 3].filter(k => wcN(WC.tests[k + 'even']) >= WC_MIN), d = k => { const p = wcPct(WC.tests[k + 'even'].r); return p[2] - p[0]; }; return {o, j:o.find(k => d(k) >= 15), lev:o.filter(k => Math.abs(d(k)) < 15)}; }
-function wcEnd(){
-  const {o, j, lev} = wcTurn(), L = l => l.map(k => wcLoss(k) + '%').join(' and ');
-  const say = !o.length ? 'You tested only with elite Japanese crews, so there is no plain answer to set beside your guess.' : `You guessed ${WC.guess}%. ` + (lev.length ? `In your tests the two sides were about level with ${L(lev)} of the US fleet gone` + (j === undefined ? '.' : `, and Japan was clearly ahead at ${wcLoss(j)}%.`) : j === undefined ? `In your tests the US stayed ahead, even with ${wcLoss(o[o.length - 1])}% of its fleet gone.` : `In your tests Japan was clearly ahead once ${wcLoss(j)}% of the US fleet was gone.`) + (j === undefined && !o.includes(3) ? ' Go back and try heavier losses.' : '');
-  return `<h2 class="lh">What happened</h2><p class="lsay">${say}</p>${wcResults()}
-    <p class="lsay"><b>The battle never came.</b> The planned losses on the crossing were never inflicted. Four Japanese carriers were lost at Midway in June 1942, and carriers took the battleships’ place in the plans. The United States chose a long war and built a new fleet. Japan could not.</p>
-    <p class="lsay"><b>The Americans played it too.</b> In a Naval War College game of 1933, Blue crossed the Pacific under two massed night torpedo attacks. Three of its battleships were sunk or slowed below 10 knots. The report doubted that such a rush across the ocean was wise.</p>
-    <h3>What this test leaves out</h3><p>Submarines and aircraft are only a number of missing ships here. The night torpedo attack is missing altogether, and so are damage from earlier fights, fuel and the weather. So this shows what holds in this game’s rules, not what would have happened.</p>
-    <details class="wcq"><summary>Sources</summary><ul>${WC_SRC.map(([a, b, u]) => `<li>${a}: <a href="${u}" target="_blank" rel="noopener">${b}</a></li>`).join('')}</ul></details>`;
-}
-const wcRunHTML = () => { const q = WC.run, n = q.r[0] + q.r[1] + q.r[2]; return `<div class="lfig">${wcBar(q.r, wcLabel(q.key), `${n} of ${q.n} battles`)}${wcKeyRow}</div>${n && n < WC_MIN ? `<div class="note">At least ${WC_MIN} battles count as a test.</div>` : ''}<div class="lgo">${wcBtn('stop', n ? 'Stop here' : 'Cancel')}</div>`; };
+const wcRunHTML = () => { const q = WC.run, n = wcN(q); return `<div class="lfig">${wcBar(q.l, q, q.l.lab(q.a, q.b), `${n} of ${q.n} battles`)}${wcKeyRow(q.l)}</div>${n && n < WC_MIN ? `<div class="note">At least ${WC_MIN} battles count as a test.</div>` : ''}<div class="lgo">${wcBtn('stop', n ? 'Stop here' : 'Cancel')}</div>`; };
 
 // ---- the unseen battles: a slice at a time, so the page stays usable ----
-function wcRunStart(k, crew, n){
-  const q = WC.run = {key:wcKey(k, crew), k, crew, n, r:[0, 0, 0], seed:(Math.random() * 2147483648) >>> 0, S:null, first:null};
+function wcRunStart(n){
+  const m = wcMe(), q = WC.run = {l:wcL(WC.on), a:m.a, b:m.b, n, r:[0, 0, 0, 0, 0, 0, 0], seed:(Math.random() * 2147483648) >>> 0, S:null, first:0};
   let end = performance.now(); const go = () => { if (WC.run !== q) return; const t = performance.now(), for_ = clamp(t - end, 30, 400); let got = false; // on a slow picture the slices grow, so the drawing never takes more than about half the time
     try { while (performance.now() - t < for_){
-      if (!q.S){ q.first = q.seed % 2 ? 'JP' : 'US'; q.S = wcMake(k, crew, q.first, q.seed); }
-      BAT.simStep(q.S); q.S.fx = []; if (q.S.over || q.S.tick >= 30000){ q.r[wcRead(q.S, q.first).win]++; q.S = null; q.seed = (q.seed + 1) >>> 0; got = true; if (q.r[0] + q.r[1] + q.r[2] >= q.n) return wcRunEnd(); }
+      if (!q.S){ q.first = q.seed % 2; q.S = wcMake(q.l, q.a, q.b, q.first, q.seed); }
+      BAT.simStep(q.S); q.S.fx = []; if (q.S.over || q.S.tick >= 30000){ wcAdd(q.r, wcRead(q.l, q.S, q.first)); q.S = null; q.seed = (q.seed + 1) >>> 0; got = true; if (wcN(q) >= q.n) return wcRunEnd(); }
     } } catch(err){ console.error(err); return wcRunEnd(); }
-    if (got && $('#wcRun') && WC.step === 4){ const b = $('#wcRun').contains(document.activeElement); $('#wcRun').innerHTML = wcRunHTML(); if (b) $('#wcRun [data-wc]').focus({preventScroll:true}); }
+    if (got && $('#wcRun') && WC.on){ const b = $('#wcRun').contains(document.activeElement); $('#wcRun').innerHTML = wcRunHTML(); if (b) $('#wcRun [data-wc]').focus({preventScroll:true}); }
     end = performance.now(); setTimeout(go, 0); };
   renderTab(); setTimeout(go, 0);
 }
-function wcRunEnd(){ const q = WC.run; WC.run = null; if (q && wcN(q) && (wcN(q) >= WC_MIN || wcN(WC.tests[q.key]) < WC_MIN)){ WC.tests[q.key] = {r:q.r, rules:BAT.RULES}; wcSave(); } if (ST.tab === 'learn' && !BT.active) renderTab(); }
+function wcRunEnd(){ const q = WC.run; WC.run = null; if (!q) return; const T = wcMe(q.l.id).tests, k = wcKey(q.a, q.b); if (wcN(q) && (wcN(q) >= WC_MIN || wcN(T[k]) < WC_MIN)){ T[k] = {r:q.r, rules:BAT.RULES}; wcSave(); } if (ST.tab === 'learn' && !BT.active) renderTab(); }
 
 // ---- the one battle ----
 function wcBattle(){
-  if (WC.run) wcRunEnd(); const k = wcNear(WC.guess); WC.fight = null; wcSave(); BAT.enterBattle();
-  BAT.startBattle(wcSpec(k, 'even', WC.side), wcSet(), (Math.random() * 4294967296) >>> 0); WC.live = {S:BT.S, first:WC.side, k, done:false};
+  if (WC.run) wcRunEnd(); const l = wcL(WC.on), m = wcMe(), first = l.sides ? +m.side : 0; m.fight = null; wcSave(); BAT.enterBattle();
+  BAT.startBattle(wcSpec(l, ...l.at(m.guess), first), wcSet(), (Math.random() * 4294967296) >>> 0); WC.live = {S:BT.S, first, l, done:false};
 }
 function wcTick(){ // notes how the battle ends, puts a way back on the report, and brings the lesson back when the battle view closes
-  const L = WC.live; if (!L) return;
-  if (L.S.over && !L.done){ L.done = true; WC.fight = Object.assign(wcRead(L.S, L.first), {done:true}); wcSave(); }
+  const L = WC.live; if (!L) return; const m = wcMe(L.l.id);
+  if (L.S.over && !L.done){ L.done = true; m.fight = Object.assign(wcRead(L.l, L.S, L.first), {done:true}); wcSave(); }
   if (BT.active && BT.ui === 'aar' && BT.S === L.S && !$('#wcBack')){ const d = document.createElement('div'); d.className = 'lgo'; d.style.margin = '0 0 20px'; d.innerHTML = '<button class="btn pri" id="wcBack">Back to the lesson</button>'; $('#bbody').prepend(d); $('#wcBack').onclick = () => BAT.leaveBattle(); }
-  if (!BT.active){ WC.live = null; if (!WC.fight) WC.fight = {done:false}; wcSave(); if (HM.on) return; ST.tab = 'learn'; LN.school = 'W'; renderAll(); dOpen(true); $('#tabbody').scrollTop = 0; }
+  if (!BT.active){ WC.live = null; if (!m.fight) m.fight = {done:false}; wcSave(); if (HM.on) return; ST.tab = 'learn'; LN.school = 'W'; renderAll(); dOpen(true); $('#tabbody').scrollTop = 0; }
   else if (BT.S && BT.S !== L.S && !BT.replay) WC.live = null; // the player went on to a battle of his own
 }
 function wcAct(b){
   const a = b.dataset.wc, v = b.dataset.v, top = () => { wcSave(); renderTab(); $('#tabbody').scrollTop = 0; gunTop('#tabbody', $('#tabs').offsetHeight); }, stay = () => { wcSave(); const y = $('#tabbody').scrollTop; renderTab(); $('#tabbody').scrollTop = y; const e = $(`#tabbody [data-wc="${a}"]${v != null ? `[data-v="${v}"]` : ''}`); if (e) e.focus({preventScroll:true}); };
-  if (a === 'open'){ const p = acad()[v]; if (WC.step === 5 || p && p.st && !WC.step && !WC.card) wcClear(); WC.on = v; return top(); }
-  if (a === 'list'){ if (WC.run) wcRunEnd(); WC.on = null; return top(); }
-  if (a === 'again'){ wcClear(); return top(); }
-  if (a === 'back'){ if (WC.run) wcRunEnd(); if (WC.step === 0) WC.card--; else WC.step--; return top(); }
-  if (a === 'next'){ if (WC.run) wcRunEnd(); if (WC.step === 0 && WC.card < WC_CARDS.length - 1) WC.card++; else { if (WC.step === 2) WC.guess = WC.guess ?? 20; WC.step++; } if (WC.step === 5){ const c = acad(); c[WC.on] = {st:'pass'}; LS.set('bsd.academy', c); } return top(); }
-  if (a === 'camp') WC.camp = v; else if (a === 'side') WC.side = v; else if (a === 'k' || a === 'crew'){ if (WC.run) wcRunEnd(); WC[a] = a === 'k' ? +v : v; }
+  if (WC.run && a !== 'run') wcRunEnd();
+  if (a === 'open'){ WC.on = v; if (wcMe().step === 5) WC.at[v] = wcFresh(wcL(v)); return top(); }
+  if (a === 'list'){ WC.on = null; return top(); }
+  const l = wcL(WC.on), m = wcMe();
+  if (a === 'again'){ WC.at[l.id] = wcFresh(l); return top(); }
+  if (a === 'back'){ if (m.step === 0) m.card--; else m.step--; return top(); }
+  if (a === 'next'){ if (m.step === 0 && m.card < l.cards.length - 1) m.card++; else { if (m.step === 2) m.guess = m.guess ?? l.g.def; m.step++; } if (m.step === 5){ const c = acad(); c[l.id] = {st:'pass'}; LS.set('bsd.academy', c); } return top(); }
+  if (a === 'camp' || a === 'side') m[a] = +v; else if (a === 'a' || a === 'b') m[a] = typeof l.L[a === 'a' ? 0 : 1].o()[0][0] === 'number' ? +v : v;
   else if (a === 'fight') return wcBattle();
-  else if (a === 'stored'){ const key = wcKey(WC.k, WC.crew); WC.tests[key] = {r:WC_STORED.res[key].slice(), rules:WC_STORED.rules}; }
-  else if (a === 'run') return wcRunStart(WC.k, WC.crew, 100);
-  else if (a === 'stop') return wcRunEnd();
+  else if (a === 'stored'){ const k = wcKey(m.a, m.b); m.tests[k] = {r:wcOld(l, k).slice(), rules:WC_STORED.rules}; }
+  else if (a === 'run') return wcRunStart(100);
   stay();
 }
-function wcClear(){ Object.assign(WC, {step:0, card:0, guess:null, camp:null, side:'US', k:0, crew:'even', fight:null, tests:{}}); }
 function wireWarCollege(){
   $('#tabbody').addEventListener('click', e => { const b = e.target.closest('[data-wc]'); if (b && !b.disabled) wcAct(b); });
-  $('#tabbody').addEventListener('input', e => { if (e.target.id !== 'wcG') return; WC.guess = +e.target.value; $('#wcGo').textContent = WC.guess + '%'; e.target.style.setProperty('--hi', WC.guess / 50); wcSave(); });
+  $('#tabbody').addEventListener('input', e => { if (e.target.id !== 'wcG') return; const G = wcL(WC.on).g, m = wcMe(); m.guess = +e.target.value; $('#wcGo').textContent = G.f(m.guess); e.target.style.setProperty('--hi', (m.guess - G.min) / (G.max - G.min)); wcSave(); });
   setInterval(wcTick, 200);
 }
 
@@ -20190,7 +20265,7 @@ function homeDraw(dt, W, H, P, VP, shipM, TMs, RL){
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindVertexArray(null);
 }
 function homeText(){
-  const a = LS.get('bsd.academy', {}) || {}, all = [...LESSONS, ...GUNNERY, ...WC_LESSONS.filter(l => !l.later)], n = all.filter(l => a[l.id] && a[l.id].st).length, d = HM.own ? HM.own.d : ST.d;
+  const a = LS.get('bsd.academy', {}) || {}, all = [...LESSONS, ...GUNNERY, ...WC_LESSONS], n = all.filter(l => a[l.id] && a[l.id].st).length, d = HM.own ? HM.own.d : ST.d;
   $('#hShips').textContent = `New design, or refit one of ${TEMPLATES.length} ships`; $('#hLes').textContent = n ? `${n} of ${all.length} passed` : `${all.length} lessons in design, gunnery and war gaming`;
   $('#hGo').hidden = !LS.get('bsd.current', null) && !HM.seen; $('#hGo').style.display = $('#hGo').hidden ? 'none' : ''; $('#hGoT').textContent = d.meta.name.includes(String(d.year)) ? d.meta.name : `${d.meta.name}, ${d.year}`;
 }
@@ -20274,7 +20349,7 @@ function boot(){
   wireHome(); if (ok && !LN.on && (!navigator.webdriver || location.hash === '#home')){ homeShow(true); requestAnimationFrame(frame); } // the player's own ship is built when the home screen closes. Test browsers go straight to the designer unless the address ends in #home
   else { renderAll(); if (ok){ rebuild(); camPreset('overview'); CAM.goal = null; Object.assign(CAM, {yaw:0.65, pitch:0.28, dist:ST.d.hull.L * 1.15, pitch:0.24}); requestAnimationFrame(frame); } }
   gunResume();
-  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcRunStart, wcLoss, wcShare, GUNNERY, GL, gunSpec, gunSet, gunStudy, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
+  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, GUNNERY, GL, gunSpec, gunSet, gunStudy, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
     step(n, dt){ SC.manual = true; SC.fakeT = Math.max(SC.fakeT || 0, lastT); for (let i = 0; i < n; i++){ SC.fakeT = (SC.fakeT || 1000) + dt * 1000; render(SC.fakeT); } R.gl.finish(); }};
 }
 // ---------- Shipyard scenes. Built on first use, once Three.js is in. Shares its source with the two animation pages. ----------
