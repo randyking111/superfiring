@@ -8,6 +8,7 @@
 | `game/battle.js` | Battles |
 | `game/sound.js` | Battle sounds |
 | `tests/check_ships.py` | Builds every dated ship and reports any that changed |
+| `tests/check_battles.py` | Fights and replays 38 fixed battles and reports any that end differently |
 
 ## Master copy
 **`main` is the master copy of the game** since 24 December 2026. It started from the last drawing-office version, 1798154615-0936 (5:23 pm Central).
@@ -20,7 +21,8 @@
 ## Check a change
     pip install playwright && playwright install chromium
     python3 tests/check_ships.py
+    python3 tests/check_battles.py
 
 If a ship was meant to change, run it again with `--update` and commit `tests/ships.json` with the change.
 
-This test covers ship models and figures. It does not replay battles yet.
+The checks don't cover crew drills, hull holes or frame rate. A battle that ends differently means a change reached the battle rules or a ship's figures: that needs Randy's word.
