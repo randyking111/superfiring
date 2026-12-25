@@ -17449,7 +17449,7 @@ function fgPts(){ const P = [], bays = [[105.1, .0072, .0068, 6.68], [97, .0115,
   for (const p of FG_WALL) if (!bays.some(b => p[0] > b.lo - 1e-4 && p[0] < b.hi + 1e-4)) P.push(p); for (const b of bays) P.push(...b.q); return P.sort((a, b) => a[0] - b[0]); }
 const FG_PTS = fgPts();
 const FG_HULL = {plan:FG_EDGE.map(([f, z]) => [f, z / 14.5]), wlk:FG_WL, flare:0.2, bow:'set', rk0:-0.4, rk:0, uk:-0.12, kr:0.6, ymdStem:[[0, 0], [2, -.27], [4.5, -.65], [7, -1.05]], capN:true, sr:0.02, sr0:0.35, jack:5.6, anch:0, pipe:0, noBelt:true, scut:[], dk:FG_DK, fc:{y:FG_UD, pts:FG_PTS, sc:[]}};
-const FG_ROOF = hex('#33383b'), FG_RING = hex('#dddcd2'), FG_RING2 = hex('#8b8d88'), FG_FRAME = hex('#5d6466'), FG_PALE = hex('#d9dbd5'), FG_CAP = hex('#26292b'), FG_BOAT = hex('#3a3f41'), FG_COVER = hex('#4d4d46'), FG_TILT = hex('#8b8879');
+const FG_ROOF = hex('#33383b'), FG_RING = hex('#dddcd2'), FG_RING2 = hex('#6b6e6a'), FG_FRAME = hex('#5d6466'), FG_PALE = hex('#d9dbd5'), FG_CAP = hex('#26292b'), FG_BOAT = hex('#3a3f41'), FG_COVER = hex('#4d4d46'), FG_TILT = hex('#8b8879');
 // 30.5 cm gunhouse, Drh. L. C/09: upright sides, rear plate slightly rounded, front a half cylinder; the roof is flat to a knuckle ahead of the pivot and falls from there to the guns
 function fgGunhouse(b, o){ const T = 'turret', R = o.d && o.d.year >= 1917 ? FG_ROOF : 'turret', H = 2.25, W = 3.97, XK = 1.1, N = 14, TM = 1.372, top = x => x > XK ? H - 0.273 * (x - XK) : H, lo = t => [0.08 + 4.05 * Math.cos(t), 0, W * Math.sin(t) / Math.sin(TM)], hi = t => { const x = 0.08 + 3.92 * Math.cos(t); return [x, top(x), W * Math.sin(t) / Math.sin(TM)]; };
   for (const s of [1, -1]){ const m = p => [p[0], p[1], p[2] * s], e0 = lo(TM), e1 = hi(TM), S = [[-5.3, W], [-6.25, 2.3], [-6.64, 0]];
