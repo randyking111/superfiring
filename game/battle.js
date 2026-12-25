@@ -3019,7 +3019,7 @@ function battleCamera(a, t){
       BT.cin.u = fl.length ? fl[BT.cin.i % fl.length].id : -1; CAM.yaw = Math.random() * 6.28; CAM.pitch = 0.05 + Math.random() * 0.25; CAM.dist = 260 + Math.random() * 700; }
     if (S.ships[BT.cin.u]) focus = S.ships[BT.cin.u]; CAM.yaw += 0.0015;
   }
-  if (!fpos && focus){ const p = poseOf(focus); fpos = [p.x, p.y, focus.fort ? focus.fort.z + 5 : 0]; BT.focusId = focus.id; } else if (!fpos) fpos = [0, 0, 0];
+  if (!fpos && focus){ const p = poseOf(focus); fpos = [p.x, p.y, focus.fort ? focus.fort.z + 5 : focus.eyeZ || 0]; BT.focusId = focus.id; } else if (!fpos) fpos = [0, 0, 0];
   BT.F = [fpos[0], fpos[1]];
   if (mode === 'bridge' && sel){
     const p = poseOf(sel); return bridgeEye(sel, p, shipMatrix(sel, p, t), poseOf, t);
