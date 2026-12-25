@@ -256,6 +256,13 @@ const fmtClock = (start, t) => { const [h, m] = (start || '12:00').split(':').ma
 // 2 light cruiser, 3 destroyer. Sources and unchecked figures: claude/screens-research.md.
 //   std, norm: tons (metric); kn: speed; hp: structure on the battle's damage scale; gap: shortest time between salvos (s)
 // torp: type in TORPS, tubes and torpedoes carried, how many fired in one attack; beam:true = half the tubes each side
+// Ajax and Achilles were sisters: only their 4-inch guns differ here
+const LEANDER = (label, sec, aa) => ({cls:2, label, std:7270, norm:8300, kn:32.5, GM:1.2, hp:4, rof:6, gap:10, aa, fa:0.15, fb:0.83,
+    gun:{cal:6, kg:45.4, mv:890, year:1930, drag:1.2, nation:'UK', label:'6-inch Mk XXIII'}, sec:Object.assign({v:'sm_uk4c', nation:'UK', cal:4, count:4}, sec),
+    d:{year:1939, buildYear:1935, nation:'UK', hull:{L:169.1, B:17.1, T:5.7, F:4.3, cb:0.52, build:'light', bulge:0, sheer:1.5}, mach:{boiler:'oil', engine:'turb_g', shp:72000, shafts:4, fuel:1730},
+      main:{gun:'sm_uk6', n:2, elev:60, rounds:200, turrets:[tur(0.175,0,1), tur(0.24,1,1), tur(0.735,1,-1), tur(0.80,0,-1)]}, armor:{scheme:'inc', belt:76, beltH:3, upper:0, deck:32, turret:25, barbette:25, ct:25},
+      fc:{level:'fc2', rf:12}, radar:[], deck:{fore:'pole', main:'pole', bridge:'b1927', funnels:1, gap:12, bridgeF:0.335, foreF:0.39, funnelF:0.455, mainF:0.655, boats:6, lights:4}, look:{camo:'uk_507c', deck:'teak'}},
+    torp:{type:'uk_mk9', n:8, salvo:4, beam:true}, look:{bow:4.5, fcl:[0.56,2.4], teak:1, twin:[6.6,5.2,2.3,7.6,1.07], tiers:[[0.33,20,9,2.6],[0.325,11,8.5,8.2],[0.53,38,8,2.4],[0.655,10,7,7]], funnels:[[0.455,3.9,14,1.5]], masts:[[0.39,38],[0.655,30]], singles:[[0.50,6.0],[0.535,6.0]], cat:[0.565,8], tubes:[[0.60,4,6.4]]}});
 const SMALL = {
   prinz_eugen:{model:'prinz', cls:1, label:'Prinz Eugen (heavy cruiser)', std:16257, norm:16970, kn:32, GM:1.9, hp:8, rof:4, gap:16, aa:40, fa:0.13, fb:0.87,
     gun:{cal:8, kg:122, mv:925, year:1937, nation:'DE', label:'20.3 cm SK C/34'}, sec:{v:'sm_de105', nation:'DE', label:'10.5 cm SK C/33 twin', year:1935, cal:4.1, kind:'twin', aa:4, count:6},
@@ -263,6 +270,21 @@ const SMALL = {
       main:{gun:'sm_de203', n:2, elev:37, rounds:140, turrets:[tur(0.175,0,1), tur(0.245,1,1), tur(0.735,1,-1), tur(0.805,0,-1)]}, armor:{scheme:'inc', belt:83, beltH:3.8, upper:0, deck:32, turret:159, barbette:80, ct:150},
       fc:{level:'fc3', rf:23}, radar:['de23'], deck:{fore:'tower', main:'pole', bridge:'b1940', funnels:1, gap:12, bridgeF:0.31, foreF:0.34, funnelF:0.47, mainF:0.62, boats:4, lights:4}, look:{camo:'de_km', deck:'teak'}},
     torp:{type:'de_g7a', n:12, salvo:6, beam:true}, look:{bow:9, tiers:[[0.36,40,14,3.2],[0.335,20,12,6.2],[0.325,12,9,10.5],[0.62,34,12,3.2],[0.60,14,9,6]], tower:[0.33,4.2,22], funnels:[[0.47,4.4,15,1.5]], masts:[[0.40,30],[0.60,24]], mounts:[[0.40,8.6],[0.47,9],[0.58,8.6]], tubes:[[0.43,3,9.0],[0.55,3,9.0]]}},
+  // River Plate, 13 December 1939. Sources, conflicts and estimates: claude/research-graf-spee.md. GM, hp, armor as one figure and the shapes of the British ships are estimates.
+  graf_spee:{model:'gspee', cls:1, label:'Admiral Graf Spee (armored ship)', std:12540, norm:14890, kn:28, GM:1.5, hp:7.1, rof:2.5, gap:20, aa:20, fa:0.2, fb:0.77,
+    gun:{cal:11.14, kg:300, mv:910, year:1930, drag:1.145, nation:'DE', label:'28 cm SK C/28'}, sec:{v:'sm_de15', nation:'DE', label:'15 cm SK C/28 single', year:1934, cal:5.87, kind:'single', aa:0, count:8},
+    d:{year:1939, buildYear:1936, nation:'DE', hull:{L:186, B:21.65, T:6.4, F:5.65, cb:0.55, build:'light', bulge:0, sheer:1.7}, mach:{boiler:'hn_none', engine:'hn_diesel', shp:54000, shafts:2, fuel:2500},
+      main:{gun:'sm_de28', n:3, elev:40, rounds:100, turrets:[tur(0.233,0,1), tur(0.739,0,-1)]}, armor:{scheme:'inc', belt:100, beltH:3.8, upper:0, deck:40, turret:140, barbette:125, ct:150},
+      fc:{level:'fc3', rf:34}, radar:[], deck:{fore:'tower', main:'pole', bridge:'b1940', funnels:1, gap:12, bridgeF:0.36, foreF:0.41, funnelF:0.478, mainF:0.4985, boats:6, lights:5}, look:{camo:'de_km', deck:'teak'}},
+    torp:{type:'de_g7a', n:8, salvo:4, beam:true}, look:{bow:2, tiers:[[0.31,28,9,3.6],[0.36,8,9,8]], tower:[0.385,5,22], funnels:[[0.478,3,15,1.5]], masts:[[0.4985,28]], mounts:[], tubes:[[0.88,4,3.9]]}},
+  exeter:{cls:1, label:'HMS Exeter (heavy cruiser)', std:8524, norm:9500, kn:32, GM:1.2, hp:4.6, rof:3.5, gap:17, aa:5, fa:0.17, fb:0.83,
+    gun:{cal:8, kg:116.1, mv:855, year:1927, drag:1.2, nation:'UK', label:'8-inch Mk VIII'}, sec:{v:'sm_uk4v', nation:'UK', label:'4-inch Mk V single', year:1914, cal:4, kind:'single', aa:2, count:4},
+    d:{year:1939, buildYear:1931, nation:'UK', hull:{L:175.3, B:17.7, T:5.8, F:4.7, cb:0.52, build:'light', bulge:0, sheer:1.4}, mach:{boiler:'oil', engine:'turb_g', shp:80000, shafts:4, fuel:1900},
+      main:{gun:'sm_uk8', n:2, elev:50, rounds:172, turrets:[tur(0.195,0,1), tur(0.275,1,1), tur(0.796,0,-1)]}, armor:{scheme:'inc', belt:76, beltH:3, upper:0, deck:38, turret:25, barbette:25, ct:25},
+      fc:{level:'fc2', rf:12}, radar:[], deck:{fore:'pole', main:'pole', bridge:'b1927', funnels:2, gap:13, bridgeF:0.36, foreF:0.413, funnelF:0.52, mainF:0.716, boats:6, lights:4}, look:{camo:'uk_507c', deck:'teak'}},
+    torp:{type:'uk_mk9', n:6, salvo:3, beam:true}, look:{bow:4, fcl:[0.60,1.6], teak:1, twin:[8.4,6.0,2.5,10.2,1.07], tiers:[[0.36,22,9.5,2.6],[0.365,12,9,8.6],[0.57,46,8,2.4],[0.745,8,7,8]], funnels:[[0.487,3.2,13.4,1.5],[0.559,2.2,13.4,1.5]], masts:[[0.413,39],[0.716,38]], singles:[[0.505,6.2],[0.545,6.2]], cat:[0.62,9], tubes:[[0.585,3,6.6]]}},
+  ajax:LEANDER('HMS Ajax (light cruiser)', {label:'4-inch Mk XVI twin', year:1936, kind:'twin', aa:4}, 10),
+  achilles:LEANDER('HMS Achilles (light cruiser)', {label:'4-inch Mk V single', year:1914, kind:'single', aa:2}, 5),
   uk_m:{model:'ddm', cls:3, label:'Admiralty M class (destroyer, 1916)', std:914, norm:1000, kn:34, GM:0.75, hp:0.5, rof:10, gap:10, aa:0, fa:0.3, fb:0.7,
     gun:{cal:4, kg:14.1, mv:722, year:1912, nation:'UK', label:'4-inch QF Mk IV'},
     d:{year:1916, buildYear:1915, nation:'UK', hull:{L:83.3, B:8.1, T:2.6, F:2.4, cb:0.5, build:'light', bulge:0, sheer:0.8}, mach:{boiler:'oil', engine:'turb_dd', shp:25000, shafts:3, fuel:260},
@@ -288,6 +310,7 @@ const TORPS = {
   uk_mk2:{label:'21-inch Mk II', set:[[44.5, 3840], [28.5, 9830]], kg:208, ok:0.9},
   de_g7:{label:'50 cm G7', set:[[35, 4983], [28.25, 10012]], kg:200, ok:0.9},
   de_g7a:{label:'53.3 cm G7a', set:[[40, 7500], [30, 12000]], kg:290, ok:0.8},
+  uk_mk9:{label:'21-inch Mk IX', set:[[36, 9601], [30, 12344]], kg:340, ok:0.85}, // cruisers of 1939 (River Plate); ok is a game value
   us_mk15:{label:'21-inch Mk 15', set:[[45, 5486], [33.5, 9144], [26.5, 13716]], kg:375, ok:0.65},
   // carried by battleships (rules 13); est: settings not found in a source
   us_mk3:{label:'21-inch Mk 3', set:[[26, 3658]], kg:99, ok:0.85},
@@ -345,7 +368,7 @@ function smallStats(d){
   return {standard:m.std, normal:m.norm, speed:m.kn, GM:m.GM, rof:m.rof, aaRating:m.aa, freeboard:d.hull.F, Tn:d.hull.T, fa:m.fa, fb:m.fb, beltTop:d.armor.beltH * 0.58,
     powerAt:v => d.mach.shp * (0.03 + 0.97 * Math.pow(v / m.kn, 3))};
 }
-const smallShell = g => ({cal:g.cal, mm:g.cal * 25.4, kg:g.kg, mv:g.mv, i:formFactor(g.year), year:g.year, label:g.label});
+const smallShell = g => ({cal:g.cal, mm:g.cal * 25.4, kg:g.kg, mv:g.mv, i:g.drag || formFactor(g.year), year:g.year, label:g.label}); // drag: set where the usual figure misses the published range (River Plate ships)
 const clsOf = u => u.small ? u.small.cls : 0;
 
 // ---- gunnery practice targets ----
@@ -1653,8 +1676,8 @@ function shoreEnd(S){
 function checkEnd(S){
   if (S.over) return;
   if (S.fort) return shoreEnd(S);
-  // battleships and heavy cruisers decide the battle; a side that never had any is judged on the ships it brought
-  const heavy = side => S.ships.some(u => u.side === side && clsOf(u) <= 1), only = side => S.ships.every(u => u.side !== side || u.target), counts = u => (!u.target || only(u.side)) && (clsOf(u) <= 1 || !heavy(u.side));
+  // battleships and heavy cruisers decide the battle; a side that never had any is judged on the ships it brought. allCount in a scenario: every ship counts (River Plate)
+  const heavy = side => S.ships.some(u => u.side === side && clsOf(u) <= 1), only = side => S.ships.every(u => u.side !== side || u.target), counts = u => (!u.target || only(u.side)) && (clsOf(u) <= 1 || S.sc.allCount || !heavy(u.side));
   const clear = u => { const en = S.ships.filter(x => x.side !== u.side && fighting(x) && counts(x)); if (!en.length) return false; const near = Math.min(...en.map(x => distOf(u, x))), reach = Math.max(...en.map(x => x.tab.max)); 
     if (u.small){ const L = S.ships.find(x => x.div === u.div && x.rank === 0); return (u.brokeOff || u.follow && L && L.brokeOff) && near > Math.min(reach + 3000, 24000); } // too small a target to be worth firing at beyond this
     return u.brokeOff && near > reach + 3000; };
@@ -1662,7 +1685,7 @@ function checkEnd(S){
   const a = sideOK('A'), b = sideOK('B');
   if (!a.length || !b.length || S.t >= S.end){
     S.over = true;
-    const name = s => S.sc.sides[s].name, lost = s => S.ships.some(u => u.side === s && (u.sunk || u.sinking || u.dmg.out)), kind = s => heavy(s) && S.ships.some(u => u.side === s && clsOf(u) >= 2) ? 'heavy ship' : 'ship';
+    const name = s => S.sc.sides[s].name, lost = s => S.ships.some(u => u.side === s && (u.sunk || u.sinking || u.dmg.out)), kind = s => !S.sc.allCount && heavy(s) && S.ships.some(u => u.side === s && clsOf(u) >= 2) ? 'heavy ship' : 'ship';
     finish(S, !a.length && !b.length ? (lost('A') || lost('B') ? 'Both sides are out of action' : 'The action is broken off') : !b.length ? `${name('A')} wins: no ${name('B')} ${kind('B')} is left fighting` : !a.length ? `${name('B')} wins: no ${name('A')} ${kind('A')} is left fighting` : 'Time limit reached');
   }
 }
@@ -1748,6 +1771,14 @@ const SCENARIOS = [
    vis:{A:30000, B:30000}, sides:{A:{name:'Royal Navy', nation:'UK'}, B:{name:'Kriegsmarine', nation:'DE'}},
    build(){ const [hx, hy] = polar(145, 23600);
      return {A:line([tplShip('hood', '1941'), tplShip('pow', '1941')], hx, hy, 300, 28, 'H', 800, (d, i) => i ? {training:'green'} : {training:'regular', start:{speedCap:28.8}}), B:[...line([tplShip('bismarck', '1941')], 0, 0, 220, 28, 'B', 800), ...line([smallShip('prinz_eugen')], ...polar(220, 1500), 220, 28, 'PE', 800, () => ({screen:true, station:{on:'Bismarck', fwd:1500, stbd:0}}))]}; }},
+  {id:'riverplate', name:'River Plate', date:'13 December 1939', start:'06:18', light:'morning', sea:1, wind:130, windV:9.3, limit:90 * 60, allCount:true, // a fresh breeze from the south-east; force 5 is an estimate
+  
+   blurb:'Commodore Harwood\'s three cruisers find the Admiral Graf Spee at sunrise and split up to attack from two sides. Her 28 cm guns outrange and outweigh theirs, but she has only two turrets for three targets.',
+   omitted:'Start: 06:18, as Graf Spee opened fire. The opening range (18.1 km to Ajax) and the courses are from accounts of the battle; bearings, Exeter\'s place and Graf Spee\'s course are read off the 1940 British track chart. Ship spacing, Exeter\'s speed, the 35 km visibility and the wind\'s strength are estimates. Graf Spee has no aircraft: hers was broken. Her early radar is not counted. The British aircraft and Harwood\'s withdrawal at 07:40 are left out. Every ship counts toward the result.',
+   vis:{A:35000, B:35000}, sides:{A:{name:'Royal Navy', nation:'UK'}, B:{name:'Kriegsmarine', nation:'DE'}},
+   build(){ const [ax, ay] = polar(136, 18100);
+     return {A:[...line([smallShip('ajax', 'HMS Ajax'), smallShip('achilles', 'HMS Achilles')], ax, ay, 60, 14, '1D', 700), ...line([smallShip('exeter', 'HMS Exeter')], ax - 1700, ay + 200, 280, 18, 'EX', 700)],
+             B:line([smallShip('graf_spee')], 0, 0, 115, 24, 'GS', 700)}; }},
   {id:'surigao', name:'Surigao Strait', date:'25 October 1944', start:'03:52', light:'night', sea:0, wind:120, windV:3.1, limit:45 * 60, apShare:0.25, // West Virginia's action report
   
    blurb:'Six old American battleships, five of them Pearl Harbor veterans, cross the T of Yamashiro at night. Three have the new Mk 8 fire-control radar; Yamashiro is already damaged by torpedoes.',
@@ -1779,7 +1810,7 @@ const SCENARIOS = [
 ];
 function scenarioSpec(id, playerSide){
   const S0 = SCENARIOS.find(s => s.id === id), b = S0.build();
-  return {id, name:S0.name, date:S0.date, start:S0.start, light:S0.light, sea:S0.sea, wind:S0.wind, windV:S0.windV, limit:S0.limit, vis:clone(S0.vis), pace:S0.pace ? clone(S0.pace) : undefined, apShare:S0.apShare, coast:S0.coast ? coastOf(S0.coast) : undefined, events:clone(S0.events || []),
+  return {id, name:S0.name, date:S0.date, start:S0.start, light:S0.light, sea:S0.sea, wind:S0.wind, windV:S0.windV, limit:S0.limit, vis:clone(S0.vis), pace:S0.pace ? clone(S0.pace) : undefined, apShare:S0.apShare, allCount:S0.allCount, coast:S0.coast ? coastOf(S0.coast) : undefined, events:clone(S0.events || []),
     player:playerSide || 'A', sides:{A:Object.assign({}, S0.sides.A, {ships:b.A}), B:Object.assign({}, S0.sides.B, {ships:b.B})}};
 }
 // Custom battle: two lines at a set range and bearing
@@ -1804,7 +1835,7 @@ const shipKey = d => { const c = clone(d); c.meta = {t:d.meta.template, s:d.meta
 let GeoClass = null;
 function smallModel(d){
   if (!GeoClass) GeoClass = buildShip(TEMPLATES[0].make(TEMPLATES[0].snaps[0].s), {}).static.constructor;
-  const h = d.hull, L = h.L, m = SMALL[d.small], K = m.look, dark = [0.12, 0.13, 0.14], deckC = d.small === 'prinz_eugen' ? [0.55, 0.45, 0.32] : [0.25, 0.27, 0.28], red = [0.37, 0.16, 0.14];
+  const h = d.hull, L = h.L, m = SMALL[d.small], K = m.look, dark = [0.12, 0.13, 0.14], deckC = d.small === 'prinz_eugen' || K.teak ? [0.55, 0.45, 0.32] : [0.25, 0.27, 0.28], red = [0.37, 0.16, 0.14];
   const paint = (tag, p) => tag === 'hull' && p[1] < -0.3 ? red : [0.6, 0.63, 0.64], G = () => new GeoClass(paint), g = G(), N = 48;
   const fcl = K.fcl || [0, 0], dkY = f => deckAt(clamp(f, 0, 1), h) + (f < fcl[0] ? fcl[1] : 0), half = f => Math.max(0.04, halfWAt(clamp(f, 0, 1), h));
   // hull sections from bow (f = 0) to stern: keel, bilge, waterline, deck edge; the bow rakes forward above water
@@ -1825,13 +1856,16 @@ function smallModel(d){
   for (const [f, rr, y, ez] of K.funnels){ const x = xOf(f, L), y0 = top(f); g.cyl(x, y0, 0, rr * 1.05, rr, y, 18, 'funnel', {ez:ez > 1 ? 0.62 : 1, topCol:dark}); if (ez > 1) g.cyl(x, y0 + y, 0, rr * 1.08, rr * 0.9, 1.3, 18, dark, {ez:0.62}); funnelTops.push([x, y0 + y + 0.8, 0, rr]); }
   for (const [f, y] of K.masts){ const x = xOf(f, L), y0 = top(f); g.tube([x, y0, 0], [x - y * 0.03, y0 + y, 0], 0.28 * L / 150 + 0.06, 0.08, 6, 'mast'); g.tube([x - y * 0.02, y0 + y * 0.72, -y * 0.12], [x - y * 0.02, y0 + y * 0.72, y * 0.12], 0.07, 0.07, 5, 'mast'); }
   for (const [f, z] of K.mounts || []) for (const sd of [1, -1]) g.with(M4.T(xOf(f, L), top(f) + 0.2, sd * Math.min(z, half(f) - 1.6)), () => { g.cyl(0, 0, 0, 1.5, 1.4, 0.9, 12, 'super'); g.box(0, 0.9, 0, 2.6, 1.6, 2.6, 'turret', {tx:0.8}); for (const o of [-0.5, 0.5]) g.tube([1, 1.8, o], [5.2, 3.6, o], 0.13, 0.1, 6, 'metalgun'); });
+  for (const [f, z] of K.singles || []) for (const sd of [1, -1]) g.with(M4.T(xOf(f, L), top(f), sd * Math.min(z, half(f) - 1.2)), () => { g.cyl(0, 0, 0, 0.7, 0.6, 1.1, 10, 'super'); g.box(0.4, 0.9, 0, 0.12, 1.3, 1.7, 'turret'); g.tube([-0.5, 1.5, 0], [3.9, 2.6, 0], 0.11, 0.08, 6, 'metalgun'); });
+  if (K.cat){ const [f, y] = K.cat, x = xOf(f, L), y0 = top(f) + y - 5.4; g.cyl(x, top(f), 0, 1.3, 1.2, y0 - top(f), 14, 'super'); g.box(x, y0, 0, 15, 0.7, 1.3, 'super'); g.box(x, y0 + 1.3, 0, 8.5, 1.1, 1.0, 'super', {tx:0.8, tz:0.7}); for (const q of [0.4, 2.4]) g.box(x + 1.2, y0 + q + 1.1, 0, 1.8, 0.14, 11, 'super'); } // catapult with a biplane on it
   for (const [f, n, z] of K.tubes) for (const sd of z ? [1, -1] : [1]){ const y = top(f) + 0.9, z0 = z ? sd * Math.min(z, half(f) - 1.8) : 0; g.cyl(xOf(f, L), top(f), z0, 0.9, 0.9, 0.6, 10, 'super');
     for (let k = 0; k < n; k++) g.tube([xOf(f, L) - 3.4, y, z0 + (k - (n - 1) / 2) * 0.72], [xOf(f, L) + 3.4, y, z0 + (k - (n - 1) / 2) * 0.72], 0.32, 0.32, 8, 'metalgun'); }
   // guns: turrets on the cruiser, shielded single mounts on the destroyers
-  const cal = m.gun.cal, bar = cal * 0.0254 * (cal > 6 ? 60 : 42), turrets = d.main.turrets.map(t => { const body = G(), guns = G(), n = tN(t, d), y = top(t.f) + t.sf * 3.1, mz = [];
-    if (cal > 6){ g.cyl(xOf(t.f, L), top(t.f) - 0.2, 0, 3.1, 3.1, t.sf * 3.1 + 0.7, 18, 'barbette'); body.box(-0.8, 0.5, 0, 9.0, 2.5, 6.0, 'turret', {tx:0.82, tz:0.8}); for (const o of [-1.1, 1.1]){ guns.tube([0, 0, o], [bar * 0.88, 0, o], 0.26, 0.17, 8, 'metalgun'); mz.push([bar * 0.88, 0, o]); } }
+  const TW = K.twin, cal = m.gun.cal, bar = TW ? TW[3] / 0.88 : cal * 0.0254 * (cal > 6 ? 60 : 42), turrets = d.main.turrets.map(t => { const body = G(), guns = G(), n = tN(t, d), y = top(t.f) + t.sf * 3.1, mz = [];
+    if (TW){ g.cyl(xOf(t.f, L), top(t.f) - 0.2, 0, TW[1] * 0.47, TW[1] * 0.47, t.sf * 3.1 + 0.7, 18, 'barbette'); body.box(-0.8, 0.5, 0, TW[0], TW[2], TW[1], 'turret', {tx:0.84, tz:0.84}); for (const o of [-TW[4], TW[4]]){ guns.tube([0, 0, o], [TW[3], 0, o], cal * 0.03, cal * 0.02, 8, 'metalgun'); mz.push([TW[3], 0, o]); } }
+    else if (cal > 6){ g.cyl(xOf(t.f, L), top(t.f) - 0.2, 0, 3.1, 3.1, t.sf * 3.1 + 0.7, 18, 'barbette'); body.box(-0.8, 0.5, 0, 9.0, 2.5, 6.0, 'turret', {tx:0.82, tz:0.8}); for (const o of [-1.1, 1.1]){ guns.tube([0, 0, o], [bar * 0.88, 0, o], 0.26, 0.17, 8, 'metalgun'); mz.push([bar * 0.88, 0, o]); } }
     else { body.cyl(0, 0, 0, 0.7, 0.6, 1.0, 10, 'super'); body.box(0.7, 0.7, 0, 0.12, 1.5, 1.9, 'turret'); guns.tube([-0.6, 0, 0], [bar, 0, 0], 0.13, 0.09, 8, 'metalgun'); mz.push([bar, 0, 0]); }
-    void n; return {body, guns, x:xOf(t.f, L), y, z:0, trun:cal > 6 ? [2.6, 1.8, 0] : [0.3, 1.3, 0], muzzles:mz}; });
+    void n; return {body, guns, x:xOf(t.f, L), y, z:0, trun:TW ? [TW[0] * 0.28, 0.5 + TW[2] * 0.5, 0] : cal > 6 ? [2.6, 1.8, 0] : [0.3, 1.3, 0], muzzles:mz}; });
   const br = K.tiers.reduce((a, b) => b[0] < 0.45 && b[3] > a[3] ? b : a);
   return {static:g, turrets, radars:[], detail:G(), fine:null, inst:[], funnelTops, stations:[], bridgeTop:[xOf(br[0], L), top(br[0]) + br[3], 0]};
 }
