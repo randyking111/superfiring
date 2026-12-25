@@ -1941,10 +1941,25 @@ function shoreEnd(S){
   S.over = true; const g = goalScore(S); finish(S, `${why}. ${g.won ? 'Mission carried out' : !g.up ? 'Mission failed: a battleship was lost' : 'Mission failed: the battery was left free too long'}, ${g.score} of 100 points`);
 }
 
+// ---- a scenario won by stopping one ship (goal.stop, claude/texas-what-if-1918-build.md) ----
+// Reached when she is sunk, a wreck, without a main turret in working order, or can no longer make goal.kn knots. The battle runs on for STOP_WAIT
+// seconds so that the player sees what happened. Nothing after that moment takes the win away. No other battle has such a goal, so RULES is unchanged.
+const STOP_WAIT = 20, stopShip = S => S.sc.goal && S.sc.goal.stop ? S.ships.find(u => u.name === S.sc.goal.stop) : null;
+const STOP_SAY = {sunk:n => `${n} is sunk`, wreck:n => `${n} is a wreck, and her guns are silent`, silent:n => `${n} has no main turret left in action`, stopped:n => `${n} can hardly move`};
+function stopCheck(S, T){
+  if (S.met) return; const how = !alive(T) || T.sinking ? 'sunk' : T.dmg.out ? 'wreck' : !T.turrets.some(t => t.ok === 'ok') ? 'silent' : T.vmax < S.sc.goal.kn * KN ? 'stopped' : ''; if (!how) return;
+  S.met = {how, t:S.t}; logE(S, null, `${STOP_SAY[how](shortName(T.name))}. You have done what you came for`, 'end');
+}
+function stopText(S, T){
+  const n = shortName(T.name), own = S.ships.filter(u => u.side !== T.side); if (S.met) return `Goal reached: ${STOP_SAY[S.met.how](n)}`;
+  return `Goal missed: ${!own.some(fighting) ? `your ships are out of the fight, and ${n} gets away` : S.t >= S.end ? `the hour is up, and ${n} is still under way` : `the action is broken off, and ${n} gets away`}`;
+}
+
 // ---- end of battle ----
 function checkEnd(S){
   if (S.over) return; if (S.sc.airOnly && S.flights) return airEnd(S);
   if (S.fort) return shoreEnd(S);
+  const prize = stopShip(S); if (prize){ stopCheck(S, prize); if (S.met && S.t - S.met.t >= STOP_WAIT){ S.over = true; return finish(S, stopText(S, prize)); } }
   // battleships and heavy cruisers decide the battle; a side that never had any is judged on the ships it brought. allCount in a scenario: every ship counts (River Plate)
   const heavy = side => S.ships.some(u => u.side === side && clsOf(u) <= 1), only = side => S.ships.every(u => u.side !== side || u.target), counts = u => (!u.target || only(u.side)) && (clsOf(u) <= 1 || S.sc.allCount || !heavy(u.side));
   const clear = u => { const en = S.ships.filter(x => x.side !== u.side && fighting(x) && counts(x)); if (!en.length) return false; const near = Math.min(...en.map(x => distOf(u, x))), reach = Math.max(...en.map(x => x.tab.max)); 
@@ -1954,7 +1969,7 @@ function checkEnd(S){
   const a = sideOK('A'), b = sideOK('B');
   if (S.flights && S.t < S.end && (a.length || b.length) && airSoon(S)) return; // planes on their way still decide something
   if (!a.length || !b.length || S.t >= S.end){
-    S.over = true;
+    S.over = true; if (prize) return finish(S, stopText(S, prize));
     const name = s => S.sc.sides[s].name, lost = s => S.ships.some(u => u.side === s && (u.sunk || u.sinking || u.dmg.out)), kind = s => !S.sc.allCount && heavy(s) && S.ships.some(u => u.side === s && clsOf(u) >= 2) ? 'heavy ship' : 'ship';
     finish(S, !a.length && !b.length ? (lost('A') || lost('B') ? 'Both sides are out of action' : 'The action is broken off') : !b.length ? `${name('A')} wins: no ${name('B')} ${kind('B')} is left fighting` : !a.length ? `${name('B')} wins: no ${name('A')} ${kind('A')} is left fighting` : 'Time limit reached');
   }
@@ -2046,6 +2061,11 @@ function line(ships, x, y, hdg, kn, div, gap, extra){
   return ships.map((d, i) => Object.assign({d, name:d.meta.name, key:d.meta.key || null, x:x - Math.sin(h) * gap * i, y:y - Math.cos(h) * gap * i, hdg, kn, div, spacing:gap, provisional:!!d.meta.provisional}, extra ? extra(d, i) : {}));
 }
 const polar = (brg, r) => [Math.sin(brg * Math.PI / 180) * r, Math.cos(brg * Math.PI / 180) * r];
+// The ships of the "what if" battle, each set in this one place. When a 1918 version of a German ship is merged, change her date here and her line in
+// "omitted" below, then run tests/check_battles.py --update and tests/check_whatif.py --trial.
+const TAIL18 = {newyork:'1918', texas:'1918', nassau:'1916', moltke:'1916', seydlitz:'1918', vondertann:'1916'}, tail18 = (id, name) => tplShip(id, TAIL18[id], name);
+// fiction: the label for a battle that never happened, shown on the setup screen, on every card, in the menu and in the report. open, after: the cards
+// before and after it. you: the ship the player starts with.
 const SCENARIOS = [
   {id:'jutland', name:'Jutland: the run to the south', date:'31 May 1916', start:'15:48', light:'noon', sea:1, wind:135, windV:5.1, limit:75 * 60, // direction from Beatty's despatch; strength is an estimate
   
@@ -2056,6 +2076,23 @@ const SCENARIOS = [
      return {A:[...line([tplShip('lion', '1916'), tplShip('princessroyal', '1916'), tplShip('queenmary', '1916'), tplShip('tiger', '1916'), tplShip('newzealand', '1916'), tplShip('indefatigable', '1916')], lx, ly, 150, 25, '1BCF', 600, () => ({training:'green'})),
                  ...line([tplShip('barham', '1916'), tplShip('valiant', '1916'), tplShip('warspite', '1915'), tplShip('malaya', '1916')], bx, by, 120, 24, '5BS', 600, () => ({training:'veteran'}))],
              B:line([tplShip('lutzow', '1916'), tplShip('derfflinger', '1916'), tplShip('seydlitz', '1916'), tplShip('moltke', '1916'), tplShip('vondertann', '1916')], 0, 0, 145, 18, 'ISG', 700, () => ({training:'veteran'}))}; }},
+  // FICTION. Only Moltke's breakdown, the broken cable, the water in her and the sailing of Texas are real: claude/research-texas-april-1918.md
+  {id:'april1918', name:'What if? The tail of the line', date:'25 April 1918', start:'05:30', light:'morning', sea:1, wind:225, windV:5, limit:60 * 60, play:['A'], you:'USS Texas', fiction:'This battle never happened.',
+   goal:{stop:'SMS Moltke', kn:5}, // 5 knots is a game value: on 24 April she could make about 4, and had to be towed
+   blurb:'The German battlecruiser Moltke really broke down at sea that week, and the American battleships really went out to look for her fleet. They never met. Here they do. You command Texas, second in line behind New York. Stop Moltke within the hour: sink her, slow her to less than 5 knots, or silence her big guns.',
+   omitted:'Made up: the meeting, the places, the courses and the weather. No record of the wind, sea or visibility at Texas that morning was found. Texas and New York are drawn as in November 1918; in April Texas had no pilot house, open mast tops and no aircraft platform. Seydlitz is drawn as in November 1918, and Moltke, Von der Tann and Nassau as in 1916. Nassau was probably at sea that day. Moltke starts with 2,000 tons of water in her and makes 11 knots at most. Florida and Delaware are still coming up astern. Oldenburg, Derfflinger, Hindenburg and all cruisers and destroyers are left out.',
+   open:['On 24 April 1918 the German fleet was at sea, and the Grand Fleet went out to find it. Texas sailed at three in the afternoon, in fog. This part is true.',
+     'The German battlecruiser Moltke had broken down and was being towed home. That night the cable broke, and it took an hour to fix. This part is true too.',
+     '<strong>From here on, the story is made up.</strong> Say it took five hours. At sunrise New York and Texas might have found her.',
+     'You command Texas. New York leads, and she takes your orders too. Moltke has 2,000 tons of water in her. Stop her within an hour: sink her, slow her to less than 5 knots, or silence her big guns. After that the main fleets arrive.'],
+   after:['<strong>What really happened:</strong> nothing. Texas reached her place at five in the morning and waited. The Germans had gone by. Her admiral thought they had missed them by about four hours.',
+     'That evening a British submarine, E42, hit Moltke with a torpedo. She still got home.',
+     'It was the German fleet\'s last big trip into the North Sea. Seven months later Texas saw Moltke at last, on her way to be interned.'],
+   vis:{A:20000, B:20000}, sides:{A:{name:'U.S. Navy', nation:'US'}, B:{name:'High Seas Fleet', nation:'DE'}},
+   build(){ const [bx, by] = polar(60, 17000), [cx, cy] = polar(170, 5000);
+     return {A:line([tail18('newyork', 'USS New York'), tail18('texas', 'USS Texas')], 0, 0, 120, 20, '6BS', 600, () => ({training:'regular'})),
+             B:[...line([tail18('nassau'), tail18('moltke')], bx, by, 170, 10, 'TOW', 700, (d, i) => i ? {training:'veteran', start:{flood:2000, speedCap:11}} : {training:'veteran'}),
+                 ...line([tail18('seydlitz'), tail18('vondertann')], bx + cx, by + cy, 350, 22, 'ISG', 700, () => ({training:'veteran'}))]}; }},
   {id:'denmark', name:'Denmark Strait', date:'24 May 1941', start:'05:52', light:'morning', sea:2, wind:0, windV:8.2, limit:60 * 60, // Prince of Wales: north, force 4 to 5, at midnight
   
    blurb:'Hood and the new Prince of Wales close the Bismarck at a fine angle, so their after turrets cannot bear at first. Hood\'s thin deck is exposed to plunging fire at long range, and her worn engines give her 28.8 knots at best, slower than Bismarck.',
@@ -2298,6 +2335,32 @@ function missionHTML(S){
   if (day){ const n = (a, b) => `<td class="n">${a}</td><td class="n">${b}</td>`; h += `<h3>Beside the real day</h3><table><thead><tr><th></th><th class="n">Here</th><th class="n">25 June 1944</th></tr></thead><tbody><tr><td>Texas, main-gun shells</td>${n(tx.st.fired, '206 or 208')}</tr><tr><td>Arkansas, main-gun shells</td>${n(ar.st.fired, '58')}</tr>${T.fort.simple ? '' : `<tr><td>Texas straddled</td>${n(tx.straddles || 0, '65')}</tr>`}<tr><td>Hits on Texas${tx.duds ? ` (${tx.duds} did not explode)` : ''}</td>${n(tx.st.recv, 'at least 2, one a dud')}</tr><tr><td>Guns destroyed</td>${n(g.out, '1, at 13:35')}</tr></tbody></table>`; }
   return h + `<div class="note">Map: ${esc(S.coast.credit)}; far coast from GSHHG. What the battery's guns, crews and concrete could stand is estimated.</div>`;
 }
+// ---- stopping one ship, and battles that never happened: panel, report and cards ----
+const storyOf = S => S && SCENARIOS.find(q => q.id === S.sc.id && q.fiction) || null;
+const ficTag = q => q && q.fiction ? `<div class="bfic"><b>What if?</b> ${esc(q.fiction)}</div>` : '';
+const turretsUp = T => alive(T) && !T.sinking && !T.dmg.out ? T.turrets.filter(t => t.ok === 'ok').length : 0;
+function stopHTML(S){ const T = stopShip(S), n = shortName(T.name), s = Math.ceil(Math.max(0, S.end - S.t)), know = S.set.gunnery !== 'full' && knowsAny(S, T);
+  return `<div class="hxs hxgoal" title="Sink her, slow her to less than ${S.sc.goal.kn} knots, or silence her main turrets. Shown: her best speed now, and her turrets in action"><span>${S.met ? 'Goal reached' : `Stop ${esc(n)}${know ? `<span class="hxwide">: ${(T.vmax / KN).toFixed(0)} kn, ${turretsUp(T)}/${T.turrets.length}</span>` : ''}`}</span><span>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left</span></div>`; }
+function stopReport(S){
+  const T = stopShip(S), up = alive(T) && !T.sinking, row = (a, b) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`;
+  return `<h3>The goal: stop ${esc(shortName(T.name))}</h3><table><tbody>${row('Goal', S.met ? `reached at ${fmtClock(S.sc.start, S.met.t).slice(0, 5)}` : 'not reached')}${row('Afloat', up ? 'yes' : 'no')}${up ? row(`Best speed (under ${S.sc.goal.kn} knots counts as stopped)`, `${(T.vmax / KN).toFixed(1)} kn`) + row('Main turrets in action', `${turretsUp(T)} of ${T.turrets.length}`) : ''}</tbody></table>`;
+}
+const afterHTML = q => `<div class="bafter">${q.after.map(t => `<div class="card"><p>${t}</p></div>`).join('')}</div>`;
+// The cards before a battle, one at a time. go: called from the last one; closing them starts nothing
+function storyCards(q, go){
+  let el = $('#bStory'), i = 0; if (!el){ el = document.createElement('dialog'); el.id = 'bStory'; el.setAttribute('aria-labelledby', 'bStoryT'); document.body.append(el); }
+  const draw = () => { const last = i === q.open.length - 1; el.innerHTML = `<header><h2 id="bStoryT">${esc(q.name)}</h2><button class="btn icon" data-s="shut" aria-label="Close">${BI.x}</button></header>${ficTag(q)}<p aria-live="polite">${q.open[i]}</p><footer><span>${i + 1} of ${q.open.length}</span>${i ? '<button class="btn" data-s="back">Back</button>' : ''}<button class="btn pri" data-s="next">${last ? 'Start battle' : 'Next'}</button></footer>`; el.querySelector('.pri').focus({preventScroll:true}); };
+  el.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; if (b.dataset.s === 'back'){ i--; draw(); } else if (b.dataset.s === 'next' && i < q.open.length - 1){ i++; draw(); } else { el.close(); if (b.dataset.s === 'next') go(); } };
+  draw(); if (!el.open) el.showModal(); el.querySelector('.pri').focus({preventScroll:true});
+}
+// Open a scenario from anywhere, such as a chapter of Texas mode. o.level: simple, standard or full; o.set: rules in place of a level; o.cards: false leaves out
+// the opening cards; o.then: called with the battle once it runs. SCENARIOS holds the words, stopScore(S) how it went.
+function openScenario(id, o = {}){
+  const q = SCENARIOS.find(x => x.id === id), lv = LEVELS[o.level] ? o.level : 'standard'; if (!q) return false;
+  const go = () => { if (!BT.active) enterBattle(); startBattle(scenarioSpec(id, o.side || 'A'), o.set || Object.assign({preset:lv}, LEVELS[lv]), o.seed === undefined ? (Math.random() * 4294967296) >>> 0 : o.seed >>> 0); if (o.then) o.then(BT.S); };
+  if (q.open && o.cards !== false) storyCards(q, go); else go(); return true;
+}
+const stopScore = S => { const T = stopShip(S); return T && {won:!!S.met, how:S.met ? S.met.how : '', at:S.met ? S.met.t : null, lost:S.ships.filter(u => u.side !== T.side && !fighting(u)).map(u => shortName(u.name)), kn:alive(T) ? T.vmax / KN : 0, turrets:turretsUp(T)}; };
 // the coast, the depth line and the battery's arcs on the plot
 function plotLand(S, g, V, big){
   const {X, Y, sc, w, h} = V, Q = S.land, L = Q.line; g.beginPath(); for (let i = 0; i < Q.n; i++) i ? g.lineTo(X(L[2 * i]), Y(L[2 * i + 1])) : g.moveTo(X(L[0]), Y(L[1])); g.closePath(); g.fillStyle = '#4d5a45'; g.fill(); g.strokeStyle = 'rgba(226,220,190,0.7)'; g.lineWidth = 1; g.stroke();
@@ -3416,6 +3479,9 @@ body.bhide .hx>*:not(#hxMsg),body.bhide .bcams,body.bhide .blabels{display:none!
 #hxX{position:absolute;display:none;right:24px;top:24px;height:40px;padding:0 16px;font-weight:500}body.bfull.bmap #hxX{display:block;background:var(--g)}
 /* map, camera choices, windows */
 body.bfull.bshore #hxFleet{top:140px}
+#bStory{width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:20px 24px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--ink);overflow-y:auto}#bStory::backdrop{background:rgba(8,16,24,.55)}#bStory header,#bStory footer{display:flex;align-items:center;gap:8px}#bStory h2{flex:1;margin:0;font:600 24px/28px var(--cond)}#bStory p{min-height:140px;margin:16px 0;font-size:20px;line-height:30px;text-wrap:pretty}#bStory footer span{flex:1;color:var(--ink2)}#bStory .btn{min-height:44px;min-width:44px}
+.bfic{margin:8px 0;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--ink);font-size:15px;line-height:20px}.bfic b{color:var(--amber)}.bafter .card p{margin:0;font-size:16px;line-height:24px}
+@media(max-height:480px){#bStory{padding:12px 20px}#bStory p{min-height:96px;margin:10px 0;font-size:18px;line-height:26px}#bStory .bfic{margin:4px 0;padding:4px 12px}}
 body.pland #hxUnits .hxs.hxgoal>:first-child{display:block}body.pland .hxgoal .hxwide{display:none}
 body.bfull .bplotbig{z-index:2;top:12px;bottom:92px;height:calc(100% - 104px)}body.bfull.bmap .hx>*:not(#hxRow):not(#hxMsg):not(#hxX):not(#hxUnits){display:none}body.bfull.bmap .blabels{display:none}
 body.bfull .bcams{display:contents}body.bfull .bcams .bgrp{position:absolute;right:12px;bottom:92px;z-index:3;display:none}body.bfull .bcams .bgrp:first-child{bottom:140px}body.bfull[data-bwin=view] .bcams .bgrp:not(#bgrpG){display:flex}body.bfull [data-bcam=plot]{display:none}
@@ -3690,7 +3756,7 @@ function startBattle(sc, set, seed, rec){
   BT.S = makeBattle(sc, rec ? recordSet(rec) : Object.assign({}, set, {rules:RULES, sight:true}), seed);
   BT.replay = rec ? {orders:rec.orders, k:0} : null;
   BT.paused = false; BT.speed = 2; BT.ui = 'run'; SND.start(BT.S);
-  const own = BT.S.ships.find(u => u.side === BT.S.player);
+  const you = (SCENARIOS.find(q => q.id === sc.id) || {}).you, mates = BT.S.ships.filter(u => u.side === BT.S.player), own = mates.find(u => u.name === you) || mates[0];
   BT.sel = own ? own.id : 0; BT.cam = 'follow';
   Object.assign(CAM, {yaw:2.2, pitch:0.18, dist:own ? own.L * 1.6 : 350, goal:null, push:0, maxDist:40000});
   BT.tar = null; BT.miniE = 0; BT.camH = null; HX.manId = -1; HX.shotT = 0; HX.view = null; renderBattlePanel(true); if (FULL() && own) behind(own);
@@ -3701,6 +3767,7 @@ function startFromSetup(){
   let sc;
   if (st.mode === 'scenario') sc = scenarioSpec(st.scen, st.side);
   else { const c = st.custom; sc = customSpec({A:c.A.map(resolveShip), B:c.B.map(resolveShip), range:c.range * 1000, bearing:c.bearing, courseA:c.courseA, courseB:c.courseB, speedA:c.speedA, speedB:c.speedB, sea:c.sea, wind:c.wind, windV:c.windKn < 0 ? undefined : c.windKn * KN, rain:c.rain, change:c.change, vis:c.vis * 1000, light:c.light, mainOnly:!!c.mainOnly, cloud:+c.cloud || 0, air:+c.air ? {side:+c.air === 1 ? 'B' : 'A', type:c.airType, n:c.airN, t:c.airT * 60, brg:c.airBrg, skill:c.airSkill, airOnly:!!c.airOnly} : null, training:{A:c.trainA, B:c.trainB}}); }
+  const q = st.mode === 'scenario' && SCENARIOS.find(x => x.id === st.scen); if (q && q.open) return storyCards(q, () => startBattle(sc, setsFromSetup(st), seed));
   startBattle(sc, setsFromSetup(st), seed);
 }
 
@@ -3730,7 +3797,7 @@ function renderBattlePanel(full){
       <div class="plotbtn"><button class="chip" data-pz="1.4" aria-label="Zoom in">+</button><button class="chip" data-pz="0.7" aria-label="Zoom out">−</button><button class="chip" data-pz="0" aria-label="Fit all">Fit</button></div></div></div>
       <div class="bw" data-w="orders"><div id="bOrders"></div><div id="bMsg" class="note" role="status"></div></div><div class="bw" data-w="fleet"><div id="bFleetIn"></div></div><div class="bw" data-w="ship"><div id="bSel"></div></div>
       <div class="bw" data-w="log"><h3>Log</h3><div id="bLog" class="blog" aria-live="polite"></div></div><div class="bw" data-w="keys"><div id="bKeys"></div></div>
-      <div class="bw" data-w="menu"><div class="note bwx" id="bMenuT"></div><div class="bwx"><button class="btn" data-hx="pause">Pause or go on</button><button class="btn" data-hx="keys">Keys</button>${document.fullscreenEnabled ? '<button class="btn" data-hx="screen">Full screen on or off</button>' : ''}</div>
+      <div class="bw" data-w="menu">${ficTag(storyOf(BT.S))}<div class="note bwx" id="bMenuT"></div><div class="bwx"><button class="btn" data-hx="pause">Pause or go on</button><button class="btn" data-hx="keys">Keys</button>${document.fullscreenEnabled ? '<button class="btn" data-hx="screen">Full screen on or off</button>' : ''}</div>
       ${window.BSD_SOUND ? '<h3>Sound and alerts</h3>' : ''}${soundHTML()}${smallHTML()}
       ${(BT.S.set.torpedoes !== 'off' && BT.S.ships.some(u => u.torp) || BT.S.flights) && !BT.replay ? torpPauseHTML() : ''}
       <div class="row" style="margin-top:16px"><button class="btn sm" id="bEnd">End battle</button><button class="btn sm" id="bSetup">New battle</button><button class="btn sm bwx" style="margin:0" data-hx="leave">Back to designer</button></div></div>`;
@@ -3753,7 +3820,7 @@ function setupHTML(){
   h += `<div class="seg" role="group" style="margin-top:12px"><button data-bmode="scenario" aria-pressed="${st.mode === 'scenario'}">Historical scenario</button><button data-bmode="custom" aria-pressed="${st.mode === 'custom'}">Custom battle</button></div>`;
   if (st.mode === 'scenario'){
     h += SCENARIOS.map(S0 => { const sp = scenarioSpec(S0.id, 'A'), cnt = s => sp.sides[s].ships.length, prov = [...sp.sides.A.ships, ...sp.sides.B.ships].filter(x => x.provisional);
-      return `<div class="card ${st.scen === S0.id ? 'cur' : ''}"><div class="t">${esc(S0.name)}</div><div class="note">${esc(S0.date)} · ${S0.start} · ${S0.light === 'night' ? 'night' : 'daylight'} · ${SEA_NAME[S0.sea].toLowerCase()} sea · wind ${windStr(S0.wind, S0.windV)} · ${S0.air ? `${S0.air} against ${esc([...sp.sides.A.ships, ...sp.sides.B.ships].map(x => x.name).join(', '))}` : S0.coast ? `${cnt('A')} ships against ${esc(S0.sides.B.name)}` : `${cnt('A')} ${esc(S0.sides.A.name)} against ${cnt('B')} ${esc(S0.sides.B.name)}`}</div>
+      return `<div class="card ${st.scen === S0.id ? 'cur' : ''}"><div class="t">${esc(S0.name)}</div>${ficTag(S0)}<div class="note">${esc(S0.date)} · ${S0.start} · ${S0.light === 'night' ? 'night' : 'daylight'} · ${SEA_NAME[S0.sea].toLowerCase()} sea · wind ${windStr(S0.wind, S0.windV)} · ${S0.air ? `${S0.air} against ${esc([...sp.sides.A.ships, ...sp.sides.B.ships].map(x => x.name).join(', '))}` : S0.coast ? `${cnt('A')} ships against ${esc(S0.sides.B.name)}` : `${cnt('A')} ${esc(S0.sides.A.name)} against ${cnt('B')} ${esc(S0.sides.B.name)}`}</div>
       <p>${esc(S0.blurb)}</p><div class="note">${esc(S0.omitted)}${S0.coast ? ` Coast: ${esc(MAPS[S0.coast].credit)}; far coast from GSHHG.` : approxText(prov)}</div>
       <div class="bside"><span>Command</span><div class="seg" role="group" aria-label="Side to command">${(S0.play || ['A', 'B']).map(k => `<button data-bscen="${S0.id}" data-bside="${k}" aria-pressed="${st.scen === S0.id && st.side === k}">${esc(S0.sides[k].name)}</button>`).join('')}</div></div></div>`; }).join('');
   } else {
@@ -3992,6 +4059,7 @@ function aarHTML(){
   let h = `<h2>After-action report</h2><div class="note">${esc(S.sc.name)}${S.sc.date ? ' · ' + esc(S.sc.date) : ''} · ${fmtClock(S.sc.start, 0).slice(0, 5)} to ${fmtClock(S.sc.start, S.t).slice(0, 5)}</div>
     <div class="card"><div class="t">${esc(r.text)}</div>${S.fort ? '' : `<div class="note">Tonnage sunk: ${esc(nm('A'))} lost ${fmt(r.lostA || 0)} tons, ${esc(nm('B'))} lost ${fmt(r.lostB || 0)} tons (standard displacement).</div>`}</div>`;
   if (S.fort) h += missionHTML(S);
+  const tale = storyOf(S); if (tale) h = h.replace('</h2>', '</h2>' + ficTag(tale)) + afterHTML(tale); if (stopShip(S)) h += stopReport(S);
   h += airReportHTML(S);
   for (const side of ['A', 'B']){ if (!S.ships.some(u => u.side === side)) continue;
     h += `<h3>${esc(nm(side))}</h3><table><thead><tr><th>Ship</th><th>Fate</th><th class="n">Hit / fired</th><th class="n">Hits taken</th></tr></thead><tbody>`;
@@ -4229,7 +4297,7 @@ function hxDraw(){
   const S = BT.S, u = S.ships[BT.sel]; if (!u) return; const own = u.side === S.player, seen = own || knowsAny(S, u), bar = (v, c) => `<span class="dbar ${c ?? wear3(v)}"><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%"></i></span>`;
   const state = x => x.sunk ? 'Sunk' : x.sinking ? 'Sinking' : x.dmg.out ? x.fort ? 'Silenced' : 'Wrecked' : x.dmg.fires.length ? 'On fire' : x.brokeOff ? 'Breaking off' : '';
   { const v = 1 - shipState(u), ok = u.turrets.filter(t => t.ok === 'ok'), gs = gunState(u, own ? curTarget() : null), wait = gs.wait;
-    hxPut('hxMe', `<div class="hxn"><b>${esc(shortName(u.name))}</b><span>${seen ? Math.round(clamp(v, 0, 1) * 100) + '%' : ''}</span></div>${bar(v)}<div class="hxs"><span>${state(u) || esc(u.cls || '')}</span><span>${!own || u.target ? '' : !ok.length ? 'Guns out' : u.fcm.hold ? 'Holding fire' : gs.train && !gs.ready ? 'Guns training' : !gs.ready && !gs.load ? 'No turret bears' : gs.ready ? `${gs.ready} of ${u.turrets.length} ready` : `Loading ${Math.ceil(wait)} s`}</span></div>${own && !u.target ? `<div class="hxg" aria-hidden="true">${gs.l.map(q => `<i class="${q.k}"><b style="width:${Math.round(q.v * 20) * 5}%"></b></i>`).join('')}</div>` : ''}${S.fort ? goalHTML(S) : ''}`); }
+    hxPut('hxMe', `<div class="hxn"><b>${esc(shortName(u.name))}</b><span>${seen ? Math.round(clamp(v, 0, 1) * 100) + '%' : ''}</span></div>${bar(v)}<div class="hxs"><span>${state(u) || esc(u.cls || '')}</span><span>${!own || u.target ? '' : !ok.length ? 'Guns out' : u.fcm.hold ? 'Holding fire' : gs.train && !gs.ready ? 'Guns training' : !gs.ready && !gs.load ? 'No turret bears' : gs.ready ? `${gs.ready} of ${u.turrets.length} ready` : `Loading ${Math.ceil(wait)} s`}</span></div>${own && !u.target ? `<div class="hxg" aria-hidden="true">${gs.l.map(q => `<i class="${q.k}"><b style="width:${Math.round(q.v * 20) * 5}%"></b></i>`).join('')}</div>` : ''}${S.fort ? goalHTML(S) : stopShip(S) ? stopHTML(S) : ''}`); }
   const T = curTarget(); if (!T) hxPut('hxTar', airBoxHTML(S, u)); else { const H = HARD(S), v = 1 - shipState(T), on = own && u.fcm.tgt === T.id, q = on && S.set.gunnery !== 'simple' ? u.fcm.q : null, r = distOf(u, T);
     hxPut('hxTar', `<div class="hxn"><b>${esc(shortName(T.name))}</b><span>${(r / 1000).toFixed(1)} km</span></div>${H ? '' : bar(v)}<div class="hxs"><span>${state(T) || esc(T.cls || '')}</span><span>${!own ? '' : !on ? r > u.tab.max ? 'Out of range' : 'Not under fire' : u.fcm.hold ? 'Holding fire' : r > u.tab.max ? 'Out of range' : q === null ? 'Guns on her' : u.fcm.lastStraddle ? 'Straddling' : `Aim ${Math.round(q * 100)}%`}</span></div>${q === null ? '' : bar(q / 0.85, 'aim')}${T.fort && !H && !T.fort.simple ? `<div class="hxg" title="${T.turrets.map(t => `Gun ${t.i + 1}: ${gunWord(t)}`).join('. ')}">${T.turrets.map(t => `<i class="${t.ok === 'out' ? 'out' : t.ok === 'jam' ? 'train' : 'load'}"><b style="width:100%"></b></i>`).join('')}</div>` : ''}`); }
   { const l = S.ships.filter(x => x.side === S.player), sc = own && !BT.replay ? scopesFor(S, u) : [], k = own ? scopeOf(S, u) : 'ship';
@@ -4484,5 +4552,5 @@ function wireBattle(){
     const sp = {'1':1, '2':2, '3':5, '4':10, '5':30}[e.key]; if (sp){ BT.speed = sp; BT.paused = false; updateBattlePanel(true); } });
 }
 
-return {AIRCRAFT, BOMBS, aaBelts, raidSpec, airSteer, MAPS, FORTS, landOf, goalScore, fortShip, TW, TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
+return {AIRCRAFT, BOMBS, aaBelts, raidSpec, airSteer, MAPS, FORTS, landOf, goalScore, stopScore, openScenario, fortShip, TW, TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
 };

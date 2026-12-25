@@ -443,5 +443,37 @@
    "Yamato",
    "Yahagi"
   ]
+ },
+ "april1918 simple seed 11": {
+  "end": "f9e8c9cd",
+  "minutes": 60,
+  "sunk": []
+ },
+ "april1918 simple seed 12": {
+  "end": "e9aea795",
+  "minutes": 60,
+  "sunk": []
+ },
+ "april1918 standard seed 11": {
+  "end": "d827399c",
+  "minutes": 60,
+  "sunk": []
+ },
+ "april1918 standard seed 12": {
+  "end": "abcf127f",
+  "minutes": 60,
+  "sunk": []
+ },
+ "april1918 full seed 11": {
+  "end": "a6910a29",
+  "minutes": 60,
+  "sunk": [
+   "USS Texas"
+  ]
+ },
+ "april1918 full seed 12": {
+  "end": "2b7e8fb6",
+  "minutes": 33,
+  "sunk": []
  }
 }
