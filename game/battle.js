@@ -330,11 +330,16 @@ const TORPS = {
 const TUBE_ARC = 45, TUBE_LOAD = 80; // degrees; seconds to load a tube again (Hood took 60 to 82 s in 1923)
 const both = (...a) => a.flatMap(x => [x, -x]);
 const LION_T = {t:'uk_mk2', carry:14, at:both(90)}, SEYD_T = {t:'de_g7', carry:11, at:[0, 180, ...both(70)]};
+const PZ_T = {t:'de_g7a', carry:8, at:both(90, 90, 90, 90), deck:60, salvo:4, x:-0.382, once:true};
 const TUBES = {
   texas1914:{t:'us_mk3', carry:12, at:both(90, 90)}, texas1918:{t:'us_mk9', carry:12, at:both(90, 90)},
   warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)}, barham1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, valiant1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, malaya1916:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
+  // Deutschland class: two quadruple mounts on the quarterdeck, one a side (builder's plans of Graf Spee); 53.3 cm from 1934 at the latest. x: where they stand, in lengths forward of amidships; salvo: one mount;
+  // once: no spares, so a tube that has fired stays empty and never draws on the other side's torpedoes.
+  // ESTIMATES: no spare torpedoes found in a source, so 8 aboard; arc 30 to 150 degrees a side, as for Scharnhorst's mounts
+  gspee1939:PZ_T, scheer1936:PZ_T, scheer1941:PZ_T, deutschland1934:PZ_T, deutschland1942:PZ_T,
   h391944:{t:'de_g7a', carry:20, at:both(10, 10, 10)}, // six bow tubes 10 degrees off the bow; 20 torpedoes aboard is a guess
   nelson1927:{t:'uk_245', carry:12, at:both(10)}, // tubes 10 degrees off the bow; number aboard is an estimate
   g31927:{t:'uk_245', carry:12, at:both(90)}, n31928:{t:'uk_245', carry:12, at:both(90)}, // never built: one broadside tube each side in the designs; number aboard as Nelson's
@@ -354,7 +359,7 @@ function tubePlan(d){
   const n = Math.round(d.torp || 0); if (n < 1) return null;
   const m = d.meta || {}, P = TUBES[(m.template || '') + (m.snap || '')] || TUBES[m.name];
   const p = P && P.at.length === n ? P : {t:navyTorp(d.nation, d.year), carry:Math.min(20, n * 4), at:[...Array(n - n % 2).keys()].map(i => i % 2 ? -90 : 90).concat(n % 2 ? [d.nation === 'DE' ? 0 : 180] : [])};
-  return {type:p.t, T:TORPS[p.t], c:0, p:0, s:0, tubes:p.at.map(a => ({a, arc:p.deck || TUBE_ARC, load:0})), left:p.carry, deck:!!p.deck, salvo:p.deck ? 3 : 4, from:0, state:'', t0:-999, tgt:-1, hold:false};
+  return {type:p.t, T:TORPS[p.t], c:0, p:0, s:0, tubes:p.at.map(a => ({a, arc:p.deck || TUBE_ARC, load:0})), left:p.carry, deck:!!p.deck, x:p.x || 0, once:!!p.once, salvo:p.salvo || (p.deck ? 3 : 4), from:0, state:'', t0:-999, tgt:-1, hold:false};
 }
 const tubesOn = (u, rel) => u.torp.tubes.filter(t => t.load <= 0 && Math.abs(n180(rel - t.a)) <= t.arc);
 const NO_PLANES = {plane:'none', count:0, cat:'none', catTurret:2};
@@ -940,7 +945,7 @@ function meet(x, y, T, h, w, v){
 }
 // The fastest setting that reaches the target with `share` of its range or less, and whether the tubes bear
 function torpSolution(u, T, share){
-  for (const [kn, rng] of u.torp.T.set){ const m = meet(u.x, u.y, T, T.hdg, T.v, kn * KN); if (m && m.run <= rng * share){ const rel = n180(m.brg - u.hdg), side = rel >= 0 ? 's' : 'p'; if (u.torp.tubes) return Object.assign(m, {kn, rng, rel, side, bears:u.torp.tubes.some(t => Math.abs(n180(rel - t.a)) <= t.arc), n:Math.min(u.torp.left, tubesOn(u, rel).length)}); return Object.assign(m, {kn, rng, rel, side, bears:Math.abs(rel) > 35 && Math.abs(rel) < 145, n:u.torp.c || u.torp[side]}); } }
+  for (const [kn, rng] of u.torp.T.set){ const m = meet(u.x, u.y, T, T.hdg, T.v, kn * KN); if (m && m.run <= rng * share){ const rel = n180(m.brg - u.hdg), side = rel >= 0 ? 's' : 'p'; if (u.torp.tubes) return Object.assign(m, {kn, rng, rel, side, bears:u.torp.tubes.some(t => t.load < 1e8 && Math.abs(n180(rel - t.a)) <= t.arc), n:Math.min(u.torp.left, tubesOn(u, rel).length)}); return Object.assign(m, {kn, rng, rel, side, bears:Math.abs(rel) > 35 && Math.abs(rel) < 145, n:u.torp.c || u.torp[side]}); } }
   return null;
 }
 // Error in the estimate of the target's course (deg) and speed (kn): plotting by radar, by eye at night, by eye in daylight
@@ -957,9 +962,9 @@ function fireTorps(S, u, T, share){
   // ships of one division attacking within two minutes count as one attack for the enemy's lookouts
   let A = W.tubes ? null : S.attacks.find(a => a.div === u.div && a.side === u.side && S.t - a.t < 120);
   if (!A){ A = {id:S.attacks.length, div:u.div, side:u.side, t:S.t, seen:false}; S.attacks.push(A); }
-  for (let i = 0; i < n; i++){ const c = m.brg + (i - (n - 1) / 2) * 1.2 + gauss(S) * 0.7, h = c * Math.PI / 180, end = W.tubes && Math.abs(Math.cos(tubesOn(u, q.rel)[i].a * Math.PI / 180)) > 0.99 ? (Math.abs(q.rel) < 90 ? 1 : -1) : 0, [x, y] = toWorld(u, end * u.L * 0.52, end ? 0 : (q.side === 's' ? 1 : -1) * u.B * 0.6);
+  for (let i = 0; i < n; i++){ const c = m.brg + (i - (n - 1) / 2) * 1.2 + gauss(S) * 0.7, h = c * Math.PI / 180, end = W.tubes && Math.abs(Math.cos(tubesOn(u, q.rel)[i].a * Math.PI / 180)) > 0.99 ? (Math.abs(q.rel) < 90 ? 1 : -1) : 0, [x, y] = toWorld(u, end ? end * u.L * 0.52 : (W.x || 0) * u.L, end ? 0 : (q.side === 's' ? 1 : -1) * u.B * 0.6);
     S.torps.push({id:S.torpN++, atk:A.id, from:u.id, side:u.side, x, y, x0:x, y0:y, h, v:q.kn * KN, run:0, max:q.rng, W:W.T}); }
-  if (W.tubes){ W.left -= n; tubesOn(u, q.rel).slice(0, n).forEach(t => { t.load = TUBE_LOAD; }); W.t0 = S.t; } else if (W.c) W.c -= n; else W[q.side] -= n;
+  if (W.tubes){ W.left -= n; tubesOn(u, q.rel).slice(0, n).forEach(t => { t.load = W.once ? 1e9 : TUBE_LOAD; }); W.t0 = S.t; } else if (W.c) W.c -= n; else W[q.side] -= n;
   u.st.torpFired += n;
   if (u.side === S.player) logE(S, u, `${u.name} fires ${n === 1 ? 'a torpedo' : n + ' torpedoes'} at ${T.name}, ${(distOf(u, T) / 1000).toFixed(1)} km`);
   // a battleship's tubes give nothing away when they fire: lookouts see only the tracks, and only when they are close
