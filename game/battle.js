@@ -144,7 +144,8 @@ const SIM_DT = 0.5, KN = 0.5144;
 //      and a fire that reaches her burns her (claude/deck-items.md)
 //  12: a jammed rudder is repaired after a while, a few never are; captains keep within sight in custom battles, and custom battles can have weather that changes (sc.change, claude/weather-design.md)
 //  13: battleships fire the torpedo tubes their designs carry (claude/torpedo-tubes.md)
-const RULES = 14, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
+//  15: torpedoes let in far more water, can cut power and shafts, and can capsize a ship (claude/torpedo-damage.md)
+const RULES = 15, R_TORP = 15, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
 const recordSet = rec => Object.assign({rules:1}, rec.set);
 const LEVELS = {
   simple:  {label:"Captain's Log", gunnery:'simple', damage:'simple', aircraft:'simple', supply:'off', crew:'off', foreign:'off', screens:'on', torpedoes:'on', weather:'simple'},
@@ -217,6 +218,7 @@ const TRAINING = [{v:'green', label:'Green', k:0.8}, {v:'regular', label:'Regula
 const flashRisk = d => d.nation === 'UK' ? (d.year <= 1916 ? 3.0 : 1.0) : d.nation === 'DE' ? (d.year >= 1915 ? 0.5 : 0.8) : d.year >= 1930 ? 0.7 : 1.0;
 // Surface detection range of each radar against a battleship (m) and whether it can range and spot fall of shot
 const RADAR_SURF = {sf:[16000, false], sa2:[15000, false], // Richelieu, 1943: ranges are estimates, SA-2 as SC
+  jb_dem:[12000, false], jb_v20:[15000, false], jb_v11:[24000, true], jb_v30:[20000, false], jb_c10:[30000, true], // Jean Bart: ESTIMATES. DEM as Type 79, DRBV 20 as SPS-12, DRBV 11 as SPS-10, DRBC 10A as Mk 13
   sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
   jp22:[20000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
   // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family and Type 960 from Type 79, FuMO 27 from FuMO 23
@@ -225,7 +227,7 @@ const RADAR_NEW = ['uk274', 'uk277', 'uk279', 'uk279b', 'uk279m', 'de27']; // di
 
 // How far (m) each set can direct main guns at a target nobody on board can see. Game values: Mk 8 and Mk 3 fitted to when each
 // battleship opened fire at Surigao (NavWeaps tech-079); the rest are estimates. Sets not listed cannot direct blind fire.
-const RADAR_BLIND = {mk13:30000, mk27:18000, sps10:12000, mk8:30000, mk3:18000, sg:12000, uk273:12000, uk284:18000, de23:15000, de26:20000, uk274:30000, uk277:12000, de27:15000};
+const RADAR_BLIND = {jb_c10:30000, jb_v11:12000, mk13:30000, mk27:18000, sps10:12000, mk8:30000, mk3:18000, sg:12000, uk273:12000, uk284:18000, de23:15000, de26:20000, uk274:30000, uk277:12000, de27:15000};
 
 function rng32(seed){ let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const n180 = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return a; };
@@ -968,6 +970,7 @@ function torpHit(S, T, q, xl, zl){
   if (S.rnd() > q.W.ok){ logE(S, T, `A torpedo strikes ${T.name} but does not explode`); return; }
   S.fx.push({k:'hit', id:T.id, xl, zl, h:1, pen:true, kg:1500, main:true, torp:true});
   u.st.torpHits++; T.st.torpRecv++; T.underFire = S.t;
+  if (S.set.rules >= R_TORP){ torpWound(S, T, u, own, q, xl, zl); return; }
   const f = 0.5 - xl / T.L, res = [], c = clsOf(T), k = Math.pow(q.W.kg / 375, 0.7);
   if (c >= 2 && S.rnd() < (c === 3 ? 0.7 : 0.35)) startSinking(S, T, 'torpedoed', 60 + S.rnd() * 180);
   else {
@@ -984,6 +987,58 @@ function torpHit(S, T, q, xl, zl){
     }
   }
   logE(S, own ? T : u, `${own ? 'Friendly torpedo' : 'Torpedo'} hits ${T.name}${T.sinking ? '' : ` (${res.join(', ')})`}`, 'boom');
+}
+// ---- what a torpedo does (R_TORP) ----
+// Fitted to the capital ships torpedoed in both wars: one hit cripples about one in three and almost never sinks; two or three sink an older
+// ship; Prince of Wales went down after four, Yamato after about ten. All numbers here are game values. Sources: claude/torpedo-damage.md
+const TW = {
+  water:3300,                                  // tons let in by a 375 kg charge on a battleship of 1910 to 1935, on average
+  small:0.95,                                  // cruisers and destroyers: times the old amount
+  hold:{new:0.5, bulge:0.3, kgv:0.15, held:0.35}, // chance that the side protection holds amidships (hers failed on Prince of Wales), and the share of the water that still comes in
+  now:0.45, across:0.2,                        // share that comes in at once, and share that spreads to the far side
+  belt:0.35,                                   // chance that a light torpedo (under 200 kg) runs shallow and spends itself on a modern belt
+  open:0.75,                                   // share of the water that lies open to the sea, where pumps can't reach it
+  leak:[0.5, 0.03],                            // above this share of what she can take, bulkheads give way: share of floodMax a minute at the limit
+  power:[0.2, 0.12, 240, 900], shaft:0.35, engine:0.45,
+  gm:[2.6, 0.6], heel:22, lop:0.85            // stability used once torpedoed: at most this (m), less this share when full; angle she rolls over at; loss of reserve when the water lies on one side
+};
+function torpWound(S, T, u, own, q, xl, zl){
+  const D = T.dmg, f = 0.5 - xl / T.L, c = clsOf(T), sd = zl >= 0 ? 's' : 'p', res = [], yr = T.d.buildYear || T.d.year, mod = yr >= 1936, k = Math.pow(q.W.kg / 375, 0.7), r = [S.rnd(), S.rnd(), S.rnd(), S.rnd(), S.rnd(), S.rnd(), S.rnd(), S.rnd()];
+  const kgv = /^(kgv|pow)$/.test((T.d.meta || {}).template), n = D.torpN = (D.torpN || 0) + 1, sec = f < 0.33 ? 0 : f > 0.67 ? 2 : 1, mid = f > 0.24 && f < 0.76, norm = T.s.normal / LT;
+  if (c >= 2 && r[0] < (c === 3 ? 0.7 : 0.35)){ startSinking(S, T, 'torpedoed', 60 + r[1] * 180); logE(S, own ? T : u, `${own ? 'Friendly torpedo' : 'Torpedo'} hits ${T.name}`, 'boom'); return; }
+  if (c >= 2){ D.engine = Math.min(D.engine, c === 3 ? 0.05 : 0.35); res.push('crippled'); }
+  // a bigger ship has bigger compartments, but less than in proportion
+  let w = c ? 1800 * k * TORP_PROT(T) * TW.small * (0.6 + 0.9 * r[1]) : TW.water * k * Math.pow(norm / 30000, 0.15) * (kgv ? 0.95 : mod ? 0.8 : T.d.hull.bulge > 0 ? 0.9 : 1) * (0.55 + 0.9 * r[1]);
+  const belt = !c && mod && q.W.kg < 200 && mid && r[2] < TW.belt, held = !belt && !c && mid && r[2] < (mod ? (kgv ? TW.hold.kgv : TW.hold.new) : T.d.hull.bulge > 0 ? TW.hold.bulge : 0) * Math.min(1, 280 / q.W.kg);
+  if (belt){ w *= 0.04; res.push('spent on her belt'); } else if (held){ w *= TW.hold.held; res.push('her side protection holds'); } else res.push('heavy flooding');
+  const hard = !belt && !held;
+  // the old reserve of buoyancy stays; what changes is how much comes in and how little goes out again
+  if (S.set.damage === 'simple'){ D.hp[sec] -= D.hp0 * w * (mod ? 1.5 : 1.15) / D.floodMax; if (n > 1 && D.hp[0] + D.hp[1] + D.hp[2] <= 0 || n > 1 && D.hp[1] <= -D.hp0 * 0.25) startSinking(S, T, 'torpedoed', 240 + r[3] * 600); }
+  else {
+    const ci = clamp(Math.floor((0.5 + xl / T.L) * 10), 0, 9), key = sd === 's' ? 'ts' : 'tp';
+    D.tw = D.tw || {p:0, s:0}; D.tw[sd] += w * TW.now * TW.open;
+    if (D.comps) for (const [o, sh] of [[0, 0.5], [-1, 0.25], [1, 0.25]]){ const m = D.comps[clamp(ci + o, 0, 9)], a = w * TW.now * sh, far = hard ? TW.across : 0, os = sd === 's' ? 'p' : 's', ok = os === 's' ? 'ts' : 'tp'; for (const [x, y, z] of [[sd, key, 1 - far], [os, ok, far]]){ m[x] = Math.min(m.cap, m[x] + a * z); m[y] = Math.min(m.cap, (m[y] || 0) + a * z * TW.open); } } else D.flood += w * TW.now;
+    D.holes.push({rate:w * (1 - TW.now) / 15, comp:ci, sd, torp:true}); D.hp[sec] -= D.hp0 * 0.05 * k;
+    if (hard && r[3] < (f > 0.72 ? TW.shaft : TW.engine)){ const shaft = f > 0.72; D.engine = Math.max(0.15, D.engine - (shaft ? 0.25 : 0.12) - 0.2 * r[4]); res.push(shaft ? 'a shaft wrecked' : 'engine rooms flooding'); if (shaft && D.comps) for (const i of [2, 3]){ const m = D.comps[i]; m[sd] = Math.min(m.cap, m[sd] + w * 0.1); } }
+    if (hard && r[5] < TW.power[0] + TW.power[1] * (n - 1)){ D.power = Math.max(D.power, TW.power[2] + (TW.power[3] - TW.power[2]) * r[6]); res.push('power lost'); }
+    if (f > 0.85 && D.rudder === 'ok' && r[7] < 0.25){ D.rudder = 'jam'; D.rudJam = (S.rnd() - 0.5) * 40; jamRudder(S, T, 'torp'); res.push('rudder jammed'); }
+  }
+  logE(S, own ? T : u, `${own ? 'Friendly torpedo' : 'Torpedo'} hits ${T.name}${T.sinking ? '' : ` (${res.join(', ')})`}`, 'boom');
+}
+// Water open to the sea can't be pumped out, and above a certain amount the bulkheads round it give way one after another.
+function torpFlood(S, u, dt, dcW){
+  const D = u.dmg, q = D.flood / D.floodMax, a = clamp((q - TW.leak[0]) / (1 - TW.leak[0]), 0, 1), add = a > 0 ? D.floodMax * TW.leak[1] * (0.15 + a) * (1.6 - 0.6 * Math.min(1.5, dcW)) * dt / 60 : 0;
+  if (D.comps){
+    for (const c of D.comps){ if (c.ts) c.s = Math.max(c.s, c.ts); if (c.tp) c.p = Math.max(c.p, c.tp); }
+    if (add) for (const c of D.comps) for (const [sd, key] of [['s', 'ts'], ['p', 'tp']]) if (c[key]){ const t = D.tw.s + D.tw.p, b = Math.min(c.cap - c[key], add * D.tw[sd] / t / D.comps.filter(x => x[key]).length); if (b > 0){ c[key] += b; c[sd] = Math.max(c[sd], c[key]); } }
+  } else {
+    const t = D.tw.s + D.tw.p; if (add){ D.tw.s += add * D.tw.s / t; D.tw.p += add * D.tw.p / t; }
+    D.flood = Math.max(D.flood + add, Math.min(D.floodMax, D.tw.s + D.tw.p));
+    // Standard has no compartments: water lying on one side leaves her less to spare, and she rolls over instead of settling
+    const lop = Math.abs(D.tw.s - D.tw.p) / Math.max(t, 1) * clamp(t / D.floodMax, 0, 1), lim = 1 - TW.lop * lop;
+    if (D.flood >= D.floodMax * lim){ const cap = lop > 0.25; if (cap) logE(S, u, `${u.name} capsizes`, 'bad'); startSinking(S, u, cap ? 'capsized' : 'flooding', cap ? 120 : 240 + S.rnd() * 240); return true; }
+  }
+  return false;
 }
 function torpTick(S, dt){
   for (const w of S.warns) if (!w.done && S.t >= w.t){ w.done = true; torpWarn(S, w); }
@@ -1270,7 +1325,7 @@ function damageTick(S, u, dt){
     let tot = D.cfP + D.cfS, mom = D.cfS - D.cfP, fore = 0, aft = 0; // counter-flooding water lies amidships in its own tanks, out of the pumps' reach until it is no longer wanted
     D.comps.forEach((c, i) => { const pk = pump * dt / 60 / 10; c.p = Math.max(0, c.p - pk); c.s = Math.max(0, c.s - pk); tot += c.p + c.s; mom += c.s - c.p; if (i >= 6) fore += c.p + c.s; if (i <= 3) aft += c.p + c.s; });
     D.flood = tot;
-    const disp = u.s.normal / LT, GM = Math.max(0.4, u.s.GM - tot / disp * 1.5);
+    const disp = u.s.normal / LT, GM = D.tw ? Math.max(0.35, Math.min(u.s.GM, TW.gm[0]) * (1 - TW.gm[1] * clamp(tot / D.floodMax, 0, 1))) : Math.max(0.4, u.s.GM - tot / disp * 1.5);
     D.list = Math.atan(mom * (u.B * 0.3) / (disp * GM)) * 180 / Math.PI;
     D.trim = (fore - aft) / disp * 60;
     // counter-flooding by damage control (automatic unless the player turns it off)
@@ -1281,10 +1336,11 @@ function damageTick(S, u, dt){
       if (lst > 1 && D[lo] > 0) D[lo] = Math.max(0, D[lo] - q);
       else if (D.cfOn && tot < D.floodMax * 0.7) D[hi] = Math.min(D.floodMax * CF_MAX, D[hi] + q); }
     else if (u.cfAuto !== false && Math.abs(D.list) > 3){ const sd = D.list > 0 ? 'p' : 's'; const c = D.comps.reduce((b, c) => c[sd] < b[sd] ? c : b); c[sd] = Math.min(c.cap, c[sd] + 25 * dt / 60 * dcW); D.cf += 25 * dt / 60; }
-    if (Math.abs(D.list) > 20 + u.s.GM * 2.5){ logE(S, u, `${u.name} capsizes`, 'bad'); startSinking(S, u, 'capsized', 120); return; }
+    if (Math.abs(D.list) > (D.tw ? TW.heel : 20 + u.s.GM * 2.5)){ logE(S, u, `${u.name} capsizes`, 'bad'); startSinking(S, u, 'capsized', 120); return; }
   } else {
     D.flood = Math.max(0, D.flood + (inflow - pump) * dt / 60);
   }
+  if (D.tw && torpFlood(S, u, dt, dcW)) return;
   if (D.flood >= D.floodMax){ startSinking(S, u, 'flooding', 240 + S.rnd() * 240); return; }
   if (D.engine < 1 && D.engine > (u.small ? 0.05 : 0.15)) D.engine = Math.min(1, D.engine + dt * 0.00004 * dcM);
   if (D.fc > 0) D.fc = Math.max(0, D.fc - dt * 0.0002 * u.crewK);
@@ -3587,5 +3643,5 @@ function wireBattle(){
     const sp = {'1':1, '2':2, '3':5, '4':10, '5':30}[e.key]; if (sp){ BT.speed = sp; BT.paused = false; updateBattlePanel(true); } });
 }
 
-return {TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
+return {TW, TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
 };
