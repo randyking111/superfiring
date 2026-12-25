@@ -187,6 +187,36 @@
   "minutes": 90,
   "sunk": []
  },
+ "cherbourg simple seed 11": {
+  "end": "37d0d806",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg simple seed 12": {
+  "end": "564ba4d8",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg standard seed 11": {
+  "end": "b9d4b986",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg standard seed 12": {
+  "end": "16b47345",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg full seed 11": {
+  "end": "37c34912",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg full seed 12": {
+  "end": "a7347526",
+  "minutes": 155,
+  "sunk": []
+ },
  "texas:1914 v bayern:1916 v noon standard seed 21": {
   "end": "b77d1a50",
   "minutes": 120,
@@ -259,34 +289,104 @@
   "minutes": 120,
   "sunk": []
  },
- "cherbourg simple seed 11": {
-  "end": "37d0d806",
-  "minutes": 155,
+ "victorious simple seed 11": {
+  "end": "5acc43d2",
+  "minutes": 17,
   "sunk": []
  },
- "cherbourg simple seed 12": {
-  "end": "564ba4d8",
-  "minutes": 155,
+ "victorious simple seed 12": {
+  "end": "14ce7645",
+  "minutes": 16.2,
   "sunk": []
  },
- "cherbourg standard seed 11": {
-  "end": "b9d4b986",
-  "minutes": 155,
+ "victorious standard seed 11": {
+  "end": "79185029",
+  "minutes": 17,
   "sunk": []
  },
- "cherbourg standard seed 12": {
-  "end": "16b47345",
-  "minutes": 155,
+ "victorious standard seed 12": {
+  "end": "f09be64b",
+  "minutes": 16.2,
   "sunk": []
  },
- "cherbourg full seed 11": {
-  "end": "37c34912",
-  "minutes": 155,
+ "victorious full seed 11": {
+  "end": "f481e635",
+  "minutes": 18.7,
   "sunk": []
  },
- "cherbourg full seed 12": {
-  "end": "a7347526",
-  "minutes": 155,
+ "victorious full seed 12": {
+  "end": "67b2fa72",
+  "minutes": 16.2,
   "sunk": []
+ },
+ "arkroyal simple seed 11": {
+  "end": "ade09fcc",
+  "minutes": 22,
+  "sunk": []
+ },
+ "arkroyal simple seed 12": {
+  "end": "ebcd071",
+  "minutes": 23.3,
+  "sunk": []
+ },
+ "arkroyal standard seed 11": {
+  "end": "ca803bec",
+  "minutes": 22.2,
+  "sunk": []
+ },
+ "arkroyal standard seed 12": {
+  "end": "7df89ac",
+  "minutes": 23.5,
+  "sunk": []
+ },
+ "arkroyal full seed 11": {
+  "end": "b1b40391",
+  "minutes": 22,
+  "sunk": []
+ },
+ "arkroyal full seed 12": {
+  "end": "c45d2551",
+  "minutes": 24,
+  "sunk": []
+ },
+ "forcez simple seed 11": {
+  "end": "5684c4c",
+  "minutes": 79,
+  "sunk": [
+   "HMS Prince of Wales",
+   "HMS Repulse"
+  ]
+ },
+ "forcez simple seed 12": {
+  "end": "782d9bf2",
+  "minutes": 96,
+  "sunk": [
+   "HMS Prince of Wales"
+  ]
+ },
+ "forcez standard seed 11": {
+  "end": "fdb0999f",
+  "minutes": 96,
+  "sunk": []
+ },
+ "forcez standard seed 12": {
+  "end": "783093c",
+  "minutes": 90.3,
+  "sunk": [
+   "HMS Prince of Wales",
+   "HMS Repulse"
+  ]
+ },
+ "forcez full seed 11": {
+  "end": "deca6446",
+  "minutes": 96.2,
+  "sunk": []
+ },
+ "forcez full seed 12": {
+  "end": "54be53e1",
+  "minutes": 96.3,
+  "sunk": [
+   "HMS Prince of Wales"
+  ]
  }
 }
