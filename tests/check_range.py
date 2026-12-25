@@ -14,7 +14,7 @@ def page(p, W=1440, H=900, touch=False):
     g = b.new_context(viewport={'width':W, 'height':H}, has_touch=touch, is_mobile=touch).new_page(); g.set_default_timeout(600000); g.er = []
     g.on('pageerror', lambda e: g.er.append(str(e))); g.goto(G); g.wait_for_function('!!(window.__bsd&&window.__bsd.makeBattle)'); g.wait_for_timeout(1000); return b, g
 JS_PLAY="""(own)=>{const B=__bsd,S=B.BT.S,cf=S.cf,u=S.ships[0],put=o=>{S.orders.push({tick:S.tick,id:0,o});B.cfRead(S)};
- if(own){put({k:'cfN',v:10});for(let k=0;k<30&&cf.end===null;k++){put({k:'cfAim',a:-150,b:0});put({k:'cfFire'});for(let i=0;i<110&&cf.end===null;i++)B.simStep(S)}}
+ if(own){const L=B.cfLine(S,cf),o=cf.own[0],f=o.f*Math.PI/180,m=o.d+170,x=m*Math.sin(f),y=m*Math.cos(f);put({k:'cfN',v:10});put({k:'cfAim',a:x*L.s+y*L.c,b:x*L.c-y*L.s});/* aim at them on purpose */for(let k=0;k<4&&cf.end===null;k++){put({k:'cfFire'});for(let i=0;i<110&&cf.end===null;i++)B.simStep(S)}}
  else{let b=null,bs=1e9;for(let a=0;a<6.28;a+=.1)for(let d=3600;d<9500;d+=200){const x=cf.tx+Math.sin(a)*d,y=cf.ty+Math.cos(a)*d;if(S.land.dist(x,y)<2750)continue;const al=cf.own.length?Math.abs(Math.cos(a-cf.own[0].f*Math.PI/180)):0,sc=Math.abs(d-4600)/1000+al*5+Math.hypot(x-u.x,y-u.y)/20000;if(sc<bs){bs=sc;b=[x,y]}}
   put({k:'cfAsk'});put({k:'cfGo',x:b[0],y:b[1]});while(cf.go&&!S.over)B.simStep(S);for(let i=0;i<90;i++)B.simStep(S);
   while(cf.end===null&&!S.over){if(cf.rep&&!cf.rep.used)put({k:'cfRep'});if(cf.rep&&cf.rep.on)put({k:'cfN',v:5});put({k:'cfFire'});for(let i=0;i<70&&cf.end===null;i++)B.simStep(S)}}
