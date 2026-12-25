@@ -8,17 +8,20 @@
 | `game/battle.js` | Battles |
 | `game/sound.js` | Battle sounds |
 | `game/tour.js` | Guided ship tours. Publish it together with the page |
+| `game/shot.js` | "The shot", the story of USS Texas and U-203. Publish it together with the page |
 | `game/texas.js` | Texas mode: the chapter list and the 1944 chapter. Publish it together with the page |
 | `game/intern.js` | "Seventy ships": the internment of 21 November 1918, seen from USS Texas. Opens with `INTERN.open()`, or with `#internment` at the end of the address. Publish it together with the page |
 | `game/why.js` | "Why did she change?": a slider through a ship's dated versions. Publish it together with the page |
 | `tests/check_ships.py` | Builds every dated ship and reports any that changed |
 | `tests/check_phone.py` | Plays with two thumbs on an emulated phone. Run it after a change to the battle controls or the layout |
-| `tests/check_battles.py` | Fights and replays 74 fixed battles and reports any that end differently |
+| `tests/check_battles.py` | Fights and replays 80 fixed battles and reports any that end differently |
 | `tests/check_range.py` | Plays the call-for-fire practice range (gunnery lesson G11) on computer and phone sizes. Run it after a change to the lesson, Texas of 1944 or the Cherbourg map |
 | `tests/check_tour.py` | Walks the guided tour of USS Texas on computer and phone sizes. Run it after a change to her models or the tour |
+| `tests/check_shot.py` | Plays "The shot" through all three choices, by keyboard and by touch. `--odds 400` also prints how often the torpedoes miss, damage or sink her |
 | `tests/check_texas.py` | Plays the 1944 chapter from the home screen to the end, on computer and phone sizes. Run it after a change to Texas mode, the tour, the home screen or the Cherbourg battle |
 | `tests/check_intern.py` | Plays the internment scene on computer and phone sizes and times its frames. Run it after a change to the scene, to Texas or New York of 1918, or to the battle view |
 | `tests/check_why.py` | Walks "Why did she change?" for USS Texas on computer and phone sizes. Run it after a change to her versions, the tour or the slider |
+| `tests/check_whatif.py` | Plays the "what if" battle of 25 April 1918 on computer and phone sizes. Run it after a change to that battle, its ships, the setup screen, the battle menu or the report. `--trial` fights it 3,000 times (about seven minutes) |
 | `tests/war_college.py` | Fights the war college's 5,200 stored battles again (about half an hour; needed when `RULES` goes up) |
 
 ## Master copy
