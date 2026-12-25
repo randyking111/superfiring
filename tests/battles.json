@@ -387,16 +387,39 @@
   ]
  },
  "yamato45 simple seed 11": {
-  "end": "8b6981dd",
-  "minutes": 106.5,
+  "end": "75d994b5",
+  "minutes": 43.7,
   "sunk": [
    "Yamato",
-   "Yahagi"
+   "Yahagi",
+   "Hamakaze",
+   "Suzutsuki"
   ]
  },
  "yamato45 simple seed 12": {
-  "end": "a47714fb",
-  "minutes": 75.8,
+  "end": "1828e2b3",
+  "minutes": 32.5,
+  "sunk": [
+   "Yamato",
+   "Yahagi",
+   "Isokaze",
+   "Hamakaze"
+  ]
+ },
+ "yamato45 standard seed 11": {
+  "end": "b3bc27d0",
+  "minutes": 88.2,
+  "sunk": [
+   "Yamato",
+   "Yahagi",
+   "Hamakaze",
+   "Fuyuzuki",
+   "Suzutsuki"
+  ]
+ },
+ "yamato45 standard seed 12": {
+  "end": "9e4079ce",
+  "minutes": 69.3,
   "sunk": [
    "Yamato",
    "Yahagi",
@@ -404,35 +427,18 @@
    "Kasumi"
   ]
  },
- "yamato45 standard seed 11": {
-  "end": "4451eae3",
-  "minutes": 72.3,
+ "yamato45 full seed 11": {
+  "end": "34a378fd",
+  "minutes": 66.2,
   "sunk": [
    "Yamato",
    "Yahagi",
-   "Hamakaze",
-   "Yukikaze"
-  ]
- },
- "yamato45 standard seed 12": {
-  "end": "72636492",
-  "minutes": 68.5,
-  "sunk": [
-   "Yamato",
-   "Fuyuzuki"
-  ]
- },
- "yamato45 full seed 11": {
-  "end": "b8ebd986",
-  "minutes": 54.5,
-  "sunk": [
-   "Yamato",
-   "Yahagi"
+   "Suzutsuki"
   ]
  },
  "yamato45 full seed 12": {
-  "end": "f2201631",
-  "minutes": 104.8,
+  "end": "7129db9f",
+  "minutes": 63.8,
   "sunk": [
    "Yamato",
    "Yahagi"
