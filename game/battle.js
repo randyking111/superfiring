@@ -10,6 +10,7 @@ const deckOf = (u, f, h) => withStyle(u.hs || (u.hs = styleOf(u.d)), () => deckA
 // Keys without a MAIN_GUNS entry are other shells for the same gun, chosen by a design's main.shell.
 const SHELLS = {
   us12_45:[394.6, 823], us12_50:[394.6, 869], us14_45:[635, 792], us14_50:[635, 823], us16_45:[957, 792], us16_45b:[1225, 701], us16_50:[1225, 762], lx16_50:[957, 853], // lx16_50: Mark 2, 2,110-lb shell at 2,800 ft/s (NavWeaps)
+  tl18_50:[1315, 823], // ESTIMATE for the 18"/50 that existed only on paper (Tillman design IV-2): shell and speed of the real 18"/48 Mark 1 (NavWeaps)
   us14_45m:[680, 792], us16_45m5:[1016, 768], // modernized 14"/45 (1930s) and 16"/45 Mk 5 with heavier shells
   uk12_45:[386, 831], uk12_50:[389.8, 869], uk135:[567, 787], uk135h:[635, 759], uk15_42:[871, 747], uk16_45:[929, 788], uk18_45:[1323, 808], uk14_45:[721, 757],
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
@@ -35,6 +36,7 @@ const LOADING = {
   de16_52:[25.5, 2.5, 2.5, 6], // H-39: cycle published (about 2 rounds a minute); loading angle and elevating speed taken from the 38 cm, an estimate
   // ESTIMATES, from the nearest gun of the same navy or general reference
   uk18_45:[38.6, 3, 3, 10], // never built: 1.5 rounds a minute, the lower figure expected in 1921
+  tl18_50:[34.7, 1, 1, 8], // 1.5 to 1.75 rounds a minute, as the real 18"/48 Mark 1 (NavWeaps); angles and elevating speed as us16_45
   us12_45:[25, 0, 0, 4], us12_50:[25, 0, 0, 4], us16_45b:[29.2, 5, 5, 12], uk12_50:[40, ...ANY, 3], jp12_45:[40, ...ANY, 3], jp12_50:[40, ...ANY, 3],
   fr12_45:[40, ...ANY, 4], fr134:[34.3, ...ANY, 4], de11_45:[17.5, 5, 5, 4], de11_50:[17.5, 5, 5, 4], it126:[28, 5, 5, 5]
 };

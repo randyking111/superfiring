@@ -503,6 +503,7 @@ const MAIN_GUNS = [
   {v:'lx16_50', w:130.2, nation:'US', label:'16"/50 Mk 2',  cal:16, barrel:50, year:1923}, // built for the Lexington and South Dakota classes, never at sea (NavWeaps)
   {v:'us16_45b', w:96,nation:'US', label:'16"/45 Mk 6',  cal:16, barrel:45, year:1941},
   {v:'us16_50', w:121, nation:'US', label:'16"/50 Mk 7',  cal:16, barrel:50, year:1943},
+  {v:'tl18_50', w:188, nation:'US', label:'18"/50 (never built)', cal:18, barrel:50, year:1920}, // paper gun of Tillman design IV-2. ESTIMATE: weight scaled from the real 18"/48 Mark 1 (180.7 t, NavWeaps), whose design year this is
   {v:'uk12_45', w:57, nation:'UK', label:'12"/45 Mk X',  cal:12, barrel:45, year:1906},
   {v:'uk12_50', w:66, nation:'UK', label:'12"/50 Mk XI', cal:12, barrel:50, year:1910},
   {v:'uk135', w:76,   nation:'UK', label:'13.5"/45 Mk V',cal:13.5, barrel:45, year:1912},
@@ -551,6 +552,7 @@ const TURRET_FACTS = {
   us14_50:{gun:'us14_50', year:1917, n:[3], plan:[2], dia:[null], t:[null], el:[15, 30]}, us16_mk1:{gun:'us16_45', year:1921, n:[2], dia:[10.1], t:[915], el:[30, 30]},
   lx16_mk2:{gun:'lx16_50', year:1923, n:[2], plan:[3], dia:[null], t:[null], el:[40, 40]},
   us16_mk6:{gun:'us16_45b', year:1941, n:[3], dia:[11.3], t:[1443], el:[45, 45]}, us16_mk7:{gun:'us16_50', year:1943, n:[3], dia:[11.7], t:[1731], el:[45, 45]},
+  tl18:{gun:'tl18_50', year:1920, n:[3], dia:[12.4], t:[2200], el:[30, 30]}, // barbette from the Navy's sheet; weight from 1930s studies of an 18-inch triple (NavWeaps: use with caution); elevation is an estimate
   uk12_45:{gun:'uk12_45', year:1906, n:[2], dia:[8.9], t:[null], el:[13.5, 16]}, uk12_50:{gun:'uk12_50', year:1910, n:[2], dia:[null], t:[534], el:[15, 15]},
   uk135:{gun:'uk135', year:1912, n:[2], dia:[8.7], t:[610], el:[20, 20]}, uk15_mk1:{gun:'uk15_42', year:1915, n:[2], dia:[9.2], t:[782], el:[20, 30]}, uk15_mk2:{gun:'uk15_42', year:1920, n:[2], dia:[9.4], t:[894], el:[30, 30]}, uk15_rp12:{gun:'uk15_42', year:1946, n:[2], dia:[9.6], t:[869], el:[30, 30]},
   uk16:{gun:'uk16_45', year:1927, n:[3], dia:[11.6], t:[1497], el:[40, 40]}, uk14:{gun:'uk14_45', year:1940, n:[4, 2], dia:[12.7, 9.5], t:[1582, 915], el:[40, 40]},
@@ -1569,6 +1571,8 @@ const PAINT_NOTE = {dunkerque:'Photographs show her pale from 1937 to June 1939 
   cavour:'Sunk at Taranto in November 1940 and never back in service; two sources list her with the Claudus scheme while under repair.', bayern:'Sources disagree on whether hull and upperworks matched.', courbet:'The 1939 change is an estimate. Her paint in British hands has not been found.'};
 Object.assign(PAINT_NOTE, {massachusetts:'Starboard is traced from a photograph of 13 July 1942. A color photograph of 8 November shows her still in three tones from a distance, port side; its dark ends and dark band are used, and the rest of the port side is the starboard pattern mirrored, an estimate. The Navy lists Measure 22 as her next scheme. The tone of the deck is uncertain: planks look pale in May and dark when wet on 8 November.'});
 
+SHIP_PAINT.tillman = [['Estimate','std','holy',0,'Standard gray']];
+PAINT_NOTE.tillman = 'She was never built, so she never wore paint. Plain fleet gray and wood decks are an estimate from US practice of the time.';
 // Paints one side into a canvas. x runs from the bow (0) to the stern (W); heights h0..h1 fill H.
 const FAM_PAT = 6, PAT_H0 = -2, PAT_H1 = 50;
 function smoothPts(p){ const o = [], n = p.length; for (let i = 0; i < n; i++){ const a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
@@ -1689,6 +1693,11 @@ const SRC = {
   phCoJul:{t:'Colorado off Tinian, starboard side, 24 July 1944', s:'US Navy / Wikimedia Commons', u:'https://commons.wikimedia.org/wiki/File:USS_Colorado_3.jpg'},
   phCoOct:{t:'Colorado at Puget Sound, port side, 2 October 1944 (19-N-72534)', s:'National Archives', u:'https://catalog.archives.gov/id/505631784'},
   phCoApr:{t:'Colorado from above, port bow, April 1944', s:'US Navy / Wikimedia Commons', u:'https://commons.wikimedia.org/wiki/File:USS_Colorado_(BB-45),_1944.jpg'},
+  tlSheet:{t:'“80,000 Ton Battleship, Scheme IV-2”, 30 January 1917: Preliminary Design No. 171, S-584-117', s:'US Navy, Bureau of Construction and Repair / Wikimedia Commons', u:'https://commons.wikimedia.org/wiki/File:Tillman_IV-2.jpg'},
+  tlWells:{t:'The Tillman battleships', s:'Wells Brothers, after Zimm and Friedman', u:'https://myplace.frontier.com/~wellsbrothers/Battleships/TillmanBB.html'},
+  tlNavw:{t:'18-inch/48 Mark 1, the real experimental gun', s:'NavWeaps', u:'http://www.navweaps.com/Weapons/WNUS_18-48_mk1.php'},
+  tl6in:{t:'6-inch/53 Mark 12', s:'NavWeaps', u:'http://www.navweaps.com/Weapons/WNUS_6-53_mk12.php'},
+  tlWiki:{t:'Maximum battleship', s:'Wikipedia', u:'https://en.wikipedia.org/wiki/Maximum_battleship'},
   coDanfs:{t:'Colorado III (Battleship No. 45)', s:'Naval History and Heritage Command', u:'https://www.history.navy.mil/research/histories/ship-histories/danfs/c/colorado-iii.html'},
   lxSil:{t:'U.S. Battle Cruisers Nos. 1–6: silhouette and characteristics, about 1920 (NH 99411)', s:'US Navy / HyperWar', u:'https://ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/cc1.htm'},
   lxMuller:{t:'Lexington class, painting by F. Muller, 1919 (NH 61245)', s:'US Navy / Wikimedia Commons', u:'https://commons.wikimedia.org/wiki/File:Lexington_class_battlecruiser2.jpg'},
@@ -3226,6 +3235,22 @@ TEMPLATE_DEFS.push({id:'lexington', name:'USS Lexington (CC-1)', cls:'Never comp
     hist:{disp:{v:43500, kind:'normal', src:'lxSil'}, speed:{v:33.25, src:'lxSil'}, range:{nm:10000, at:10, src:'lxWiki'}, crew:{v:1297, src:'lxWiki'}},
     src:['lxSil','lxMuller','lxLarned','lxMar19','lxCv22','lxWiki','lxGun','lxGun6'], est:['the year: no completion date was found, the ship was stopped on the slip in February 1922','paint, wood decks, flag and crew: usual for US ships of the early 1920s','widths above the waterline, spread from the narrower design of March 1919 to the final beam','which side of a gun corner each 6-inch gun looked from, and the shape of its shield','places of the eight 3-inch guns and their weight','turret shape and barbette width: no drawing or weight was found','turret armor follows Friedman (12-inch face); another source gives 11 inches','single-figure belt, deck and barbette armor (belt tapers from 178 to 127 mm; decks 57 + 51 mm)','fuel, worked out from the deep load','fire control','boats, deck fittings, ladders and doors','the frame round the after funnel: only one painting shows it'],
     note:'Never completed as a battlecruiser. This is the last battlecruiser design, with two funnels, settled in 1919; it is drawn as she might have looked on joining the fleet about 1925. Laid down at Quincy, Massachusetts, on 8 January 1921, she was stopped in February 1922 for the Washington Treaty and finished as the aircraft carrier Lexington (CV-2) instead. Big guns and 33 knots left little weight for armor: a 7-inch belt, half that of a battleship of her day. Places and heights come from the Navy’s own silhouette of the design, which the model follows to about a third of a meter.'}]});
+TEMPLATE_DEFS.push({id:'tillman', name:'Tillman design IV-2 (never built)', cls:'Never built · “maximum battleship” study, 1917', nation:'US',
+  base:{
+    meta:{name:'Tillman design IV-2', cls:'Never built · “maximum battleship” study, 1917'},
+    nation:'US', foreign:false, year:1923, buildYear:1923, treaty:'none',
+    hull:{L:304.2, B:32.9, T:9.98, F:8.75, cb:0.812, cw:0.812, build:'heavy', bulge:0, sheer:0.25},
+    mach:{boiler:'oil', engine:'turbo_el', shp:100000, shafts:4, fuel:4877},
+    main:{gun:'tl18_50', n:3, elev:30, rounds:100, turrets:[tur(0.2306,0,1),tur(0.2979,1,1),tur(0.6293,0,1),tur(0.6964,1,-1),tur(0.7633,0,-1)]},
+    sec:{type:'lx_c653', count:21}, aa:{a350:4}, torp:4,
+    armor:{scheme:'aon', belt:406, beltH:6.06, upper:0, deck:127, turret:533, barbette:381, ct:457},
+    fc:{level:'fc1', rf:20}, radar:[], air:{plane:'none', count:0, cat:'none', catTurret:1},
+    deck:{fore:'cage', main:'cage', bridge:'b1914', funnels:3, gap:22, bridgeF:0.355, foreF:0.374, funnelF:0.4709, mainF:0.507, boats:8, lights:6},
+    look:{camo:'std', deck:'holy', clock:'none'}},
+  snaps:[{s:'1923', label:'Never built · design of 30 Jan 1917, as if in service in 1923', patch:{},
+    hist:{disp:{v:80000, kind:'normal', src:'tlSheet'}, speed:{v:25.2, src:'tlSheet'}, range:{nm:12000, at:10, src:'tlSheet'}, gm:{v:0.91, src:'tlSheet'}},
+    src:['tlSheet','tlWells','tlNavw','tl6in','tlWiki'], est:['everything about her in service: she was never built, and 1923 is only a year by which such a ship might have been finished','the gun: an 18-inch/50 never existed. Shell, speed and rate of fire are those of the real 18-inch/48 Mark 1','gun elevation, rounds per gun, spacing of the guns, width of the turrets','shaft power: 100,000 is a game value chosen so that hull, power and speed agree. The sheet gives only 90,000 effective horsepower. A secondary source puts that at 180,000 at the shafts, with which this page would make her about 30 knots','heavy hull scantlings, chosen for the same reason','fullness of the waterline, used for stability: taken as .812, the same as the hull form on the sheet, which gives no figure of its own','number of shafts','the 6-inch guns are taken to be the 53-caliber type; the sheet says only 6-inch','the bridge, pilothouse and rangefinders: the sheet shows none','four 3-inch guns and their places: the sheet gives the type and no number','what is inside the mast tops, topmasts, yards and searchlights','height of the boat cranes, types of boats','anchors, capstans, hatches, ladders, scuttles, air intakes','paint, decks, flag and crew','single-figure deck armor (127 mm at the sides, 114 in the middle and 38 mm below in the design)'],
+    note:'A study, never a ship. Senator Benjamin Tillman asked the Navy how large a battleship could be, and the Panama Canal locks set the answer. This is Scheme IV-2 of 30 January 1917, one of the last two drawn: 80,000 tons and fifteen 18-inch guns. Hull, turrets, funnels, masts and guns follow the Navy’s own sheet. Turret 3 stands at deck level and points forward, toward the funnels. The sheet expects a stability of about 3 feet, which is low for a battleship, and this page agrees. Displacement is in long tons.'}]});
 TEMPLATE_DEFS.push({id:'mississippi', name:'USS Mississippi (BB-41)', cls:'New Mexico class', nation:'US',
   base:{
     meta:{name:'USS Mississippi', cls:'New Mexico class'},
@@ -3626,7 +3651,9 @@ function compute(d){
   const Tn = T + (normal - dd) / (Aw * 1.025), Tf = T + (full - dd) / (Aw * 1.025);
   const KG = (items.reduce((s, i) => s + i.w * i.z, 0) + NF(m.fuel) * zf) / normal;
   const Bs = B + 0.45 * h.bulge, cbE = normal / (1.025 * LWL * Bs * Tn);
-  const KB = 0.53 * Tn, BM = 0.050 * Bs * Bs / (Tn * cbE);
+  // hull.cw: how full the waterline is (waterplane coefficient), for a hull far fuller than the 0.75 or so that 0.050 stands for. Only the Tillman design has it. Never fuller than the hull form the player picks, and never below the usual 0.050
+  const kI = h.cw ? Math.max(0.050, 0.1216 * Math.min(h.cw, h.cb) - 0.0410) : 0.050;
+  const KB = 0.53 * Tn, BM = kI * Bs * Bs / (Tn * cbE);
   const GM = KB + BM - KG;
 
   const form = Math.pow((LWL / Bw) / 5.934, FORM_A) * Math.pow(0.62 / h.cb, 0.3) * (h.bulge > 0 ? 0.985 : 1);
@@ -3713,6 +3740,8 @@ function limitsNow(d, s, base, mode){
   return W;
 }
 const SMALLEST_SHARE = 0.0469; // smallest share of the full weight taken by guns and turrets on our dated ships
+// The Navy's sheet gives Tillman design IV-2 electric drive for 90,000 effective horsepower, far beyond the 70,000 shp set here for ships that were built: no warning for her as designed
+const tlBigDrive = d => !!d.meta && d.meta.template === 'tillman' && d.mach.engine === 'turbo_el' && d.mach.shp <= 180000;
 // ---------- Warnings ----------
 function checks(d, s, base, mode){
   const W = [];
@@ -3723,7 +3752,7 @@ function checks(d, s, base, mode){
   if (s.beltTop < 0.5) W.push({lvl:'bad', t:`Belt top only ${s.beltTop.toFixed(2)} m above the waterline at normal load`});
   if (s.freeboard < 4.5) W.push({lvl:'warn', t:`Low freeboard (${s.freeboard.toFixed(1)} m): wet ship, casemates unusable in a seaway`});
   const eng = byV(ENGINES, d.mach.engine);
-  if (d.mach.shp > eng.max) W.push({lvl:'bad', t:`${eng.label} are limited to about ${fmt(eng.max)} shp`});
+  if (d.mach.shp > eng.max && !tlBigDrive(d)) W.push({lvl:'bad', t:`${eng.label} are limited to about ${fmt(eng.max)} shp`});
   if ((eng.v === 'hn_diesel') !== (d.mach.boiler === 'hn_none')) W.push({lvl:'bad', t:eng.v === 'hn_diesel' ? 'Diesel engines need no boilers: choose “None (diesel ship)”' : 'Turbines and steam engines need boilers'});
   const tur = d.main.turrets;
   for (let i = 0; i < tur.length; i++){
@@ -3984,6 +4013,7 @@ const WEAR = {dreadnought1906:0.06, dreadnought1916:0.1, ddfletcher1944:0.4, ddm
 Object.assign(WEAR, {massachusetts1942:0.22});
 Object.assign(WEAR, {montana1941d:0.03, montana1945:0.05});
 Object.assign(WEAR, {nevada1916:0.12, nevada1941:0.2, nevada1944:0.4});
+WEAR.tillman1923 = 0.08;
 Object.assign(WEAR, {pennsylvania1916:0.12, pennsylvania1931:0.08});
 let syncWear = () => {}, wearKey = '';
 const wearOf = d => { const m = d.meta || {}, w = WEAR[(m.template || '') + (m.snap || '')]; return !ST.view.weatherAuto ? ST.view.weather : w != null ? w : d.year >= 1939 && d.year <= 1945 ? 0.4 : 0.18; };
@@ -5130,9 +5160,9 @@ function buildHull(C){
     const bT = st.btF ? lerpTab(st.btF, 1 - u) : st.bt; [bb, bt, bt + 2.4, h.F - 0.5, ...(st.bt ? [bT - 0.02, bT + 0.2, bT + 0.42] : [])].forEach(y => Y.push(clamp(y, k + 0.02, dk - 0.02)));
     const cA = st.cutA ? txCutA(st, 1 - u, L) : null; if (st.cutA) for (const o of [-3.07, -3.05, -(cA ? cA.top : 1.25) - 0.02, -(cA ? cA.top : 1.25)]) Y.push(clamp(dk + o, k + 0.02, dk - 0.02));
     if (st.pnS) for (const y of pnKnots(st, 1 - u)) Y.push(clamp(y, k + 0.02, dk - 0.02));
-    if (st.rec) for (const o of [-1.63, -1.61, -0.35, -0.33]) Y.push(clamp((fcHalf(1 - u, h) > 0 && !st.recFc ? -9 : dk) + o, k + 0.02, dk - 0.02));
+    if (st.rec) for (const o of st.recK ? [-st.recK.lo - 0.01, -st.recK.lo + 0.01, -st.recK.hi - 0.01, -st.recK.hi + 0.01] : [-1.63, -1.61, -0.35, -0.33]) Y.push(clamp((fcHalf(1 - u, h) > 0 && !st.recFc ? -9 : dk) + o, k + 0.02, dk - 0.02));
     Y.sort((a, b) => a - b);
-    return [[0, k], ...Y.map(y => [sectionZ(u, y, h, st) - (st.rec && !low && y > dk - 1.62 && y < dk - 0.34 && (st.recFc || !(fcHalf(1 - u, h) > 0)) ? txRecDepth(st, 1 - u, L) : 0) - (cA && y > dk - 3.06 && y < dk - cA.top - 0.01 ? cA.d : 0), y])];
+    return [[0, k], ...Y.map(y => [sectionZ(u, y, h, st) - (st.rec && !low && y > dk - (st.recK ? st.recK.lo : 1.62) && y < dk - (st.recK ? st.recK.hi : 0.34) && (st.recFc || !(fcHalf(1 - u, h) > 0)) ? txRecDepth(st, 1 - u, L) : 0) - (cA && y > dk - 3.06 && y < dk - cA.top - 0.01 ? cA.d : 0), y])];
   };
   const prof = []; for (let i = 0; i <= N; i++) prof.push(profile(i / N)); const profS = iS > 0 ? profile(iS / N, true) : null;
   const sternDepth = y => Math.min(st.vgTr || 4.5, 0.72 * sectionZ(0, y, h, st)); // rounded end, drawn inside the ship's length
@@ -5155,7 +5185,7 @@ function buildHull(C){
     const a = P(i, j, sd), b = P(i + 1, j, sd), c = P(i + 1, j + 1, sd), e = P(i, j + 1, sd);
     if (i === iS){ const q = k => [X(i, profS[k][1]), profS[k][1], profS[k][0] * sd], A = q(j), E = q(j + 1), n = k => nk(i + 1, k, sd); if (j === 0) g.quad(A, b, c, E, 'hull', [0, -1, 0]); else { g.triS(A, b, c, n(j), n(j), n(j + 1), 'hull'); g.triS(A, c, E, n(j), n(j + 1), n(j + 1), 'hull'); } continue; }
     if (j === 0){ g.quad(a, b, c, e, 'hull', [0, -1, 0]); continue; }
-    if (st.rec){ const cA = st.cutA && 1 - i / N > 0.75, cut = q => cA ? (txCutA(st, 1 - q / N, L) || {d:0}).d : txRecDepth(st, 1 - q / N, L), dy = q => HULLF.deckY(q / N, h); if (cut(i) + cut(i + 1) > 0.02 && e[1] > dy(i) - (cA ? 3.2 : 1.7)){ if (Math.abs(e[1] - a[1]) < 0.001 && Math.abs(c[1] - b[1]) < 0.001 && Math.abs(e[2] - a[2]) < 0.001) continue; const n = (p, q, r) => { const A = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], B = [r[0] - p[0], r[1] - p[1], r[2] - p[2]], v = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]], l = Math.hypot(...v) || 1; return v.map(x => x / l * sd); }; g.tri(a, b, c, 'hull', n(a, b, c)); g.tri(a, c, e, 'hull', n(a, c, e)); continue; } }
+    if (st.rec){ const cA = st.cutA && 1 - i / N > 0.75, cut = q => cA ? (txCutA(st, 1 - q / N, L) || {d:0}).d : txRecDepth(st, 1 - q / N, L), dy = q => HULLF.deckY(q / N, h); if (cut(i) + cut(i + 1) > 0.02 && e[1] > dy(i) - (cA ? 3.2 : st.recK ? st.recK.lo + 0.08 : 1.7)){ if (Math.abs(e[1] - a[1]) < 0.001 && Math.abs(c[1] - b[1]) < 0.001 && Math.abs(e[2] - a[2]) < 0.001) continue; const n = (p, q, r) => { const A = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], B = [r[0] - p[0], r[1] - p[1], r[2] - p[2]], v = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]], l = Math.hypot(...v) || 1; return v.map(x => x / l * sd); }; g.tri(a, b, c, 'hull', n(a, b, c)); g.tri(a, c, e, 'hull', n(a, c, e)); continue; } }
     g.triS(a, b, c, nk(i, j, sd), nk(i + 1, j, sd), nk(i + 1, j + 1, sd), 'hull');
     g.triS(a, c, e, nk(i, j, sd), nk(i + 1, j + 1, sd), nk(i, j + 1, sd), 'hull');
   }
@@ -5254,6 +5284,7 @@ const AFT_WIRES = {
 Object.assign(AFT_WIRES, {massachusetts1942:[]});
 Object.assign(AFT_WIRES, {nevada1916:[], nevada1941:[], nevada1944:[]});
 Object.assign(AFT_WIRES, {montana1941d:[], montana1945:[]});
+AFT_WIRES.tillman1923 = []; // none on the sheet
 Object.assign(AFT_WIRES, {pennsylvania1916:[], pennsylvania1931:[]});
 // true if the line p-q keeps clear of the ship's fixed parts and of every gunhouse and barrel as the turrets train through their arcs, guns raised up to el
 function wireClear(C, p, q, el){
@@ -7054,7 +7085,7 @@ const TX_BOW = {rk:-0.143, rk2:0.0245, uk:0.02, kr:0.05, flare:0.42, foot:[1.05,
   bowD:[[0, 0.22], [0.006, 1.5], [0.012, 2.4], [0.02, 3.3], [0.03, 4.2], [0.045, 5.15], [0.06, 5.85], [0.08, 6.6], [0.1, 7.5], [0.13, 9.15], [0.153, 10.5], [0.19, 12.2], [0.23, 13.45], [0.28, 14.3], [0.33, 14.5]],
   bowW:[[0, 0.1], [0.01, 0.75], [0.027, 1.85], [0.056, 3.35], [0.09, 4.95], [0.119, 6.2], [0.153, 7.7], [0.19, 9.5], [0.23, 11.4], [0.28, 13.3], [0.33, 14.25], [0.38, 14.5]]};
 const TX_CHOCK = hex('#56616b'), TX_BOAT = hex('#8a9196'), TX_DRUMS = [0.328, 0.380, 0.431, 0.482, 0.531];
-const txRecDepth = (st, f, L) => { let m = 0; for (const [f0, D] of st.rec || []){ const s = (f0 - f) * L * D, a = clamp((s + 2.3) / 0.9, 0, 1) * clamp((5.2 - s) / 0.9, 0, 1); m = Math.max(m, a); } return m * 1.05; }; // s = metres from the drum toward the muzzle
+const txRecDepth = (st, f, L) => { let m = 0; if (st.recK){ const k = st.recK; for (const [f0, D] of st.rec){ const s = (f0 - f) * L * D; m = Math.max(m, clamp((s - k.from) / 1.2, 0, 1) * clamp((k.to - s) / 3, 0, 1)); } return m * k.d; } for (const [f0, D] of st.rec || []){ const s = (f0 - f) * L * D, a = clamp((s + 2.3) / 0.9, 0, 1) * clamp((5.2 - s) / 0.9, 0, 1); m = Math.max(m, a); } return m * 1.05; }; // s = metres from the drum toward the muzzle
 function txDrumGun(C, f, D, rec, gun = true){ const {g, h, L, st} = C, dy = rec ? deckAt(f, h) : edgeAt(f, h), y0 = dy - 1.62, y1 = dy - 0.33, r = 1.1, zo = sectionZ(1 - f, dy - 1, h, st) + (rec ? -0.15 : 0.02), x = xOf(f, L), T = 'hull';
   for (const sd of [1, -1]){ const z = sd * (zo - r); g.cyl(x, y0 - 0.02, z, r, r, y1 - y0 + 0.04, 40, T);
     g.with(M4.mul(M4.T(x, 0, z), M4.Ry(D > 0 ? -sd * 0.32 : Math.PI + sd * 0.32)), () => { g.box(r - 0.03, y0 + 0.24, 0, 0.06, 0.8, 0.42, COL.bore); for (const e of [1, -1]) g.box(r - 0.06, y0 + 0.2, e * 0.26, 0.1, 0.88, 0.07, T); if (gun) barrel51(g, t => [r - 0.9 + t, y0 + 0.66 + t * 0.012, 0], 0.7); else g.box(r + 0.01, y0 + 0.2, 0, 0.05, 0.88, 0.5, T); });
@@ -13461,6 +13492,113 @@ SHIP_MODELS.lexington = {'1925':{ownFd:true, ownDeck:true, trueBox:true, access:
 Object.assign(PAINT_NOTE, {lexington:'She never wore any paint as a battlecruiser. The Navy’s painting of 1919 shows one plain gray; the shade is the usual fleet gray of the 1920s.'});
 Object.assign(WEAR, {lexington1925:0.05});
 Object.assign(AFT_WIRES, {lexington1925:[{y:56, z:0.4, to:[0.978, 1.6, 0.1]}, {y:56, z:-0.4, to:[0.978, -1.6, 0.1]}]}); // as in the painting of 1919
+// ===== Tillman design IV-2, the "maximum battleship" of 30 January 1917: never built =====
+// Everything marked [sheet] is measured from the Navy's own sheet, Preliminary Design No. 171, S-584-117 (National Archives by way of Wikimedia Commons), 9.214 pixels to the meter on a stitched copy: outboard profile, deck plan, hold plan and midship section.
+// The sheet shows no bridge, fire control, searchlights, ladders, anchors or number of 3-inch guns. Those are estimates from US ships of 1917 to 1923, kept to the least a ship needs, and marked [estimate].
+const TL_F = x => (2877 - x) / 2803; // a point on the stitched sheet as a fraction of the length from the bow
+// half width of the deck edge [sheet]
+const TL_D = [[0, 0.3], [0.004, 1.35], [0.0096, 2.35], [0.0214, 3.95], [0.031, 4.9], [0.0524, 6.5], [0.0738, 8.0], [0.0953, 9.15], [0.1167, 10.1], [0.1381, 10.95], [0.1595, 11.7], [0.1809, 12.35], [0.2023, 12.9], [0.2237, 13.35], [0.2451, 13.75], [0.2665, 14.1], [0.309, 14.65], [0.35, 15.05], [0.4, 15.4], [0.46, 15.55], [0.63, 15.55], [0.67, 15.4], [0.7, 15.15], [0.7374, 14.75], [0.7588, 14.4], [0.7802, 14.0], [0.8016, 13.5], [0.823, 12.9], [0.8445, 12.2], [0.8659, 11.4], [0.8873, 10.4], [0.9087, 9.2], [0.9301, 7.7], [0.9515, 5.95], [0.973, 3.65], [0.9775, 3.1], [0.99, 1.9], [1, 0.9]];
+// half width at the waterline by place along the ship [sheet, hold plan]; the bow stands 6.5 m behind the tip of the deck there, so the places are shifted to the stations of the deck
+const TL_WL = [[0.0214, 0.15], [0.031, 0.6], [0.0524, 1.45], [0.0738, 2.55], [0.0953, 3.75], [0.1167, 5.0], [0.1381, 6.35], [0.1595, 7.75], [0.1809, 9.05], [0.2023, 10.25], [0.2237, 11.4], [0.2451, 12.4], [0.2665, 13.35], [0.2879, 14.2], [0.3093, 14.9], [0.3307, 15.5], [0.3521, 15.95], [0.3735, 16.2], [0.42, 16.45], [0.63, 16.45], [0.67, 16.38], [0.716, 16.2], [0.7374, 15.95], [0.7588, 15.6], [0.7802, 15.15], [0.8016, 14.45], [0.823, 13.45], [0.8445, 12.3], [0.8659, 10.95], [0.8873, 9.35], [0.9087, 7.75], [0.9301, 6.1], [0.9515, 4.25], [0.973, 2.3], [0.99, 1.1], [1, 0.6]];
+const TL_W = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.12, 0.14, ...TL_WL.map(p => p[0]).filter(f => f > 0.15)].map(f => { const k = clamp((0.14 - f) / 0.14, 0, 1); return [f, lerpTab(TL_WL, f + 0.02137 * k * k * (3 - 2 * k))]; });
+// the bow flares late and hollow; elsewhere the side runs straight from the waterline to the deck [sheet, midship section]
+const TL_K = TL_W.map(([f, w]) => [f, w + (lerpTab(TL_D, f) - w) * (0.36 + 0.14 * clamp(f / 0.22, 0, 1))]);
+const TL_DK = [[0, 9.0], [0.12, 8.85], [0.25, 8.75], [0.88, 8.75], [0.97, 8.95], [0.9755, 8.95], [0.9785, 6.05], [1, 5.95]];
+// clipper stem above water, upright below it [sheet]
+const TL_STEM = [[0, 0], [1.5, 0.1], [3.4, 0.6], [4.8, 1.75], [6.0, 3.35], [7.4, 5.55], [8.2, 6.25], [9.0, 6.5]];
+const TL_G6 = {lo:2.6, hi:0.6, from:-1.9, to:10.2, d:1.1}; // openings in the hull for the after 6-inch guns: below the deck edge, reach, depth, m [sheet]
+const TL_HULL = paHull(TL_D, TL_W, TL_K, 4.6, TL_DK, {half:16.46, rk0:-6.5, ymdStem:TL_STEM, uk:0, kr:0.12, sr0:0, sr:-0.2, rec:[[TL_F(438), -1], [TL_F(236), -1]], recK:TL_G6, flare:0.2, jack:4.4});
+// ---- 18-inch/50 triple turret. Length, heights, slope of face and roof [sheet]; widths and gun spacing [estimate, shape of the triples of 1917 to 1920] ----
+const TL_T = {th:3.55, rear:-11.0, S:[[-11.0, 0], [-11.0, 4.0], [-9.6, 5.2], [-1.2, 6.45], [5.75, 4.75], [5.75, 0]], U:[[-10.9, 0], [-10.9, 3.6], [-9.5, 4.75], [-1.2, 5.85], [2.1, 5.2], [2.1, 0]], gz:[-2.55, 0, 2.55]};
+const tlRoof = x => x < -4.5 ? TL_T.th : TL_T.th - (x + 4.5) * 0.083; // the roof falls toward the face
+function tlGunhouse(b, o){ const T = 'turret', {S, U, gz, th} = TL_T, F = [], M = P => [P[0], P[1], -P[2]], two = P => { const q = P.filter((p, i, a) => i === 0 || Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1], p[2] - a[i - 1][2]) > 1e-6); if (q.length > 2) F.push(q, q.map(M)); };
+  // sides and rear; the roof breaks at x = -4.5
+  const wid = (A, x) => { for (let k = 0; k < A.length - 1; k++) if (x >= A[k][0] - 1e-9 && x <= A[k + 1][0] + 1e-9 && A[k + 1][0] > A[k][0]) return A[k][1] + (A[k + 1][1] - A[k][1]) * (x - A[k][0]) / (A[k + 1][0] - A[k][0]); return 0; }, up = p => [p[0], tlRoof(p[0]), p[1]];
+  const B = [...S.slice(0, 3), [-4.5, wid(S, -4.5)], ...S.slice(3)], R = [...U.slice(0, 3), [-4.5, wid(U, -4.5)], ...U.slice(3)];
+  for (let k = 0; k < B.length - 1; k++){ two([[B[k][0], 0, B[k][1]], [B[k + 1][0], 0, B[k + 1][1]], up(R[k + 1]), up(R[k])]); two([up(R[k]), up(R[k + 1]), [R[k + 1][0], tlRoof(R[k + 1][0]), 0], [R[k][0], tlRoof(R[k][0]), 0]]); two([[B[k][0], 0, B[k][1]], [B[k + 1][0], 0, B[k + 1][1]], [B[k + 1][0], 0, 0], [B[k][0], 0, 0]]); }
+  facets(b, F, T, [-3, th / 2, 0]);
+  // gun ports in the 21-inch face, with canvas bucklers
+  const yt = tlRoof(2.1), sl = Math.atan(3.65 / yt), fx = y => 5.75 - 3.65 * y / yt, ya = th * 0.45;
+  for (const z of gz){ b.with(M4.mul(M4.T(fx(ya) + 0.02, ya, z), M4.Rz(sl)), () => { b.box(0, -1.1, 0, 0.1, 2.2, 1.72, COL.bore); for (const e of [1, -1]) b.box(0.03, -1.16, e * 0.92, 0.14, 2.32, 0.12, T); b.box(0.03, 1.08, 0, 0.14, 0.12, 1.96, T); }); b.tube([fx(ya) - 0.9, ya, z], [fx(ya) + 0.95, ya, z], 0.98, 0.7, 20, US_BAG, false); }
+  // sight hoods, hatches, vents, rungs and plate joints [estimate]
+  for (const s of [1, -1]){ b.box(0.7, tlRoof(0.7) - 0.04, 3.9 * s, 1.0, 0.46, 0.8, T, {tx:0.75, tz:0.85}); b.box(1.21, tlRoof(0.7) + 0.12, 3.9 * s, 0.04, 0.16, 0.5, COL.bore); b.box(-6.3, th - 0.02, 2.1 * s, 1.1, 0.2, 1.1, T); b.box(-6.3, th + 0.18, 2.1 * s, 0.9, 0.05, 0.9, T); b.cyl(-2.6, tlRoof(-2.6) - 0.02, 1.6 * s, 0.34, 0.3, 0.55, 14, T); b.cyl(-2.6, tlRoof(-2.6) + 0.5, 1.6 * s, 0.46, 0.4, 0.12, 14, T);
+    for (let r = 0; r < 7; r++) b.tube([-11.03 , 0.35 + r * 0.45, s * 2.6 - 0.22], [-11.03, 0.35 + r * 0.45, s * 2.6 + 0.22], 0.028, 0.028, 5, COL.metal, false); b.box(-11.02, 0.45, s * 1.2, 0.06, 1.55, 0.9, COL.dark); }
+  for (const x of [-7.2, -1.2]) b.box(x, tlRoof(x) - 0.01, 0, 0.08, 0.035, 2 * wid(U, x) - 0.1, T); b.box(-4.5, th - 0.01, 0, 0.08, 0.035, 2 * wid(U, -4.5) - 0.1, T); b.box(-1.8, tlRoof(-1.8) - 0.03, 0, 1.3, 0.5, 1.0, T, {tx:0.75, tz:0.8});
+  if (o.rf){ const x = -8.6, y = th - 0.75; b.tube([x, y, -6.5], [x, y, 6.5], 0.5, 0.5, 20, T); for (const s of [1, -1]){ b.tube([x, y, s * 6.05], [x, y, s * 6.75], 0.68, 0.68, 20, T); b.box(x + 0.62, y - 0.22, s * 6.42, 0.1, 0.44, 0.42, COL.glass); } } }
+const TL_MOUNT = {house:{plan:() => ({pts:[], xf:5.75, xr:-11.0, hw:6.45, fw:4.75}), draw:tlGunhouse}, th:3.55, face:0.3, side:0, rear:'flat', rch:0, hoods:'none', rR:6.2, trunX:3.4, muz:0.8, gsp:2.55};
+// ---- 6-inch gun: drum shield standing in its opening ----
+function tlGun6(C, f, z, y, yaw, o){ const {g} = C, a = yaw * Math.PI / 180; for (const s of [1, -1]) g.with(M4.T(xOf(f, C.L), y, s * z), () => { g.with(M4.Ry(-s * a), () => secCasemate(g, SEC_CASEMATES.lx_c653)); if (!o.hull) for (const q of [-0.77, 0.7]) g.cyl(0, q, 0, 1.24, 1.24, 0.07, 30, 'super', {bottom:true}); }); C.out.casemateX.push(xOf(f, C.L)); }
+// the gun in the stern, in the bulkhead above the after deck [sheet]
+function tlStern(C){ const {g} = C, x = xOf(0.9792, C.L), y = 7.2; g.box(x - 0.02, y - 0.8, 0, 0.1, 1.6, 2.5, COL.bore); g.box(x - 0.08, y + 0.8, 0, 0.3, 0.14, 2.9, 'hull'); for (const e of [1, -1]) g.box(x - 0.08, y - 0.8, e * 1.36, 0.3, 1.6, 0.16, 'hull'); g.with(M4.mul(M4.T(x + 0.45, y, 0), M4.Ry(Math.PI)), () => secCasemate(g, SEC_CASEMATES.lx_c653)); }
+// ---- outlines from the deck plan [sheet]: lower story, and the two upper stories with the notches for the guns ----
+const TL_Z = y => (771 - y) / 9.214, TL_L1 = 11.4, TL_L2 = 13.75, TL_L3 = 16.1, TL_CAP = 15.3;
+const TL_A = [[2008, 722], [1990, 700], [1975, 693], [1955, 692], [1898, 645], [1836, 644], [1816, 632], [1800, 629.5], [1565, 629.5], [1300, 706]].map(([x, y]) => [TL_F(x), Math.min(TL_CAP, TL_Z(y))]);
+const TL_B = [[1911, 750], [1813, 692], [1765, 691], [1750, 680], [1730, 678], [1697, 641], [1630, 640], [1612, 630], [1565, 629.5], [1325, 699]].map(([x, y]) => [TL_F(x), Math.min(TL_CAP, TL_Z(y))]);
+const TL_G = [[TL_F(1975), 7.35, 10.12, 12], [TL_F(1816), 14.0, 10.12, 12], [TL_F(1747), 9.35, 12.62, 12], [TL_F(1747), 9.35, 14.95, 12], [TL_F(1612), 14.1, 12.62, 12], [TL_F(1612), 14.1, 14.95, 12], [TL_F(1479), 11.75, 12.62, 168], [TL_F(1479), 11.75, 14.95, 168]];
+// an outline with the openings for the guns cut out of it: z drawn in round each gun, from 1.7 m behind it to 2.6 m in front
+function tlNotch(P, guns, L){ const at = x => { for (let k = 0; k < P.length - 1; k++) if (x <= P[k][0] + 1e-9 && x >= P[k + 1][0] - 1e-9) return P[k][1] + (P[k + 1][1] - P[k][1]) * (P[k][0] - x) / Math.max(1e-9, P[k][0] - P[k + 1][0]); return 0; }, N = guns.map(([f, z, , a]) => { const d = a > 90 ? -1 : 1, x = xOf(f, L); return [Math.min(P[0][0] - 0.02, x + (d > 0 ? 2.6 : 1.7)), x - (d > 0 ? 1.7 : 2.6), z - 0.62]; });
+  const X = [...P.map(p => p[0]), ...N.flatMap(([a, b]) => [a + 0.004, a - 0.004, b + 0.004, b - 0.004])].sort((a, b) => b - a), cut = x => Math.min(at(x), ...N.filter(([a, b]) => x < a && x > b).map(q => q[2])); return X.filter((x, i) => !i || X[i - 1] - x > 1e-6).map(x => [x, cut(x)]); }
+// a story built up in bands, so that each gun stands in a real opening with a floor and a lintel
+function tlStory(K, P, y0, y1, guns, L, deck){ const Y = [...new Set(guns.map(q => q[2]))].sort((a, b) => a - b); let y = y0; for (const q of Y){ K.loft(P, y, q - 0.77, 'super', {bottom:y !== y0}); K.loft(tlNotch(P, guns.filter(u => u[2] === q), L), q - 0.77, q + 0.77, 'super', {top:null}); y = q + 0.77; } K.loft(P, y, y1, 'super', {deck:true, bottom:Y.length > 0}); }
+// cage mast [sheet]: narrow at the top, spreading toward the foot
+const TL_CAGE = y => 1.16 + 1.42 * Math.pow(Math.max(0, (35 - y) / 18.9), 2.2);
+// closed fighting top, no larger than the cap on the sheet; windows and what is inside are an estimate
+function tlTop(K, C, f){ const {g, gd} = C, x = K.X(f), T = 'super'; g.cyl(x, 34.7, 0, 1.22, 1.5, 0.35, 32, T, {bottom:true}); g.cyl(x, 35.05, 0, 1.5, 1.5, 1.5, 32, T, {top:false}); for (let k = 0; k < 12; k++){ const a = (k + 0.5) / 12 * Math.PI * 2; gd.with(M4.mul(M4.T(x + Math.cos(a) * 1.47, 35.75, Math.sin(a) * 1.47), M4.Ry(-a)), () => gd.box(0.03, 0, 0, 0.06, 0.55, 0.52, COL.glass)); } g.cyl(x, 36.5, 0, 1.7, 1.1, 0.6, 32, T, {bottom:true}); }
+function tlFunnel(K, C, f){ const {g, I, out} = C, x = K.X(f), a = 2.6, N = 'funnel', y1 = 26.4; g.cyl(x, TL_L3 - 0.05, 0, 3.3, 3.3, 0.35, 48, N); g.cyl(x, TL_L3 + 0.3, 0, 3.3, a + 0.04, 1.1, 48, N, {top:false}); g.cyl(x, TL_L3 + 1.2, 0, a, a, y1 - TL_L3 - 1.2, 48, N, {top:false});
+  for (const y of [19.6, 22.6, 25.0]) g.cyl(x, y, 0, a + 0.07, a + 0.07, 0.12, 48, N, {bottom:true}); g.cyl(x, y1 - 0.4, 0, a + 0.42, a + 0.42, 0.38, 48, N, {bottom:true}); g.cyl(x, y1 - 0.02, 0, a - 0.1, a - 0.1, 0.03, 40, COL.bore);
+  for (let k = 0; k < 8; k++){ const t = k / 8 * Math.PI; for (let s = 0; s < 6; s++){ const P = u => [x + Math.cos(t) * a * Math.cos(u), y1 + 0.75 * Math.sin(u), Math.sin(t) * a * Math.cos(u)]; I.rod(P(s / 6 * Math.PI), P((s + 1) / 6 * Math.PI), 0.05, COL.dark); } }
+  for (const s of [1, -1]){ const px = x - a * 0.76, pz = s * (a * 0.72 + 0.2); g.tube([px, TL_L3, pz], [px, y1 + 0.2, pz], 0.2, 0.2, 10, N); out.steamPipes.push([px, y1 + 0.4, pz]); for (let r = 0; r < 20; r++) I.rod([x - 0.25, TL_L3 + 1.5 + r * 0.45, s * (a + 0.12)], [x + 0.25, TL_L3 + 1.5 + r * 0.45, s * (a + 0.12)], 0.025); for (const e of [1, -1]) I.rod([x + e * a * 0.7, y1 - 1.6, s * a * 0.72], [x + e * 5.4, TL_L3 + 0.1, s * 5.6], 0.03, COL.wire); }
+  out.funnelTops.push([x, y1, 0, a]); K.keep(f, 0, 3.6); }
+function tlBuild(K, C, d){ const {g, gd, I, L, h, out} = C, X = K.X, T = 'super', two = fn => { for (const s of [1, -1]) fn(s); }, dk = f => edgeAt(f, h), hs = (f, y) => sectionZ(1 - f, y, h, C.st), m = v => v / L;
+  // --- stern: upright bulkhead where the main deck ends [sheet]
+  { const a = X(0.9736), b = X(0.9792), za = C.deckEdge(0.9736) + 0.01, zb = lerpTab(TL_D, 0.9792) + 0.01, ya = hs(0.9736, 5.9) + 0.01, yb = Math.min(zb, hs(0.982, 5.9)) + 0.01; facets(g, [[[b, 5.9, yb], [b, 5.9, -yb], [b, 9.25, -zb], [b, 9.25, zb]], ...[1, -1].map(s => [[a, 5.9, ya * s], [b, 5.9, yb * s], [b, 9.25, zb * s], [a, 9.25, za * s]])], 'hull', [a, 7, 0]); K.loft([[a, za - 0.06], [b, zb - 0.02]], 8.7, 8.97, 'hull', {deck:true}); two(s => g.quad([a, 9.25, za * s], [b, 9.25, zb * s], [b, 9.25, (zb - 0.14) * s], [a, 9.25, (za - 0.14) * s], 'hull', [0, 1, 0])); railing(I, [[a, 9.25, za - 0.1], [b, 9.25, zb - 0.1], [b, 9.25, 0.1 - zb], [a, 9.25, 0.1 - za]], 0.85); }
+  // --- superstructure: three stories, 7 ft 9 in each [sheet]
+  const A = K.pl(TL_A), B = K.pl(TL_B), rim = (P, y) => K.loft(P.map(([x, w]) => [x, w + 0.08]), y - 0.16, y, T, {bottom:true, top:null});
+  tlStory(K, A, 8.68, TL_L1, TL_G.filter(q => q[2] < TL_L1), L); rim(A, TL_L1); tlStory(K, B, TL_L1 - 0.05, TL_L3, TL_G.filter(q => q[2] > TL_L1), L); rim(B, TL_L3); K.loft(B.map(([x, w]) => [x, w + 0.05]), TL_L2 - 0.08, TL_L2 + 0.06, T, {bottom:true});
+  const port = (x, y, z, a, s) => gd.with(M4.mul(M4.T(x, y, z * s), M4.mul(M4.Ry(-a * s), M4.Rz(-Math.PI / 2))), () => { gd.cyl(0, -0.01, 0, 0.24, 0.24, 0.04, 12, T, {top:false}); gd.cyl(0, 0.02, 0, 0.19, 0.19, 0.015, 12, COL.glass); }), clear = (x, y) => !TL_G.some(([f, , q]) => Math.abs(X(f) - x) < 2.4 && Math.abs(q - y) < 1.4);
+  for (const [P, Y] of [[A, [10.4]], [B, [12.8, 15.1]]]) for (let k = 0; k < P.length - 1; k++){ const a = P[k], b = P[k + 1], n = Math.hypot(b[0] - a[0], b[1] - a[1]), c = Math.floor(n / 3.0), yaw = Math.atan2(-(b[0] - a[0]), b[1] - a[1]); for (let i = 0; i < c; i++){ const t = (i + 0.5) / c, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; for (const y of Y) if (clear(x, y)) two(s => port(x + Math.cos(yaw) * 0.03, y, z + Math.sin(yaw) * 0.03, yaw, s)); } }
+  // doors in the walls [estimate]
+  const door = (P, f, y) => { const x = X(f); let k = 0; while (k < P.length - 2 && x < P[k + 1][0]) k++; const a = P[k], b = P[k + 1], z = a[1] + (b[1] - a[1]) * (a[0] - x) / (a[0] - b[0]), yaw = Math.atan2(-(b[0] - a[0]), b[1] - a[1]); two(s => gd.with(M4.mul(M4.T(x, y, z * s), M4.Ry(-yaw * s)), () => { gd.box(0.03, 0.18, 0, 0.06, 1.8, 0.8, T); for (const e of [1, -1]) gd.box(0.05, 0.1, e * 0.45, 0.1, 1.96, 0.09, T); gd.box(0.05, 1.98, 0, 0.1, 0.09, 1.0, T); gd.box(0.05, 0.1, 0, 0.1, 0.09, 1.0, T); for (const h of [0.5, 1.5]) gd.box(0.08, h, 0.2, 0.05, 0.06, 0.4, COL.metal); gd.box(0.08, 1.0, -0.25, 0.05, 0.22, 0.05, COL.brass); })); };
+  for (const f of [0.3415, 0.5075, 0.5505]) door(A, f, 8.75); for (const f of [0.3565, 0.3775, 0.4105]) door(B, f, TL_L1);
+  // armored uptakes show as a sloping casing behind the after funnel [sheet]
+  { const xa = X(TL_F(1295)), xb = X(TL_F(1325)); facets(g, [[[xa, 8.7, 5.2], [xa, 8.7, -5.2], [xb, TL_L2, -5.0], [xb, TL_L2, 5.0]], [[xa, 8.7, 5.2], [xb, 8.7, 5.2], [xb, TL_L2, 5.0]], [[xa, 8.7, -5.2], [xb, 8.7, -5.2], [xb, TL_L2, -5.0]]], T, [xb + 2, 10, 0]); }
+  K.rail(B, TL_L3); { const q = K.pl(TL_A.slice(0, 6).concat([[TL_F(1816), 15.2]])).map(([x, w]) => [x, w - 0.12]); two(s => railing(I, q.map(([x, w]) => [x, TL_L1, w * s]), 1.0)); }
+  two(s => railing(I, [[X(TL_F(1330)), TL_L1, s * 7.6], [X(TL_F(1302)), TL_L1, s * 6.95], [X(TL_F(1302)), TL_L1, s * 5.3]], 1.0));
+  // --- conning tower on its tube, close behind turret 2 [sheet]
+  { const ct = K.pl([[TL_F(1911), 2.2], [TL_F(1880), 3.36], [TL_F(1872), 3.4], [TL_F(1866.5), 2.9]]), top = ct.map(([x, w]) => [x, w]); K.loft(top, TL_L3 - 0.05, 21.1, 'ct'); K.loft(top.map(([x, w], i) => [x + (i ? (i === 3 ? -0.1 : 0) : 0.1), w + 0.1]), 21.0, 21.3, 'ct', {bottom:true}); K.panes(ct, 20.35, 0.18, 1.25, {fill:0.55, max:6.5}); two(s => gd.box(X(TL_F(1876)), TL_L3 + 0.1, s * 3.42, 0.8, 1.8, 0.08, COL.dark)); K.keep(TL_F(1889), 0, 4.2); }
+  // --- bridge [estimate]: one platform over the conning tower and round the foremast on posts and a trunk, closed pilothouse, 20-ft rangefinder on its roof
+  { const Y = 21.75, P = K.pl([[0.3425, 2.6], [0.3452, 4.6], [0.354, 5.3], [0.3565, 8.6], [0.3655, 8.6], [0.368, 5.0], [0.3815, 4.4]]); K.loft(K.pl([[0.3632, 2.3], [0.3672, 2.3]]), TL_L3 - 0.05, Y - 0.1, T); two(s => gd.box(X(0.3632) - 0.6, TL_L3 + 0.1, s * 2.32, 0.75, 1.8, 0.06, COL.dark)); K.plat(P, Y, {screen:'steel', hh:1.15, fascia:0.24}); K.loft(P.map(([x, w]) => [x, Math.max(0.3, w - 0.1)]), Y - 0.02, Y + 0.012, T, {deck:true, top:T});
+    two(s => { for (const [f, z] of [[0.3465, 4.3], [0.3575, 6.6], [0.3645, 6.6], [0.3795, 4.0]]) K.line([f, TL_L3, s * z], [f, Y - 0.2, s * z], 0.15, T); for (const f of [0.3575, 0.3645]) K.line([f, 18.4, s * 3.5], [f, Y - 0.2, s * 8.0], 0.09, T); txStair(C, [X(0.3782), TL_L3, s * 3.3], [X(0.3700), Y, s * 3.3], 0.7); K.light(0.3612, s * 7.6, Y, s * Math.PI / 2, 0.8); });
+    const H = K.pl([[0.3462, 1.9], [0.3482, 3.1], [0.3632, 3.1]]), y1 = Y + 2.5; K.loft(H, Y, Y + 1.1, T); K.loft(H.map(([x, w]) => [x - (x > X(0.35) ? 0.08 : 0), w - 0.1]), Y + 1.05, Y + 2.0, COL.glass, {top:null}); for (const [x, w] of [...H, ...[0.3512, 0.3542, 0.3572, 0.3602].map(f => [X(f), 3.1])]) two(s => g.box(x - 0.05, Y + 1.05, s * (w - 0.07), 0.16, 1.0, 0.16, T)); for (const z of [0, 0.95, -0.95]) g.box(X(0.3462) - 0.05, Y + 1.05, z, 0.13, 1.0, 0.13, T); K.loft(H, Y + 1.98, y1, T); K.loft(H.map(([x, w], i) => [x + (i < 2 ? 0.2 : -0.1), w + 0.18]), y1 - 0.05, y1 + 0.1, T, {bottom:true}); two(s => gd.box(X(0.3608), Y + 0.08, s * 3.12, 0.75, 1.85, 0.07, COL.dark));
+    const rx = X(0.3535), ry = y1 + 0.1; g.cyl(rx, ry, 0, 0.95, 0.8, 0.5, 26, T); g.box(rx, ry + 0.45, 0, 1.7, 1.35, 2.2, T, {tx:0.92}); g.tube([rx, ry + 1.2, -3.05], [rx, ry + 1.2, 3.05], 0.3, 0.3, 18, T); two(s => { g.box(rx, ry + 0.85, s * 2.95, 0.75, 0.72, 0.6, T); g.box(rx + 0.39, ry + 1.0, s * 3.0, 0.03, 0.42, 0.28, COL.bore); });
+    C.bTop = y1 + 0.1; C.bridgeEye = [X(0.3475), Y + 1.6, 0.6]; C.wingY = Y; C.wingX = X(0.361); C.wing = 16.4; }
+  // --- masts [sheet]; yards, topmasts and searchlights [estimate]
+  const fo = TL_F(1828), ma = TL_F(1456); for (const f of [fo, ma]){ coCage(K, C, f, TL_L3, 34.8, TL_CAGE, {n:24, r:5}); K.line([f, TL_L3, 0], [f, 34.8, 0], 0.2, T); tlTop(K, C, f); K.keep(f, 0, 3.0); K.line([f, 37.0, 0], [f, f === fo ? 46.5 : 50.5, 0], 0.15, 'mast', 0.05); K.yard(f, f === fo ? 40.2 : 41.4, 7.4, 0.13); for (let k = 0; k < 32; k++) gd.box(X(f) + 0.32, TL_L3 + 0.5 + k * 0.57, 0, 0.05, 0.05, 0.5, COL.metal); }
+  C.foreTop = 46.3; C.mainTop = 50.3; C.xfo = X(fo); C.xm = X(ma); C.stackX = X(fo);
+  { const oct = r => K.pl([[ma - m(r), r * 0.45], [ma - m(r * 0.45), r], [ma + m(r * 0.45), r], [ma + m(r), r * 0.45]]); K.plat(oct(3.5), 24.6, {rail:true, fascia:0.2}); two(s => { for (const e of [-1.3, 1.3]) K.light(ma + m(e * 1.5), s * 2.4, 24.6, s * (Math.PI / 2 + e * 0.25), 1.05); for (const e of [-1, 1]) K.line([ma + m(e * 0.9), 22.4, s * 1.3], [ma + m(e * 1.5), 24.4, s * 3.1], 0.08, T); }); }
+  for (const x of [1761, 1557, 1353]) tlFunnel(K, C, TL_F(x));
+  // --- four 3-inch guns on the superstructure [type on the sheet; number and places are an estimate]
+  const g3 = [[0.4365, 12.2], [0.5105, 9.6]]; K.put('a350', g3.map(([f, z]) => [f, z, TL_L3 + 0.06, {draw:tx3inch}])); two(s => { for (const [f, z] of g3){ g.cyl(X(f), TL_L3, s * z, 1.6, 1.6, 0.06, 26, T); g.box(X(f) - 2.3, TL_L3, s * (z - 0.4), 0.7, 0.85, 1.4, T); } }); for (const [f, z] of g3) K.keep(f, z, 1.9);
+  // --- crane and the two big boats on each side of the deck, as drawn [sheet]; crane height and boat types [estimate]
+  two(s => { usBoatCrane(K, [TL_F(1311), 9.2, 14.8], [0.6005, 12.3, 20.4], 8.7, s); g.cyl(X(TL_F(1311)), 8.7, s * 9.2, 1.25, 1.1, 0.7, 30, T); for (const [px, len, w, kind] of [[1380, 15.2, 3.9, 'motor'], [1222, 14.6, 3.6, 'cutter']]){ const f = TL_F(px), z = s * 12.85; for (const e of [-0.3, 0.3]) g.box(X(f) + e * len, dk(f), z, 0.3, 1.15, w * 0.8, COL.wood); K.boat(f, z, dk(f) + 1.2, len, w, kind); K.boat(f, z - s * 0.1, dk(f) + 2.5, len * 0.62, 2.4, 'cutter'); K.keep(f - m(4.5), 12.85, 2.4); K.keep(f, 12.85, 2.8); K.keep(f + m(4.5), 12.85, 2.4); } }); K.keep(TL_F(1311), 9.2, 1.9);
+  // --- ground tackle and small deck fittings [estimate]
+  for (const [f, sd, y] of [[0.0325, 1, 6.2], [0.0325, -1, 6.2], [0.0205, 1, 6.4]]) stocklessAnchor(C, f, y, sd, 1.15, -0.9, 1.25);
+  cvDeckGear(K, C, {chains:[[[0.0335, -1.6], [0.1, -2.9], [0.158, -3.6, 0.5]], [[0.0335, 1.6], [0.1, 2.9], [0.158, 3.6, 0.5]]], pipes:[[0.0325, -1.65], [0.0325, 1.65]], caps:[[0.161, -3.6, 1.15], [0.161, 3.6, 1.15], [0.945, 0, 0.9]], bitts:[], hatches:[[0.072, 0, 1.8, 1.4], [0.118, 5.6, 1.8, 1.2], [0.118, -5.6, 1.8, 1.2], [0.7985, 0, 2.2, 1.6], [0.905, 0, 2.2, 1.6]], drums:[]}); breakwater(K, [[0.176, 0.05, 1.0], [0.1835, 5.4, 0.95], [0.196, 10.6, 0.7]]);
+  const vent = (f, z, r, hh, y) => { const x = X(f), q = y == null ? dk(f) : y; g.cyl(x, q, z, r * 0.62, r * 0.62, hh, 16, T, {top:false}); g.cyl(x, q + hh - 0.05, z, r, r, 0.16, 20, T, {bottom:true}); g.cyl(x, q + hh + 0.11, z, r, r * 0.25, 0.17, 20, T); }, lid = (f, z, l, w, hh, y) => { const x = X(f), q = y == null ? dk(f) : y; g.box(x, q, z, l, hh, w, T); g.box(x, q + hh, z, l + 0.1, 0.08, w + 0.1, T); };
+  two(s => { for (const [f, z] of [[0.093, 6.2], [0.147, 8.6], [0.266, 11.4], [0.8, 9.6], [0.849, 7.6], [0.918, 4.8]]) vent(f, s * z, 0.5, 1.1); for (const [f, z, l, w] of [[0.205, 9.6, 1.9, 1.2], [0.258, 9.6, 1.9, 1.2], [0.6625, 9.9, 1.9, 1.2], [0.73, 9.4, 1.9, 1.2], [0.835, 5.4, 1.8, 1.1], [0.885, 5.2, 1.7, 1.0]]) lid(f, s * z, l, w, 0.42);
+    // air intakes for the boiler rooms and lockers on the superstructure roof
+    for (const [f, z] of [[0.4185, 6.8], [0.4345, 5.4], [0.4495, 5.4], [0.4875, 6.4], [0.5235, 5.6]]){ byLouver(C, X(f), TL_L3, s * z, 3.0, 2.0, 5); K.keep(f, z, 2.0); } for (const [f, z] of [[0.4005, 7.0], [0.4565, 8.6], [0.4715, 10.0], [0.5005, 6.8], [0.5345, 5.2]]) vent(f, s * z, 0.6, 1.9, TL_L3); for (const [f, z, l] of [[0.4105, 9.8, 1.6], [0.4645, 13.2, 1.8], [0.4785, 13.0, 1.8], [0.4965, 11.0, 1.6]]) lid(f, s * z, l, 0.8, 0.95, TL_L3);
+    for (const q of [0.05, 0.1, 0.19, 0.31, 0.57, 0.735, 0.855, 0.93]){ const z = s * (C.deckEdge(q) - 0.85); g.box(X(q), dk(q), z, 1.9, 0.1, 0.7, T); for (const e of [-0.6, 0.6]){ g.cyl(X(q) + e, dk(q), z, 0.28, 0.28, 0.7, 14, T); g.cyl(X(q) + e, dk(q) + 0.68, z, 0.35, 0.35, 0.1, 14, T); } }
+    // ladders: deck to the lower story, lower story to the roof, after end
+    txStair(C, [X(0.3345), dk(0.33), s * 12.4], [X(0.3423), TL_L1, s * 10.6], 0.75); txStair(C, [X(0.3632), TL_L1, s * 11.6], [X(0.3805), TL_L3, s * 7.1], 0.75); txStair(C, [X(0.5745), dk(0.57), s * 6.1], [X(0.5628), TL_L1, s * 6.1], 0.75); txStair(C, [X(0.5605), TL_L1, s * 6.35], [X(0.5538), TL_L3, s * 6.35], 0.7);
+    // scuttles below the main deck, and rungs up the side
+    for (let k = 0; k < 74; k++){ const f = 0.06 + k * 0.0122; for (const y of [dk(f) - 1.35, dk(f) - 4.0]){ if (y > 5 && (Math.abs(f - TL_F(400)) < 0.022 || Math.abs(f - TL_F(200)) < 0.022)) continue; if (f > 0.952) continue; const z = hs(f, y); gd.with(M4.mul(M4.mul(M4.T(X(f) + endOffset(1 - f, y, h, C.st), y, s * (z + 0.02)), M4.Ry(s * Math.atan((hs(f + 0.004, y) - hs(f - 0.004, y)) / (0.008 * L)))), M4.Rx(s * Math.PI / 2)), () => { gd.cyl(0, -0.02, 0, 0.24, 0.24, 0.05, 12, 'hull', {top:false}); gd.cyl(0, 0.005, 0, 0.18, 0.18, 0.02, 12, COL.glass); }); } }
+    for (const f of [0.29, 0.64]) for (let r = 0; r < 18; r++){ const y = 0.5 + r * 0.44; gd.box(X(f), y, s * (hs(f, y) + 0.06), 0.45, 0.05, 0.1, 'hull'); } });
+  // belt: 16 inches, its top edge 10 ft 10.5 in above water, standing just proud of the side [sheet]
+  two(s => { let p = null; for (let k = 0; k <= 96; k++){ const f = TL_F(2323) + (TL_F(548) - TL_F(2323)) * k / 96, z = hs(f, 3.31), q = [X(f), z]; if (p){ const n = [0, 0, s]; g.quad([p[0], -0.6, (hs(0.5 - p[0] / L, 0.01) + 0.12) * s], [q[0], -0.6, (hs(f, 0.01) + 0.12) * s], [q[0], 3.31, (z + 0.12) * s], [p[0], 3.31, (p[1] + 0.12) * s], 'hull', n); g.quad([p[0], 3.31, (p[1] + 0.12) * s], [q[0], 3.31, (z + 0.12) * s], [q[0], 3.38, z * s], [p[0], 3.38, p[1] * s], 'hull', [0, 1, 0]); } p = q; } }); }
+const TL_ACCESS = {below:[...pm([[0.137, 6.4], [0.262, 12.4], [0.1, 5.4], [0.665, 12.4], [0.7305, 12.2], [0.8205, 7.6], [0.87, 5.0]]), [0.0585, 0], [0.927, 0]], gang:[[0.31, 1], [0.31, -1], [0.72, 1], [0.72, -1]]};
+SHIP_MODELS.tillman = {'1923':{ownFd:true, ownDeck:true, trueBox:true, ownBoom:true, access:TL_ACCESS, hull:TL_HULL, tur:{id:'tl18', rf:(i, d) => !!d.main.turrets[i].sf}, tb:[10.1, 14.8, 10.1, 14.8, 10.1], bags:false, lanes:[0.3, 0.58], zone:[0.351, 0.5535, 15.3, TL_L3], gaff:[TL_F(1456), 39.6, 4.2, 43.0], sternGun:tlStern, build:tlBuild,
+  cas:[...TL_G.map(([f, z, y, a]) => [f, z, y, a, {draw:tlGun6}]), [TL_F(438), -1.35, 6.98, 168, {draw:tlGun6, hull:true}], [TL_F(236), -1.35, 7.05, 166, {draw:tlGun6, hull:true}]]}};
 // ---- Mississippi ----
 function msBuild(K, C, d){ const {g, gd, I, L, h, out} = C, X = K.X, T = 'super', two = fn => { for (const s of [1, -1]) fn(s); }, FD = 7.7, QD = 5.5, S1 = 10.8, lev = mdLev(K), b40 = q => usBofors40(q, false), ag = [], hs = (f, y) => sectionZ(1 - f, y, h, C.st);
   mdCommon(K, C, d, {b0:0.155, b1:0.86, by:2.68, cat:0.911, ports:[0.31, 0.327, 0.352, 0.37, 0.39, 0.416, 0.44, 0.47, 0.5, 0.52, 0.55, 0.575]}); C.raftCol = RAFT_PAL.us;
@@ -16982,6 +17120,7 @@ addTurret('us14_50', {name:'14-inch/50 triple, New Mexico and Tennessee classes'
 addTurret('us16_mk1', {name:'16-inch/45 Mark 1 twin, Colorado class', navy:'US', year:1921, gun:'us16_45', n:[2], size:[[12.9, 10.1]], dia:[10.1], drawn:true, t:[915], el:[30, 30], src:NWP + 'WNUS_16-45_mk1.php (894 to 935 t; shape of 1944)', mount:TN_MOUNT(2)});
 addTurret('lx16_mk2', {name:'16-inch/50 Mark 2 twin, Lexington class (never fitted)', navy:'US', year:1923, gun:'lx16_50', n:[2], size:[[13.2, 9.9]], dia:[9.6], t:[null], el:[40, 40], src:NWP + 'WNUS_16-50_mk2.php (no weight found; shape from the Navy silhouette NH 99411 and the painting NH 61245)', mount:LX_MOUNT});
 addTurret('us16_mk1_co', {name:'16-inch/45 Mark 1 twin, Colorado', navy:'US', year:1921, gun:'us16_45', n:[2], size:[[12.9, 10.1]], dia:[10.1], drawn:true, t:[915], el:[30, 30], src:NWP + 'WNUS_16-45_mk1.php (894 to 935 t; shape from her photographs of 1923 and 1944)', mount:CO_MOUNT});
+addTurret('tl18', {name:'18-inch/50 triple, Tillman design IV-2 (never built)', navy:'US', year:1920, gun:'tl18_50', n:[3], size:[[16.8, 12.9]], dia:[12.4], drawn:true, t:[2200], tEst:true, el:[30, 30], src:'Navy sheet S-584-117 (length, heights, barbette); ' + NWP + 'WNUS_18-48_mk1.php (weight from 1930s studies); width and gun spacing are estimates', mount:TL_MOUNT});
 addTurret('uk12_45', {name:'12-inch/45 twin, Indefatigable class', navy:'UK', year:1909, gun:'uk12_45', n:[2], size:[[9.2, 7.8]], dia:[8.2], t:[null], el:[13.5, 16], src:'claude/research-indefatigable.md (no weight found)', mount:IN_MOUNT});
 addTurret('uk12_b8', {name:'12-inch/45 twin Mark BVIII, Dreadnought', navy:'UK', year:1906, gun:'uk12_45', n:[2], size:[[9.2, 8.2]], dia:[8.9], drawn:true, t:[null], el:[13.5, 16], src:'claude/research-dreadnought.md (barbette from a section drawing; no weight found)', mount:DN_MOUNT});
 addTurret('jp14_fuso', {name:'14-inch twin, Fus\u014d class rebuilt', navy:'JP', year:1935, gun:'jp14_45', n:[2], size:[[10.9, 8.7]], dia:[8.9], t:[699], el:[43, 43], src:'claude/research-fuso.md (its drawing gives a barbette of 9.5 to 9.9 m)', mount:YS_MOUNT});
@@ -17338,6 +17477,7 @@ function paintTab(d){
 // claude/battle-penetration-fix.md). If one changes, change both, then rerun lesson D3.
 const SHELLS = {
   us12_45:[394.6, 823], us12_50:[394.6, 869], us14_45:[635, 792], us14_50:[635, 823], us16_45:[957, 792], us16_45b:[1225, 701], us16_50:[1225, 762], lx16_50:[957, 853],
+  tl18_50:[1315, 823], // ESTIMATE for the 18"/50 that existed only on paper: shell and speed of the real 18"/48 Mark 1 (NavWeaps)
   us14_45m:[680, 792], us16_45m5:[1016, 768],
   uk12_45:[386, 831], uk12_50:[389.8, 869], uk135:[567, 787], uk135h:[635, 759], uk15_42:[871, 747], uk16_45:[929, 788], uk18_45:[1323, 808], uk14_45:[721, 757],
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
@@ -18015,7 +18155,7 @@ function renderTab(){
     h += `<h3>New construction</h3><div class="row"><select id="newNation" class="fld grow" aria-label="Navy for the new ship" style="width:auto">${NATIONS.map(n => `<option value="${n.v}" ${n.v === ST.newNation ? 'selected' : ''}>${n.label}</option>`).join('')}</select><button class="btn" id="newBtn">Blank hull</button></div>`;
   }
   if (ST.tab === 'hull'){
-    h += `<h3>Hull</h3>` + rng('hull.L', 'Length', 120, 300, 0.5, mS) + rng('hull.B', 'Beam', 20, 45, 0.1, mS) + rng('hull.T', 'Design draft', 6, 12, 0.1, mS)
+    h += `<h3>Hull</h3>` + rng('hull.L', 'Length', 120, Math.max(300, Math.ceil(d.hull.L)), 0.5, mS) + rng('hull.B', 'Beam', 20, 45, 0.1, mS) + rng('hull.T', 'Design draft', 6, 12, 0.1, mS)
       + rng('hull.F', 'Freeboard amidships', 4, 10, 0.1, mS) + sel('hull.cb', 'Hull form', HULL_FORMS, true) + sel('hull.build', 'Hull construction', HULL_BUILDS, false) + rng('hull.sheer', 'Sheer at the bow', 0, 5, 0.1, mS)
       + rng('hull.bulge', 'Torpedo bulges', 0, 6, 0.1, v => v > 0 ? mS(v) : 'none');
     h += `<h3>Machinery</h3>` + sel('mach.boiler', 'Boilers', BOILERS, false) + sel('mach.engine', 'Engines', ENGINES, false)
@@ -18222,6 +18362,7 @@ Object.assign(PLAN_FUNNELS, {lexington1925:[[.4403,3.48],[.5692,3.48]]});
 Object.assign(PLAN_FUNNELS, {massachusetts1942:[[.554,3.3]]});
 Object.assign(PLAN_FUNNELS, {montana1941d:[[.4661,3.2],[.5513,3.2]], montana1945:[[.4661,3.2],[.5513,3.2]]});
 Object.assign(PLAN_FUNNELS, {nevada1916:[[.4666,2.3]], nevada1941:[[.4816,2.95]], nevada1944:[[.4782,3.3]]});
+PLAN_FUNNELS.tillman1923 = [[.3981,2.6], [.4709,2.6], [.5437,2.6]];
 Object.assign(PLAN_FUNNELS, {pennsylvania1916:[[.4737,2.2]], pennsylvania1931:[[.4793,2.95]]});
 const pf = v => v.toFixed(2);
 function planGeo(d){ // meters, bow at x = 0, starboard up (negative y)
