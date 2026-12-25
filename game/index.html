@@ -497,7 +497,9 @@ const ENGINES = [
   {v:'lx_turbo_el', hide:true, label:'Turbo-electric, 180,000 shp battlecruiser plant', year:1919, sw:0.0405, sfc:0.95, max:210000}, // Lexington only: 5,738 to 5,880 tons for the whole plant on the Navy's design sheets of 13 Mar 1919 and 18 Feb 1922; the carriers later made 202,000 shp
   {v:'turb_hp',  label:'High-pressure geared turbines', year:1935, sw:0.040, sfc:0.85, max:220000},
   // tons a shp for engines, gears and auxiliaries: twelve MAN M9Z 65/95 of 225 t alone are 0.016; the rest is an estimate. sfc: set so that H-39 gets the 19,200 nm at 19 knots of her design, with the auxiliaries in it; the engines alone burned about 0.2 kg a shp-hour, or 0.24 here
-  {v:'hn_diesel', label:'Geared diesels',               year:1933, sw:0.027, sfc:0.387, max:170000}
+  {v:'hn_diesel', label:'Geared diesels',               year:1933, sw:0.027, sfc:0.387, max:170000},
+  // Deutschland class only: 2,474 t of main and auxiliary engines in Graf Spee's weight table for 53,260 shp, shafts counted apart. sfc: set so that the sisters get about 9,100 and 10,000 nm at 20 knots. Approved by Randy, 24 Dec 2026
+  {v:'pz_diesel', hide:true, label:'Geared diesels, first generation', year:1933, sw:0.045, sfc:0.58, max:60000}
 ];
 
 // ---------- Main guns ----------
@@ -532,6 +534,7 @@ const MAIN_GUNS = [
   {v:'de12_50', w:52, nation:'DE', label:'30.5 cm SK L/50', cal:12, barrel:50, year:1912},
   {v:'de15_45', w:80, nation:'DE', label:'38 cm SK L/45', cal:15, barrel:45, year:1916},
   {v:'de11_54', w:53, nation:'DE', label:'28 cm SK C/34', cal:11, barrel:54, year:1938},
+  {v:'pz11_52', w:48.2, nation:'DE', label:'28 cm SK C/28', cal:11, barrel:52, year:1933}, // Deutschland class; weight: NavWeaps
   {v:'de15_52', w:111, nation:'DE', label:'38 cm SK C/34', cal:15, barrel:52, year:1940},
   {v:'de16_52', w:160, nation:'DE', label:'40.6 cm SK C/34', cal:16, barrel:52, year:1942},
   {v:'de8_60', w:20.7, nation:'DE', hide:true, label:'20.3 cm SK C/34 (cruisers)', cal:8, barrel:60, year:1939},
@@ -616,6 +619,7 @@ const SECONDARIES = [
   {v:'dk_m130', nation:'FR', label:'130 mm/45 DP, Dunkerque: 3 quads and 2 twins, counted in pairs', year:1936, w:95, crew:15, aa:2.5, kind:'twin', cal:5.1}, // w: 3 x 200 t and 2 x 81.2 t (NavWeaps) over 8 pairs; crew and aa: half a quad
   {v:'fr_tr152',nation:'FR', label:'152 mm/55 triple DP', year:1940, w:170, crew:28, aa:3.0, kind:'triple', cal:6},
   {v:'de_c15',  nation:'DE', label:'15 cm SK L/45 casemate', year:1909, w:16, crew:11, aa:0, kind:'casemate', cal:6},
+  {v:'pz_s15', nation:'DE', label:'15 cm SK C/28 single, shielded', year:1933, w:24.8, crew:10, aa:0, kind:'open', cal:6}, // MPL C/28: weight NavWeaps; crew: estimate
   {v:'de_t15',  nation:'DE', label:'15 cm SK C/28 twin', year:1936, w:110, crew:22, aa:0, kind:'twin', cal:6},
   {v:'de_m15',  nation:'DE', label:'15 cm SK C/28, half twins and half shielded singles', year:1938, w:68, crew:17, aa:0, kind:'twin', cal:6},
   {v:'ru_c120', nation:'RU', label:'120 mm/50 Pattern 1905 casemate', year:1909, w:8.8, crew:8, aa:0, kind:'casemate', cal:4.7},
@@ -679,6 +683,7 @@ const AA = [
   {v:'jb_13s', nation:'FR', hide:true, label:'13.2 mm Hotchkiss single MG, Jean Bart', year:1930, w:0.25, aa:0.1, crew:2, vis:1, kind:'mg'}, // ESTIMATES
   {v:'de_a88e', nation:'DE', label:'8.8 cm SK L/45, early mounting', year:1913, w:4.5, aa:0.6, crew:7, vis:3, kind:'heavy'},
   {v:'de_a88', nation:'DE', label:'8.8 cm SK L/45 HA',       year:1917, w:5,   aa:1.1,  crew:7,  vis:3, kind:'heavy'},
+  {v:'pz_a88t',nation:'DE', label:'8.8 cm SK C/31 twin HA',  year:1934, w:27,  aa:3.9,  crew:14, vis:4, kind:'heavytwin'}, // the mounting later took the 10.5 cm gun, so its weight is used; aa is an ESTIMATE
   {v:'de_a105',nation:'DE', label:'10.5 cm SK C/33 twin HA', year:1934, w:27,  aa:4.5,  crew:14, vis:4, kind:'heavytwin'},
   {v:'de_37t', nation:'DE', label:'3.7 cm SK C/30 twin',     year:1935, w:3.6, aa:0.9,  crew:6,  vis:3, kind:'twin'},
   {v:'de_20',  nation:'DE', label:'2 cm C/30 single',        year:1935, w:0.5, aa:0.4,  crew:3,  vis:2, kind:'single'},
@@ -3665,6 +3670,8 @@ function available(item, d){
 const TURF = 3.5, NF = f => Math.min(0.5 * f, 1000 + 0.1 * f), HK = 0.134, ADM_C = 325, FORM_A = 0.3, FR_B = 50, FR_0 = 0.2, SFC = 0.000846, COST_K = 0.613;
 // 1914 dollars per ton, before COST_K. Shared by compute() and refitCost().
 const COST_TON = {'Hull':160, 'Machinery':520, 'Main battery':900, 'Armor':420, 'Secondary battery':600, 'Anti-aircraft':900, 'Weapons':900, 'Fire control & radar':2500, 'Superstructure':250, 'Aircraft':1500, 'Crew & stores':0};
+// h.wk as it applies: with wkAt, the real length, beam and depth, it holds while the hull stays within 2% of them and fades out by 10%, so a bigger ship started from the Deutschland class doesn't keep her light hull (approved by Randy, 24 Dec 2026)
+const pzHullK = h => { if (!h.wk || !h.wkAt) return h.wk || 1; const [L, B, D] = h.wkAt, off = Math.max(Math.abs(h.L / L - 1), Math.abs(h.B / B - 1), Math.abs((h.T + h.F) / D - 1)); return h.wk + (1 - h.wk) * smooth((off - 0.02) / 0.08); };
 function compute(d){
   const h = d.hull, m = d.mach, A = d.armor, G = byV(MAIN_GUNS, d.main.gun);
   const boil = byV(BOILERS, m.boiler), eng = byV(ENGINES, m.engine);
@@ -3673,7 +3680,7 @@ function compute(d){
   const groups = {}; const items = [];
   const add = (g, k, w, z) => { if (!(w > 0)) return; items.push({g, k, w, z}); groups[g] = (groups[g] || 0) + w; };
 
-  const hullW = HK * L * B * D * Math.sqrt(h.cb / 0.62) * byV(HULL_BUILDS, h.build || 'std').k * (h.wk || 1); // h.wk: hull weight of a ship whose documented displacement the formula misses (Dunkerque)
+  const hullW = HK * L * B * D * Math.sqrt(h.cb / 0.62) * byV(HULL_BUILDS, h.build || 'std').k * pzHullK(h); // h.wk: hull weight of a ship whose documented displacement the formula misses (Dunkerque); see pzHullK
   add('Hull', 'Hull structure', hullW, 0.54 * D);
   add('Hull', 'Torpedo bulges', h.bulge * 0.62 * L * 1.6, 0.5 * T);
   add('Hull', 'Equipment & outfit', 0.07 * hullW, 0.75 * D);
@@ -3835,7 +3842,7 @@ function checks(d, s, base, mode){
   if (s.freeboard < 4.5) W.push({lvl:'warn', t:`Low freeboard (${s.freeboard.toFixed(1)} m): wet ship, casemates unusable in a seaway`});
   const eng = byV(ENGINES, d.mach.engine);
   if (d.mach.shp > eng.max && !tlBigDrive(d)) W.push({lvl:'bad', t:`${eng.label} are limited to about ${fmt(eng.max)} shp`});
-  if ((eng.v === 'hn_diesel') !== (d.mach.boiler === 'hn_none')) W.push({lvl:'bad', t:eng.v === 'hn_diesel' ? 'Diesel engines need no boilers: choose “None (diesel ship)”' : 'Turbines and steam engines need boilers'});
+  const diesel = eng.v === 'hn_diesel' || eng.v === 'pz_diesel'; if (diesel !== (d.mach.boiler === 'hn_none')) W.push({lvl:'bad', t:diesel ? 'Diesel engines need no boilers: choose “None (diesel ship)”' : 'Turbines and steam engines need boilers'});
   const tur = d.main.turrets;
   for (let i = 0; i < tur.length; i++){
     const ri = turretR(G.cal, tN(tur[i], d)), zi = tZ(tur[i], d);
@@ -17841,7 +17848,7 @@ const SHELLS = {
   uk12_45:[386, 831], uk12_50:[389.8, 869], uk135:[567, 787], uk135h:[635, 759], uk15_42:[871, 747], uk16_45:[929, 788], uk18_45:[1323, 808], uk14_45:[721, 757],
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
   fr12_45:[432, 783], fr134:[555, 794], fr13_50:[560, 870], fr15_45:[884, 830],
-  de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820], de16_52:[1030, 810],
+  de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], pz11_52:[300, 910, 1.17], de15_52:[800, 820], de16_52:[1030, 810],
   ru12_52:[470.9, 762], ru12_52m:[470.9, 762], // m: the same shell, served faster after the 1931-34 rebuild
   it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850]
 };
@@ -17850,7 +17857,7 @@ const cdAt = M => { for (let i = 1; i < CD_M.length; i++) if (M <= CD_M[i][0]){ 
 const formFactor = year => year < 1917 ? 1.55 : year < 1925 ? 1.25 : 1.0;
 function gunShell(gunV, shell){
   const G = byV(MAIN_GUNS, gunV), s = SHELLS[shell] || SHELLS[gunV];
-  return {cal:G.cal, mm:G.cal * 25.4, kg:s ? s[0] : 635 * Math.pow(G.cal / 14, 3), mv:s ? s[1] : 790, i:formFactor(G.year), label:G.label};
+  return {cal:G.cal, mm:G.cal * 25.4, kg:s ? s[0] : 635 * Math.pow(G.cal / 14, 3), mv:s ? s[1] : 790, i:s && s[2] || formFactor(G.year), label:G.label}; // s[2]: drag factor of a shell whose published range table the usual one misses
 }
 function flyShell(sh, elevDeg){ // range, time of flight, angle of fall (deg), striking velocity
   const d = sh.mm / 1000, k0 = 1.225 * Math.PI * d * d / 4 / (2 * sh.kg) * sh.i, dt = 0.05;

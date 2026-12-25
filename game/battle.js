@@ -15,7 +15,7 @@ const SHELLS = {
   uk12_45:[386, 831], uk12_50:[389.8, 869], uk135:[567, 787], uk135h:[635, 759], uk15_42:[871, 747], uk16_45:[929, 788], uk18_45:[1323, 808], uk14_45:[721, 757],
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
   fr12_45:[432, 783], fr134:[555, 794], fr13_50:[560, 870], fr15_45:[884, 830],
-  de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820], de16_52:[1030, 810],
+  de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], pz11_52:[300, 910, 1.17], de15_52:[800, 820], de16_52:[1030, 810],
   ru12_52:[470.9, 762], ru12_52m:[470.9, 762], // 305 mm/52 Pattern 1907, shell of 1911 (NavWeaps); m: the same shell, served faster after the 1931-34 rebuild
   it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850]
 };
@@ -30,7 +30,7 @@ const LOADING = {
   uk12_45:[40, ...ANY, 3], uk135:[34.3, ...ANY, 3], uk15_42:[36, ...ANY, 5], uk16_45:[38.6, 3, 3, 10], uk14_45:[28.8, 5, 5, 8],
   jp14_45:[30, -5, 20, 5], jp16_45:[30, -5, 20, 5], jp18_45:[30, 3, 3, 8],
   fr13_50:[34.3, -5, 15, 6], fr15_45:[36.4, ...ANY, 5.5],
-  de12_50:[21.5, 5, 5, 4], de15_45:[17.5, 2.5, 2.5, 5], de11_54:[15.1, 2, 2, 8], de15_52:[25.5, 2.5, 2.5, 6],
+  de12_50:[21.5, 5, 5, 4], de15_45:[17.5, 2.5, 2.5, 5], de11_54:[15.1, 2, 2, 8], pz11_52:[21.5, 2, 2, 8], de15_52:[25.5, 2.5, 2.5, 6],
   it12_46:[30, ...ANY, 5], it15_50:[43.5, 15, 15, 6],
   ru12_52:[33.3, -5, 15, 3.5], ru12_52m:[20, -3, 15, 3.5], // 1.8 rounds a minute as built (NavWeaps); 3 after the rebuild, 2 above 15 degrees (alternathistory.ru)
   de16_52:[25.5, 2.5, 2.5, 6], // H-39: cycle published (about 2 rounds a minute); loading angle and elevating speed taken from the 38 cm, an estimate
@@ -56,7 +56,7 @@ const cdAt = M => { for (let i = 1; i < CD_M.length; i++) if (M <= CD_M[i][0]){ 
 const formFactor = year => year < 1917 ? 1.55 : year < 1925 ? 1.25 : 1.0;
 function gunShell(gunV, shell){
   const G = byV(MAIN_GUNS, gunV), s = SHELLS[shell] || SHELLS[gunV];
-  return {cal:G.cal, mm:G.cal * 25.4, kg:s ? s[0] : 635 * Math.pow(G.cal / 14, 3), mv:s ? s[1] : 790, i:formFactor(G.year), year:G.year, label:G.label};
+  return {cal:G.cal, mm:G.cal * 25.4, kg:s ? s[0] : 635 * Math.pow(G.cal / 14, 3), mv:s ? s[1] : 790, i:s && s[2] || formFactor(G.year), year:G.year, label:G.label}; // s[2]: drag factor of a shell whose published range table the usual one misses
 }
 function secShell(S){ const mm = (S.cal || 5) * 25.4; return {cal:S.cal || 5, mm, kg:1.27e-5 * mm * mm * mm, mv:S.kind === 'casemate' ? 850 : 800, i:formFactor(S.year) * 1.05, year:S.year, label:S.label}; }
 // Point-mass trajectory with drag and an exponential atmosphere. Returns [range, time of flight, angle of fall (deg), striking velocity, apex].
