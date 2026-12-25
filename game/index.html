@@ -3617,7 +3617,7 @@ TEMPLATE_DEFS.push({id:'seydlitz', name:'SMS Seydlitz (1912)', cls:'Seydlitz (ba
     nation:'DE', foreign:false, year:1916, buildYear:1913, treaty:'none',
     hull:{L:200.6, B:28.5, T:9.2, F:4.75, cb:0.55, build:'light', bulge:0, sheer:1.0},
     mach:{boiler:'mixed', engine:'turb_dd', shp:63000, shafts:4, fuel:3600},
-    main:{gun:'de11_50', n:2, elev:13.5, rounds:87, turrets:[tur(0.2335,0,1),tur(0.452,0,1,{side:1}),tur(0.579,0,-1,{side:-1}),tur(0.7235,1,-1),tur(0.779,0,-1)]},
+    main:{gun:'de11_50', n:2, elev:13.5, rounds:87, turrets:[tur(0.2335,0,1),tur(0.452,0,1,{side:1}),tur(0.59,0,-1,{side:-1}),tur(0.7235,1,-1),tur(0.779,0,-1)]},
     sec:{type:'de_c15', count:12}, aa:{de_a88e:2}, torp:4,
     armor:{scheme:'inc', belt:300, beltH:2.2, upper:265, deck:50, turret:250, barbette:230, ct:300},
     fc:{level:'fc1', rf:10}, radar:[], air:{plane:'none', count:0, cat:'none', catTurret:1},
@@ -7436,6 +7436,7 @@ function migrateDesign(d){
     for (const k of ['bridgeF', 'foreF', 'funnelF', 'mainF', 'gap']) d.deck[k] = nearest.deck[k]; }
   if (id === 'cavour' && cvdOldT(d, 1e-6)) [0.2785, 0.3625, 0.731, 0.8115].forEach((f, i) => { d.main.turrets[i].f = f; }); // 1937: measured places, 23 Dec 2026
   if (id === 'courbet' && cbOldT(d, 1e-6)) d.main.turrets.forEach((t, i) => { t.f = CB_T1[i]; }); // measured places, 24 Dec 2026
+  if (id === 'seydlitz' && d.main.turrets.length === 5 && Math.abs(d.main.turrets[2].f - 0.579) < 1e-6) d.main.turrets[2].f = 0.59; // the after wing turret, measured again 25 Dec 2026
   if (id === 'texas' && d.deck.fore === 'cage' && d.deck.main === 'cage' && d.deck.funnels === 1 && d.mach.boiler === 'coal_wt' && !d.meta.v2) for (const k of ['funnels', 'gap', 'bridgeF', 'foreF', 'funnelF', 'mainF']) d.deck[k] = nearest.deck[k];
   d.meta.v2 = 1;
 }
@@ -17168,9 +17169,9 @@ function szBuild(K, C, d){ const {g, gd, I, L, h} = C, X = K.X, two = fn => { fo
      [662, 323, 1.3, 1.6, 1], [591, 323, 1.6, 1.35, 1], [642, 391, 2.7, 1.35, 1], [629, 265, 1.2, 0.7, 1], [684, 254, 0.8, 0.7], [505, 283, 1.4, 0.9, 1], [505, 365, 1.4, 0.9, 1], [425, 300, 1.2, 1.1], [222, 323, 2.9, 1.2, 1]]) hatch(x, y, l, w, k);
   const vent = (x, y0, r = 0.3, hh = 0.75) => { const f = px(x), z = pz(y0), q = X(f), y = Y(f, z); g.cyl(q, y - 0.03, z, r * 0.62, r * 0.62, hh, 12, 'super', {top:false}); g.cyl(q, y + hh - 0.05, z, r, r, 0.15, 16, 'super', {bottom:true}); g.cyl(q, y + hh + 0.1, z, r, r * 0.25, 0.15, 16, 'super'); };
   for (const [x, y] of [[2700, 300], [2790, 285], [2790, 362], [2300, 175], [2300, 470], [2180, 190], [2180, 455], [1960, 165], [1800, 190], [1690, 180], [1560, 440], [1430, 470], [1320, 210], [980, 210], [980, 435], [760, 210], [760, 440], [480, 323], [370, 323], [300, 300]]) vent(x, y); // small ventilators: places partly estimated
-  for (const [x, y] of [[1601, 129], [1675, 161], [1771, 161], [1861, 161], [1942, 161], [1601, 516], [1675, 484], [1771, 484], [1473, 141], [1015, 170], [997, 198], [782, 193], [859, 186], [919, 204], [800, 219], [800, 428], [2170, 195], [2322, 218]]){ const f = px(x), z = pz(y); if (Math.abs(z) < C.deckEdge(f) - 0.5) gd.cyl(X(f), Y(f, z) + 0.01, z, 0.34, 0.34, 0.03, 16, COL.metal); } // flush coaling scuttles
+  for (const [x, y] of [[1601, 129], [1675, 161], [1771, 161], [1861, 161], [1942, 161], [1601, 516], [1675, 484], [1771, 484], [1492, 141], [1015, 170], [997, 198], [782, 193], [859, 186], [919, 204], [800, 219], [800, 428], [2170, 195], [2322, 218]]){ const f = px(x), z = pz(y); if (Math.abs(z) < C.deckEdge(f) - 0.5) gd.cyl(X(f), Y(f, z) + 0.01, z, 0.34, 0.34, 0.03, 16, COL.metal); } // flush coaling scuttles
   // steel training circles let into the deck round the turrets on it, and closed ammunition hoist covers
-  for (const [f, z0, r] of [[0.2335, 0, 5.4], [0.452, 7.2, 5.4], [0.579, -7.2, 5.4], [0.779, 0, 5.4]]){ const n = 48, x = X(f); for (let k = 0; k < n; k++){ const P = (t, q) => { const ax = x + Math.cos(t) * q, az = z0 + Math.sin(t) * q; return [ax, Y(0.5 - ax / L, az) + 0.018, az]; }, a = k / n * 2 * Math.PI, b = (k + 1) / n * 2 * Math.PI; g.quad(P(a, r), P(b, r), P(b, r + 0.3), P(a, r + 0.3), SZ_PALE, [0, 1, 0]); } }
+  for (const [f, z0, r] of [[0.2335, 0, 5.4], [0.452, 7.2, 5.4], [0.59, -7.2, 5.4], [0.779, 0, 5.4]]){ const n = 48, x = X(f); for (let k = 0; k < n; k++){ const P = (t, q) => { const ax = x + Math.cos(t) * q, az = z0 + Math.sin(t) * q; return [ax, Y(0.5 - ax / L, az) + 0.018, az]; }, a = k / n * 2 * Math.PI, b = (k + 1) / n * 2 * Math.PI; g.quad(P(a, r), P(b, r), P(b, r + 0.3), P(a, r + 0.3), SZ_PALE, [0, 1, 0]); } }
   two(s => { for (const f of [0.2255, 0.7705]) g.with(M4.mul(M4.T(X(f), Y(f), s * 4.3), M4.Ry(s * 0.35)), () => g.box(0, 0, 0, 1.4, 0.45, 0.7, 'super')); txStair(C, [X(0.7285), SZ_QD, s * 4.95], [X(0.7213), SZ_UD, s * 4.95], 1.0); });
   // ---- forward house: sides sloping in from the upper deck, pointed front on the forecastle ----
   const HT = 9.75, front = [[0.2715, 1.2], [0.2768, 2.1], [0.2995, 5.85], [0.3385, 5.3]], tp = [...front, [0.383, 5.2], [0.392, 1.1]], bt = [...front, [0.392, 5.45], [0.402, 1.2]]; { const p = tp.map(([f, w]) => [X(f), w]), q = bt.map(([f, w]) => [X(f), w]);
@@ -17237,7 +17238,7 @@ const szScreen = (K, l, y, hh, o = {}) => dfScreen(K, l, y, hh, Object.assign({c
 function szFittings(K, C){ const {g, gd, I, L, h} = C, X = K.X, two = fn => { for (const s of [1, -1]) fn(s); }, px = x => (3292 - x) / 3180, W = 1.055 / 15.87, pz = y => (y - 322.5) * W;
   // hawser reels: drum between two flanges on a frame, turns of rope showing
   const reel = (f, z, yaw = 0, k = 1) => { const x = X(f), y = f > 0.3376 && f < 0.6296 ? SZ_UD : walkAt(f, h, z); g.with(M4.mul(M4.T(x, y, z), M4.mul(M4.Ry(yaw), M4.S(k, k, k))), () => { for (const e of [-0.62, 0.62]){ g.box(0, 0, e * 1.12, 0.9, 0.08, 0.1, 'super'); g.box(0, 0.05, e * 1.12, 0.12, 0.62, 0.08, 'super'); } g.with(M4.mul(M4.T(0, 0.66, 0), M4.Rx(Math.PI / 2)), () => { for (const e of [-0.66, 0.6]) g.cyl(0, e, 0, 0.56, 0.56, 0.06, 20, 'super', {bottom:true}); for (let q = 0; q < 6; q++) g.cyl(0, -0.58 + q * 0.195, 0, 0.42, 0.42, 0.17, 14, COL.rope, {bottom:true}); g.cyl(0, -0.78, 0, 0.06, 0.06, 1.56, 8, COL.metal); }); }); };
-  for (const [x, y, yw] of [[890, 230, 0], [890, 416, 0], [2762, 341, 0], [2492, 240, 0.12], [2492, 405, -0.12], [560, 262, 0], [560, 384, 0], [1700, 208, 1.57], [1395, 300, 0]]) reel(px(x), pz(y), yw, 0.85);
+  for (const [x, y, yw] of [[890, 230, 0], [890, 416, 0], [2762, 341, 0], [2492, 240, 0.12], [2492, 405, -0.12], [560, 262, 0], [560, 384, 0], [1700, 208, 1.57], [1382, 318, 0]]) reel(px(x), pz(y), yw, 0.85);
   // guard rails along the side abreast of the raised decks
   two(s => { for (const [a, b] of [[0.2235, 0.3345], [0.641, 0.783]]){ const P = []; for (let k = 0; k <= 16; k++){ const f = a + (b - a) * k / 16; P.push([X(f), edgeAt(f, h) + 0.3, s * (C.deckEdge(f) - 0.2)]); } railing(I, P, 0.85); } });
   // spare spars and a boat boom on brackets along the forecastle side; rungs up the hull beside the gun deck
