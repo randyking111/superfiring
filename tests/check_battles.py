@@ -15,7 +15,7 @@ RECORD = ROOT / 'tests' / 'battles.json'
 GAME = pathlib.Path(sys.argv[sys.argv.index('--game') + 1]).resolve() if '--game' in sys.argv else ROOT / 'game'
 PAIRS = [['texas:1914', 'bayern:1916', 'noon'], ['washington:1942', 'bismarck:1941', 'noon'], ['warspite:1937', 'kongo:1937', 'dusk'],
          ['yamato:1941', 'southdakota:1942', 'night'], ['cavour:1937', 'hood:1941', 'noon'], ['texas:1945', 'scharnhorst:1943', 'night'], ['courbet:1913', 'moltke:1916', 'noon']]
-JOBS = [{'sc': s, 'lv': l, 'seed': k} for s in ('jutland', 'denmark', 'surigao', 'guadalcanal', 'riverplate') for l in ('simple', 'standard', 'full') for k in (11, 12)] \
+JOBS = [{'sc': s, 'lv': l, 'seed': k} for s in ('jutland', 'denmark', 'surigao', 'guadalcanal', 'riverplate', 'cherbourg') for l in ('simple', 'standard', 'full') for k in (11, 12)] \
      + [{'pair': p, 'lv': l, 'seed': 21} for p in PAIRS for l in ('standard', 'full')] \
      + [{'sc': s, 'lv': l, 'seed': k} for s in ('victorious', 'arkroyal', 'forcez') for l in ('simple', 'standard', 'full') for k in (11, 12)]
 JS = """(j)=>{const B=__bsd;B.SC.manual=true;const tpl=r=>{const [i,s]=r.split(':');return B.TEMPLATES.find(t=>t.id===i).make(s);};
