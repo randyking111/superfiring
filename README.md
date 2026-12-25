@@ -8,7 +8,8 @@
 | `game/battle.js` | Battles |
 | `game/sound.js` | Battle sounds |
 | `tests/check_ships.py` | Builds every dated ship and reports any that changed |
-| `tests/check_battles.py` | Fights and replays 38 fixed battles and reports any that end differently |
+| `tests/check_phone.py` | Plays with two thumbs on an emulated phone. Run it after a change to the battle controls or the layout |
+| `tests/check_battles.py` | Fights and replays 44 fixed battles and reports any that end differently |
 | `tests/war_college.py` | Fights the war college's 5,200 stored battles again (about half an hour; needed when `RULES` goes up) |
 
 ## Master copy
