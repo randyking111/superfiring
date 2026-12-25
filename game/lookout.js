@@ -41,7 +41,7 @@ const LINES = [ // [versions, the line, short name of the first mark, marks]
  ['dreadnought:1906 dreadnought:1916', '{1}Tripod mast standing between {2}the two funnels, just behind the first.', 'Mast behind the first funnel', [o(.42, 30, 8), b(.37, .565, 23)]],
  ['ironduke:1914 ironduke:1918', '{2}Two thin equal funnels, {1}a turret on its own behind them, and no mast aft.', 'Turret on its own', [o(.59, 9), b(.435, .545, 28)]],
  ['warspite:1915 barham:1916 valiant:1916 malaya:1916', '{1}Two thick equal funnels close together, {2}a pole mast aft, and two turrets at each end.', 'Two thick funnels', [b(.41, .52, 28), o(.635, 30)]],
- ['queenelizabeth:1918', 'Two thick equal funnels close together, {1}a high closed bridge, and {2}round searchlight towers behind the after funnel.', 'High closed bridge', [o(.385, 21, 9), o(.513, 14, 7)]],
+ ['queenelizabeth:1918', 'Two thick funnels, {1}a high closed bridge, and {2}round searchlight towers behind the after funnel.', 'High closed bridge', [o(.385, 21, 9), o(.513, 14, 7)]],
  ['warspite:1937', '{1}A broad block bridge with {2}one thick funnel close behind it.', 'Block bridge', [o(.39, 20, 9), o(.472, 19)]],
  ['hood:1920 hood:1941', '{1}Two equal upright funnels, {2}a wide top high on the foremast, and {3}a low quarterdeck.', 'Two equal funnels', [b(.39, .51, 27), o(.368, 36), o(.92, 5)]],
  ['nelson:1927 nelson:1945', '{1}All three turrets ahead of {2}a tall block tower, with {3}one lower funnel behind it.', 'All turrets forward', [b(.28, .53, 18), o(.615, 28, 10), o(.715, 20)]],
