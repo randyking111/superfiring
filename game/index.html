@@ -2426,14 +2426,14 @@ const TEMPLATE_DEFS = [
     mach:{boiler:'oil_exp', engine:'turb_g', shp:160000, shafts:4, fuel:LTt(5000)},
     main:{gun:'uk16_45', n:3, elev:40, rounds:116, turrets:[tur(0.2670,0,1,{lim:[0,150,0.2670]}),tur(0.3420,1,1,{lim:[0,150,0.3420]}),tur(0.4880,0,-1,{lim:[30,160,0.4880]})]},
     sec:{type:'uk_t650', count:8}, aa:{uk_a47:6, uk_pp8:4}, torp:2,
-    armor:{scheme:'aon', belt:356, beltH:4.34, upper:0, deck:203, turret:445, barbette:356, ct:305},
+    armor:{scheme:'aon', belt:330, beltH:4.34, upper:0, deck:203, turret:445, barbette:356, ct:305, cit:[0.245, 0.851]},
     fc:{level:'fc2', rf:41}, radar:[], air:{plane:'none', count:0, cat:'none', catTurret:1},
     deck:{fore:'none', main:'tripod', bridge:'b1927', funnels:2, gap:15, bridgeF:0.4183, foreF:0.4505, funnelF:0.5745, mainF:0.7090, boats:10, lights:4},
     look:{camo:'uk_507a', deck:'teak', fade:0.1}},
   snaps:[
    {s:'1927', label:'Never built · design of Aug 1921, as she might have served in 1927', patch:{},
     hist:{disp:{v:48400, kind:'normal', src:'gtWiki'}, speed:{v:32, src:'gtWiki'}, range:{nm:7000, at:16, src:'gtWiki'}, crew:{v:1716, src:'gtWiki'}, gm:{v:2.4, src:'gtWiki'}},
-    src:['gtPlan','gtOut','gtWiki','ntSketch','ntSheet','nlGuns'], est:['the year 1927','hull fineness and the lines under water','single-figure belt and deck armor (305–356 mm belt; 102–203 mm deck in the design)','gunhouse shape, from a small plan','which light mounts were 4.7-inch and which pom-poms','eight barrels to a pom-pom (another page says ten)','arc of the third turret, from N3','upper masts','boats, searchlights, anchors, scuttles, doors and deck fittings','paint'],
+    src:['gtPlan','gtOut','gtWiki','ntSketch','ntSheet','nlGuns'], est:['the year 1927','hull fineness and the lines under water','belt given as 330 mm, the mean of 356 mm forward and 305 mm aft','deck given as 203 mm throughout (102–203 mm in the design)','gunhouse shape, from a small plan','which light mounts were 4.7-inch and which pom-poms','eight barrels to a pom-pom (another page says ten)','arc of the third turret, from N3','upper masts','boats, searchlights, anchors, scuttles, doors and deck fittings','paint'],
     note:'Never built. Four were ordered on 24 October 1921, suspended in November and canceled in February 1922 under the Washington Treaty; no name was given. This is the design approved on 12 August 1921, drawn from the Admiralty armor plan and a small outline. The third turret stands behind the tower and rests pointing aft, but the funnels stop it from firing there. The year only decides flags, crew and equipment.'}
   ]},
  {id:'n3', name:'N3', cls:'Battleship design of 1921 · never built', nation:'UK',
@@ -2444,14 +2444,14 @@ const TEMPLATE_DEFS = [
     mach:{boiler:'oil_exp', engine:'turb_g', shp:56000, shafts:2, fuel:LTt(5000)},
     main:{gun:'uk18_45', n:3, elev:40, rounds:100, turrets:[tur(0.2990,0,1,{lim:[0,150,0.2990]}),tur(0.3820,1,1,{lim:[0,150,0.3820]}),tur(0.5520,0,-1,{lim:[30,160,0.5520]})]},
     sec:{type:'uk_t650', count:8}, aa:{uk_a47:6, uk_pp8:4}, torp:2,
-    armor:{scheme:'aon', belt:381, beltH:4.34, upper:0, deck:203, turret:457, barbette:381, ct:381},
+    armor:{scheme:'aon', belt:381, beltH:4.34, upper:0, deck:203, turret:457, barbette:381, ct:381, cit:[0.277, 0.8417]},
     fc:{level:'fc2', rf:41}, radar:[], air:{plane:'none', count:0, cat:'none', catTurret:1},
     deck:{fore:'none', main:'tripod', bridge:'b1927', funnels:1, gap:20, bridgeF:0.4791, foreF:0.5127, funnelF:0.7220, mainF:0.6651, boats:8, lights:4},
     look:{camo:'uk_507a', deck:'teak', fade:0.1}},
   snaps:[
    {s:'1928', label:'Never built · design of late 1921, as she might have served in 1928', patch:{},
     hist:{disp:{v:48500, kind:'normal', src:'ntWiki'}, speed:{v:23, src:'ntWiki'}},
-    src:['ntSketch','ntSheet','gtOut','ntWiki','gtPlan'], est:['the year 1928','the documented weight taken as normal load','hull fineness and the lines under water','fuel, taken from G3','single-figure belt and deck armor (343–381 mm belt; 152–203 mm deck in the design)','which gun circle is which mount','eight barrels to a pom-pom (this design’s page says ten)','18-inch rate of fire and gun weight','top of the mainmast','boats, searchlights, anchors, scuttles, doors and deck fittings','paint'],
+    src:['ntSketch','ntSheet','gtOut','ntWiki','gtPlan'], est:['the year 1928','the documented weight taken as normal load','hull fineness and the lines under water','fuel, taken from G3','single-figure belt and deck armor (343–381 mm belt; 152–203 mm deck in the design)','where the belt starts (its length, 141 m, is documented)','which gun circle is which mount','eight barrels to a pom-pom (this design’s page says ten)','18-inch rate of fire and gun weight','top of the mainmast','boats, searchlights, anchors, scuttles, doors and deck fittings','paint'],
     note:'Never built and never ordered: the Washington Treaty limited guns to 16 inches and ships to 35,000 tons. No name was given. Drawn from the sketch of the design approved in November 1921, with the Admiralty’s own sheet of June 1921 as the key to its guns. The 18-inch gun was never finished or fired. The third turret stands behind the tower and cannot fire dead aft. The year only decides flags, crew and equipment.'}
   ]},
  {id:'scharnhorst', name:'Scharnhorst', cls:'Scharnhorst class', nation:'DE',
@@ -2659,22 +2659,22 @@ TEMPLATE_DEFS.push(
   base:{
     meta:{name:'Dunkerque', cls:'Dunkerque class'},
     nation:'FR', foreign:false, year:1937, buildYear:1937, treaty:'none',
-    hull:{L:215.1, B:31.1, T:8.7, F:6.3, cb:0.515, build:'light', bulge:0, sheer:2.0},
+    hull:{L:215.1, B:31.1, T:8.7, F:6.3, cb:0.515, build:'light', wk:0.72, bulge:0, sheer:2.0},
     mach:{boiler:'oil_hp', engine:'turb_g', shp:112500, shafts:4, fuel:LTt(4400)},
     main:{gun:'fr13_50', n:4, elev:35, rounds:112, turrets:[tur(0.2548,0,1),tur(0.3893,1,1,{arc:['fwd',0.3893]})]},
     sec:{type:'dk_m130', count:8}, aa:{fr_37s:6, fr_13q:8}, torp:0,
-    armor:{scheme:'aon', belt:225, beltH:5.75, upper:0, deck:155, turret:330, barbette:310, ct:270, angle:11},
+    armor:{scheme:'aon', belt:225, beltH:5.75, upper:0, deck:155, turret:330, barbette:310, ct:270, angle:11, cit:[0.2548, 0.8406]},
     fc:{level:'fc3', rf:41}, radar:[], air:{plane:'dk_gl832', count:2, cat:'quarter', catTurret:1},
     deck:{fore:'tower', main:'pole', bridge:'b1940', funnels:1, gap:11, bridgeF:0.4315, foreF:0.5035, funnelF:0.6085, mainF:0.7272, boats:9, lights:7},
     look:{camo:'fr_gris', deck:'teak'}},
   snaps:[
    {s:'1937', label:'May 1937 · Spithead review', patch:{},
     hist:{disp:{v:26081, kind:'standard', src:'dunkerque'}, speed:{v:29.5, src:'dunkerque'}, range:{nm:7850, at:15, src:'dunkerque'}, crew:{v:1381, src:'dunkerque'}},
-    src:['dkRmgS','dkRmgP','dkRmgB','dkRmgA','dkDraw','dkGallery','dk330','dk130','dkFr','dkNavypedia','dunkerque'], est:['hull fineness and waterline widths','light scantlings, to match the documented displacement','deck armor given as one figure (115–130 mm main deck over 40 mm)','places of two of the six single 37 mm guns','number of 13.2 mm mounts (sources give six or eight)','aircraft in the hangar','types and sizes of the boats','lower edge of the peacetime fuel load (4,400–4,900 tons)','exact shade of gray'],
+    src:['dkRmgS','dkRmgP','dkRmgB','dkRmgA','dkDraw','dkGallery','dk330','dk130','dkFr','dkNavypedia','dunkerque'], est:['hull fineness and waterline widths','hull weight set 28% below the usual figure, so that her documented displacement comes out with the full 126 m of armor','where the belt starts (its length is documented)','deck armor given as one figure (115–130 mm main deck over 40 mm)','places of two of the six single 37 mm guns','number of 13.2 mm mounts (sources give six or eight)','aircraft in the hangar','types and sizes of the boats','lower edge of the peacetime fuel load (4,400–4,900 tons)','exact shade of gray'],
     note:'As she lay at Spithead for the Coronation Review of 20 May 1937, three weeks after commissioning. The ten negatives of 1937 at Greenwich show the low slanted funnel cap, single 37 mm guns behind the funnel, the boat derricks lowered and an empty catapult. The tall funnel cap came in 1938.'},
    {s:'1940', label:'Spring–3 July 1940 · before Mers-el-Kébir', patch:{year:1940, mach:{fuel:LTt(3600)}, aa:{fr_37s:0, fr_37t:5, fr_13q:8}, fc:{rf:49}, air:{plane:'fr_l130', count:2}, look:{camo:'dk_fonce'}},
     hist:{disp:{v:26081, kind:'standard', src:'dunkerque'}, speed:{v:29.5, src:'dunkerque'}, range:{nm:7850, at:15, src:'dunkerque'}, crew:{v:1431, src:'dunkerque'}},
-    src:['dkDraw','dkMers','dkGallery','dkRmgS','dkRmgP','dk330','dk130','dkFr','dkNavypedia','dunkerque'], est:['hull fineness and waterline widths','light scantlings, to match the documented displacement','deck armor given as one figure (115–130 mm main deck over 40 mm)','one flying boat on the catapult','boats and floats (modern drawing)','exact shade of gray','month in which she was painted dark'],
+    src:['dkDraw','dkMers','dkGallery','dkRmgS','dkRmgP','dk330','dk130','dkFr','dkNavypedia','dunkerque'], est:['hull fineness and waterline widths','hull weight set 28% below the usual figure, so that her documented displacement comes out with the full 126 m of armor','where the belt starts (its length is documented)','deck armor given as one figure (115–130 mm main deck over 40 mm)','one flying boat on the catapult','boats and floats (modern drawing)','exact shade of gray','month in which she was painted dark'],
     note:'Before the British attack: dark gray, 14 m rangefinder on the tower, tall funnel cap, five twin 37 mm mounts and Loire 130 flying boats. The colored turret bands seen on pictures of her belong to the time after the armistice.'}
   ]});
 TEMPLATE_DEFS.push(
@@ -3566,7 +3566,7 @@ function compute(d){
   const groups = {}; const items = [];
   const add = (g, k, w, z) => { if (!(w > 0)) return; items.push({g, k, w, z}); groups[g] = (groups[g] || 0) + w; };
 
-  const hullW = HK * L * B * D * Math.sqrt(h.cb / 0.62) * byV(HULL_BUILDS, h.build || 'std').k;
+  const hullW = HK * L * B * D * Math.sqrt(h.cb / 0.62) * byV(HULL_BUILDS, h.build || 'std').k * (h.wk || 1); // h.wk: hull weight of a ship whose documented displacement the formula misses (Dunkerque)
   add('Hull', 'Hull structure', hullW, 0.54 * D);
   add('Hull', 'Torpedo bulges', h.bulge * 0.62 * L * 1.6, 0.5 * T);
   add('Hull', 'Equipment & outfit', 0.07 * hullW, 0.75 * D);
@@ -3584,7 +3584,7 @@ function compute(d){
   const shellKg = 635 * Math.pow(cal / 14, 3);
   add('Main battery', 'Magazines & shells', nG * d.main.rounds * shellKg * 1.5 / 1000, 0.25 * D);
   const fs = tur.map(t => t.f);
-  const fa = A.cit ? A.cit[0] : nT ? clamp(Math.min(...fs) - 0.035, 0.05, 0.5) : 0.2, fb = A.cit ? A.cit[1] : nT ? clamp(Math.max(...fs) + 0.035, 0.5, 0.95) : 0.8; // armor.cit: documented ends of the citadel, for a ship with all her turrets forward (Richelieu)
+  const fa = A.cit ? A.cit[0] : nT ? clamp(Math.min(...fs) - 0.035, 0.05, 0.5) : 0.2, fb = A.cit ? A.cit[1] : nT ? clamp(Math.max(...fs) + 0.035, 0.5, 0.95) : 0.8; // armor.cit: documented ends of the citadel, for a ship with all her turrets forward (Richelieu, Dunkerque, G3, N3)
   const cit = (fb - fa) * L;
   const AK = 0.00785;
   add('Armor', 'Main belt', A.belt * cit * A.beltH * 2 * AK, T - 0.3);
@@ -17243,6 +17243,8 @@ function afterLoad(){ ST.pending = null; renderAll(); scheduleRebuild(true); }
 function tagInfo(){
   const d = ST.d;
   const hist = ST.timeline.find(t => t.hist && JSON.stringify(t.d) === JSON.stringify(d));
+  const paper = hist && /never (built|completed)/i.exec((TEMPLATES.find(t => t.id === d.meta.template) || {}).cls || ''); // designs that never sailed say so in their class line
+  if (paper) return {cls:'hist', t:`Never ${paper[1].toLowerCase()} · design, approx.`};
   if (hist) return {cls:'hist', t:'Historical configuration · approx.'};
   if (d.meta.template) return {cls:'whatif', t:'What-if · fictional refit'};
   return {cls:'', t:'New construction · ' + byV(NATIONS, d.nation).label};

@@ -304,6 +304,7 @@ const TUBES = {
   warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)}, barham1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, valiant1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, malaya1916:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
+  h391944:{t:'de_g7a', carry:20, at:both(10, 10, 10)}, // six bow tubes 10 degrees off the bow; 20 torpedoes aboard is a guess
   nelson1927:{t:'uk_245', carry:12, at:both(10)}, // tubes 10 degrees off the bow; number aboard is an estimate
   g31927:{t:'uk_245', carry:12, at:both(90)}, n31928:{t:'uk_245', carry:12, at:both(90)}, // never built: one broadside tube each side in the designs; number aboard as Nelson's
   kongo1913:{t:'jp_43', carry:20, at:both(90, 90, 90, 90)},
