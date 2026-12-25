@@ -528,6 +528,7 @@ body.pland.home #home{padding:8px max(24px,var(--sr)) 8px max(40px,var(--sl));gr
 </section></dialog>
 <script src="battle.js"></script>
 <script src="tour.js"></script>
+<script src="lookout.js"></script>
 <script src="texas.js"></script>
 <script src="why.js"></script>
 <script>
@@ -20568,7 +20569,7 @@ const srcList = L => { const w = L.filter(srcWeak), b = L.filter(x => !srcWeak(x
 function renderTab(){
   const d = ST.d, s = ST.stats;
   let h = '';
-  if (ST.tab === 'learn') h += learnTab();
+  if (ST.tab === 'learn') h += (LOOK ? LOOK.card() : '') + learnTab();
   if (ST.tab === 'start' && LN.on){
     const rc = refitCost(ST.base, d);
     h += !rc || !rc.items.length ? '<h3>Refit bill</h3><div class="note">No changes yet.</div>' : `<h3>Refit bill</h3><div class="row" style="gap:32px"><div><div class="big">$${rc.cost.toFixed(2)}M</div><div class="note">1914 dollars</div></div><div><div class="big">${rc.months} months</div><div class="note">in the shipyard</div></div></div><ul class="diff">${rc.items.map(c => `<li><b>${esc(c.label)}:</b> ${esc(c.from)} → ${esc(c.to)}</li>`).join('')}</ul>`;
@@ -22082,6 +22083,8 @@ const BAT = (() => { try { return typeof window.__BSD_BATTLE === 'function' ? wi
   // battle.js calls this on leaving a battle: put back the open design's hull shape, or the deck camera stands at the wrong height
   renderAll:() => { CUR_STYLE = hullStyle(ST.d); renderAll(); }}) : null; } catch(err){ console.error(err); return null; } })();
 const BT = BAT ? BAT.BT : {active:false, S:null};
+// Lookout school lives in lookout.js. Without that file its card is simply not shown
+const LOOK = (() => { try { return typeof window.__BSD_LOOKOUT === 'function' ? window.__BSD_LOOKOUT({ST, SC, CAM, R, GFX, BT, LN, LS, TEMPLATES, NATIONS, esc, homeOn:() => HM.on, render, rebuild:() => rebuild(), renderAll:() => renderAll(), battleStations:on => battleStations(on)}) : null; } catch(e){ console.error(e); return null; } })();
 // ---------- FULL-WINDOW DESIGNER: which sheets are open, and picking parts on the ship ----------
 // Off during gunnery lessons, whose steps point at the older layout, and during any lesson on a narrow screen.
 let TEXAS = {on:false, lift:0}; // Texas mode: texas.js beside this page; without it the home screen has no entry for it
@@ -22107,7 +22110,7 @@ function dSync(){
 function dOpen(on){ DF.open = on; if (on) DF.view = false; if (on && ST.tab === 'arm' && !DF.plan && !dNarrow()){ DF.plan = DF.auto = true; } else if (DF.auto && (!on || ST.tab !== 'arm')) DF.plan = DF.auto = false; renderTabs(); if (on) drawThumbs(); }
 // a sheet that covers part of the view moves the ship to the middle of what is left
 function dfShift(P, dt){
-  if (document.body.classList.contains('home')){ DF.sx = DF.sy = 0; DF.sk = 1; return P; }
+  if (document.body.classList.contains('home') || (LOOK && LOOK.on())){ DF.sx = DF.sy = 0; DF.sk = 1; return P; }
   if (TEXAS.on && !TOUR.on){ DF.sx = DF.sy = 0; DF.sk = 1; P[9] -= TEXAS.lift; return P; }
   let x = 0, y = 0; if (dOn() && pLand()){ const w = innerWidth, sw = Math.min(360, w * 0.48); if (BT.active) x = BT.ui === 'run' ? 0 : Math.min(560, w * 0.66) / w; else { x = (DF.open ? 140 + sw : DF.view ? 412 : 132) / w; y = DF.plan ? 0.35 : DF.open ? 0.04 : 0.16; } if (LN.on) x -= Math.min(304, w * 0.36) / w; }
   else if (dOn()){ const w = innerWidth, h = innerHeight; if (BT.active){ if (dNarrow()) y = 0.45; else x = 492 / w; } else if (dNarrow()) y = DF.open ? 0.5 : 0.1; else { x = (DF.open ? 548 : DF.view ? 436 : 140) / w; y = DF.plan ? 0.2 : 0.04; } if (LN.on && !dNarrow()) x -= 360 / w; }
@@ -22308,6 +22311,7 @@ function boot(){
   gunResume();
   window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, cfRig, cfRisk, cfLine, cfReady, cfRead, cfBlind, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, get TEXAS(){ return TEXAS; }, get WHY(){ return WHY; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
     step(n, dt){ SC.manual = true; SC.fakeT = Math.max(SC.fakeT || 0, lastT); for (let i = 0; i < n; i++){ SC.fakeT = (SC.fakeT || 1000) + dt * 1000; render(SC.fakeT); } R.gl.finish(); }};
+  if (LOOK) window.__bsd.LOOK = LOOK;
 }
 // ---------- Shipyard scenes. Built on first use, once Three.js is in. Shares its source with the two animation pages. ----------
 function yardKit(){
