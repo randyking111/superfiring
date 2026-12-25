@@ -145,7 +145,8 @@ const SIM_DT = 0.5, KN = 0.5144;
 //  12: a jammed rudder is repaired after a while, a few never are; captains keep within sight in custom battles, and custom battles can have weather that changes (sc.change, claude/weather-design.md)
 //  13: battleships fire the torpedo tubes their designs carry (claude/torpedo-tubes.md)
 //  15: torpedoes let in far more water, can cut power and shafts, and can capsize a ship (claude/torpedo-damage.md)
-const RULES = 15, R_TORP = 15, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
+//  16: battles off a coast: land, a depth line, shore batteries, 1944 shells and a mission (claude/cherbourg-battle.md). Without a coast nothing changes
+const RULES = 16, R_COAST = 16, R_TORP = 15, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
 const recordSet = rec => Object.assign({rules:1}, rec.set);
 const LEVELS = {
   simple:  {label:"Captain's Log", gunnery:'simple', damage:'simple', aircraft:'simple', supply:'off', crew:'off', foreign:'off', screens:'on', torpedoes:'on', weather:'simple'},
@@ -370,14 +371,14 @@ function makeUnit(S, spec, side, idx){
   const d = spec.d, small = d.small ? SMALL[d.small] : null, s = small ? smallStats(d) : compute(d), h = d.hull, A = d.armor, G = small ? small.gun : byV(MAIN_GUNS, d.main.gun);
   const sh = small ? smallShell(small.gun) : gunShell(d.main.gun, d.main.shell), tab = rangeTable(sh, d.main.elev);
   const SEC = small && small.sec || byV(SECONDARIES, d.sec.type), secMount = {twin:2, triple:3, quadt:4}[SEC.kind] || 1, secGuns = SEC.v === 'none' ? 0 : (SEC.count || d.sec.count) * secMount;
-  const secSh = SEC.v === 'none' ? null : secShell(SEC), secTab = secSh ? rangeTable(secSh, SEC.kind === 'casemate' ? 20 : SEC.aa > 0 ? 45 : 30) : null;
+  const secSh = SEC.v === 'none' ? null : secShell(SEC), secTab = secSh ? rangeTable(secSh, SEC.kind === 'casemate' ? 20 : SEC.aa > 0 ? 45 : 30) : null, rounds = spec.rounds ?? d.main.rounds;
   const FC = byV(FC_LEVELS, d.fc.level), fcIdx = FC_LEVELS.indexOf(FC);
   let rAcc = 0, radarRange = 0, radarRanging = false, radarBlind = 0;
   d.radar.forEach(r => { const R = byV(RADARS, r); rAcc = Math.max(rAcc, R.acc); if (S.set.rules < 2 && RADAR_NEW.includes(r)) return; radarBlind = Math.max(radarBlind, RADAR_BLIND[r] || 0); const q = RADAR_SURF[r]; if (q){ radarRange = Math.max(radarRange, q[0]); if (q[1]) radarRanging = true; } });
   const P = byV(PLANES, d.air.plane), planes = (P.v !== 'none' && d.air.cat !== 'none') ? d.air.count : 0;
   const crewK = S.set.crew === 'off' ? 1 : (byV(TRAINING, spec.training || (S.sc.training || {})[side] || 'regular').k), apShare = spec.apShare ?? S.sc.apShare ?? 0.67;
   const turrets = d.main.turrets.map((t, i) => { const n = tN(t, d); return {i, f:t.f, sf:t.sf, dir:t.dir, side:t.side || 0, arc:turretArc(t), n, xl:xOf(t.f, h.L), zl:tZ(t, d), ok:'ok', jamT:0,
-    train:restTrain(t), elev:0, load:0, ap:Math.round(d.main.rounds * n * (S.set.supply === 'full' ? apShare : 1)), he:S.set.supply === 'full' ? Math.round(d.main.rounds * n * (1 - apShare)) : 0,
+    train:restTrain(t), elev:0, load:0, ap:Math.round(rounds * n * (S.set.supply === 'full' ? apShare : 1)), he:S.set.supply === 'full' ? Math.round(rounds * n * (1 - apShare)) : 0,
     cross:!!t.side && d.main.turrets.some(o => o !== t && o.side === -t.side && Math.abs(o.f - t.f) > 0.04) && !d.main.turrets.some(o => o.side === -t.side && Math.abs(o.f - t.f) <= 0.04)}; }); // a turret abreast on the other side blocks the way across (Nassau)
   const nat = d.nation, fd = spec.start || {};
   const u = {id:S.ships.length, small, station:spec.station || null, torp:small && small.torp && S.set.torpedoes !== 'off' ? {type:small.torp.type, T:TORPS[small.torp.type], p:small.torp.beam ? small.torp.n / 2 : 0, s:small.torp.beam ? small.torp.n / 2 : 0, c:small.torp.beam ? 0 : small.torp.n, salvo:small.torp.salvo, from:spec.torpAt || 0, state:'', t0:0, tgt:-1} : !small && S.set.rules >= R_TUBES && S.set.torpedoes !== 'off' && !d.target ? tubePlan(d) : null, evade:null, key:spec.key || null, side, idx, name:spec.name || d.meta.name, cls:d.meta.cls, d, s, L:h.L, B:h.B + h.bulge, G, sh, tab, secSh, secTab, secGuns, SEC, fcIdx, FC,
@@ -400,6 +401,8 @@ function makeUnit(S, spec, side, idx){
   if (S.set.damage === 'full'){ D.comps = []; for (let i = 0; i < 10; i++) D.comps.push({p:0, s:0, cap:D.floodMax * 0.11}); }
   if (d.target){ u.target = d.target; u.ai = u.discretion = false; u.fcm.hold = true; u.ordV = Math.min(u.ordV, TOW_KN); u.v = Math.min(u.v, TOW_KN * KN); u.planes = {n:0, P, state:'none', t:0, x:0, y:0, catTurret:-1}; u.fresh = JSON.stringify(D); }
   if (fd.flood && D.comps){ D.comps[7].p += fd.flood * 0.5; D.comps[7].s += fd.flood * 0.5; }
+  if (S.set.rules >= R_COAST){ if (spec.pace) u.pace = spec.pace; if (d.fort) makeFort(S, u, spec);
+    if (spec.shells){ u.two = {}; for (const k of ['AP', 'HE']){ const [label, kg, mv, i] = spec.shells[k], q = Object.assign({}, sh, {label, kg, mv, i}); u.two[k] = {sh:q, tab:rangeTable(q, d.main.elev)}; } u.shell = spec.shell || 'HE'; useShell(u); } }
   return u;
 }
 function makeBattle(sc, set, seed){
@@ -410,6 +413,7 @@ function makeBattle(sc, set, seed){
   S.set.rules = (set && set.rules) || RULES;
   const sight = S.set.sight = S.set.rules >= 2 || !!S.set.sight; // the night sighting fixes; replays from the old night sighting page ask for them by name
   ['A', 'B'].forEach(side => (sc.sides[side].ships || []).filter(sp => !(sp.screen && S.set.screens === 'off')).forEach((sp, i) => S.ships.push(makeUnit(S, sp, side, i))));
+  S.coast = S.set.rules >= R_COAST && sc.coast || null; S.land = S.coast && landOf(S.coast); S.fort = S.land && S.ships.find(u => u.fort) || null; if (S.fort && S.set.damage === 'simple') S.fort.fort.simple = true;
   S.smokeCap = 80 + 60 * S.ships.filter(u => u.small).length; // one ship making smoke keeps about 60 puffs in the air
   // divisions: the first ship of each division leads, the rest follow in line ahead
   const divs = {};
@@ -450,7 +454,8 @@ function applyOrder(S, u, o){
     case 'rejoin': if (u.leader !== null){ u.follow = true; logE(S, u, `${u.name} rejoins the line`); } else div.forEach(x => { if (x.leader !== null) x.follow = true; }); break;
     case 'target': u.fcm.lock = o.v >= 0; if (u.fcm.tgt !== o.v){ u.fcm.tgt = o.v; u.fcm.q = initQ(u); u.fcm.salvo = 0; } break;
     case 'secTarget': u.sec.tgt = o.v; u.sec.lock = o.v >= 0; break;
-    case 'shell': u.shell = o.v; break;
+    case 'shell': u.shell = o.v; useShell(u); break;
+    case 'aim': u.fcm.aimSet = o.v; u.fcm.q *= 0.9; break; // which gun house of a battery; -1: her captain chooses
     case 'smoke': u.smoke = !!o.v; if (o.n) S.smokeCap = Math.max(S.smokeCap, 20 + 60 * Math.min(o.n, 10)); logE(S, u, `${u.name} ${o.v ? 'makes smoke' : 'stops making smoke'}`); break;
     case 'lights': u.lights = !!o.v; break;
     case 'manual': u.fcm.man = !!o.v; u.fcm.trig = 0; break; // the player fires her main guns himself
@@ -459,12 +464,12 @@ function applyOrder(S, u, o){
     case 'turnAway': { const e = nearestEnemy(S, u, true); const rb = e ? n180(brgOf(u, e) - u.hdg) : 90;
       const turn = rb >= 0 ? -90 : 90; (o.div ? div : [u]).forEach(x => { x.follow = false; x.discretion = false; x.ordC = n360(x.hdg + turn); });
       logE(S, u, `${u.name}${o.div ? ' and division' : ''} turn away`); break; }
-    case 'torpAttack': { const L = div.find(x => !x.follow && x.torp) || u; if (L.torp){ L.discretion = true; L.torp.from = 0; L.torp.tgt = o.v ?? -1; L.torp.state = 'run'; L.torp.t0 = S.t; logE(S, L, `${L.name}${div.length > 1 ? ' and division' : ''} turn in to attack with torpedoes`); } break; }
+    case 'torpAttack': { if (S.fort && S.fort.side !== u.side) break; const L = div.find(x => !x.follow && x.torp) || u; if (L.torp){ L.discretion = true; L.torp.from = 0; L.torp.tgt = o.v ?? -1; L.torp.state = 'run'; L.torp.t0 = S.t; logE(S, L, `${L.name}${div.length > 1 ? ' and division' : ''} turn in to attack with torpedoes`); } break; }
     case 'torpEvade': { // the player's answer to a warning: turn stern to the tracks, or hold the present course
       const tk = S.torps.filter(q => q.atk === o.atk); if (!tk.length) break; const near = tk.reduce((b, q) => Math.hypot(q.x - u.x, q.y - u.y) < Math.hypot(b.x - u.x, b.y - u.y) ? q : b), th = near.h * 180 / Math.PI;
       div.forEach(x => { const d = n180(th - x.hdg); x.evade = {c:n360(o.v === 'away' ? x.hdg + clamp(d, -110, 110) : x.hdg), until:S.t + 480, atk:o.atk, v:o.v === 'away' ? 40 : x.ordV, back:x.evade ? x.evade.back : x.ordC}; });
       logE(S, u, `${u.name}${div.length > 1 ? ' and division' : ''} ${o.v === 'away' ? 'turn away from the torpedoes' : 'hold course'}`); break; }
-    case 'torpFire': { const T = S.ships[o.v] || mainEnemy(S, u); if (!u.torp || !T) break; if (u.torp.tubes && Math.abs(u.dmg.list) > TUBE_LIST){ logE(S, u, `${u.name}: she lists too far to fire torpedoes`); break; } if (!fireTorps(S, u, T, 1)) logE(S, u, `${u.name}: torpedoes cannot reach ${T.name} from here, or the tubes do not bear`); break; }
+    case 'torpFire': { const T = S.ships[o.v] || mainEnemy(S, u); if (!u.torp || !T || T.fort) break; if (u.torp.tubes && Math.abs(u.dmg.list) > TUBE_LIST){ logE(S, u, `${u.name}: she lists too far to fire torpedoes`); break; } if (!fireTorps(S, u, T, 1)) logE(S, u, `${u.name}: torpedoes cannot reach ${T.name} from here, or the tubes do not bear`); break; }
     case 'torpHold': if (u.torp) u.torp.hold = !!o.v; break;
     case 'launch': launchPlane(S, u); break;
     case 'discretion': if (u.target) break; u.discretion = !!o.v; u.ai = !!o.v || u.side !== S.player; break;
@@ -576,7 +581,8 @@ function updateDetection(S){
   const enemiesOf = side => S.ships.filter(u => u.side !== side && alive(u));
   for (const a of S.ships){ if (!alive(a)) continue; a.seen = {};
     for (const b of enemiesOf(a.side)){
-      const r = distOf(a, b), rain = rainHides(S, a, b), cut = rainEcho(S, a, b); let vis = r < visRange(S, a, b) && !rain && !smokeBlocks(S, a, b), rad = false, onRadar = false, plane = false;
+      if (a.fort || b.fort){ const k = shoreSeen(S, a, b); if (k){ a.seen[b.id] = k; a.lastSeen[b.id] = {x:b.x, y:b.y, t:S.t, h:b.hdg, v:b.v}; } continue; }
+      const r = distOf(a, b), rain = rainHides(S, a, b), cut = rainEcho(S, a, b); if (S.land && landHides(S, a, b)) continue; let vis = r < visRange(S, a, b) && !rain && !smokeBlocks(S, a, b), rad = false, onRadar = false, plane = false;
       if (S.night && !vis && !rain){ for (const c of S.ships) if (c.side === a.side && c.lights && alive(c) && distOf(c, b) < 7500 && !(S.set.sight && (smokeBlocks(S, a, b) || smokeBlocks(S, c, b)))){ vis = r < 9000; break; } } // smoke stops the beam, and the view along it
       if ((!vis || S.set.sight) && a.radarRange && a.radarOK && !a.dmg.power && r < a.radarRange * cut * Math.pow(b.L / 190, 0.25) * (clsOf(b) === 3 && !a.radarRanging && S.set.torpedoes !== 'off' ? 0.35 : 1)){ onRadar = true; rad = !vis; } // a search set without a fire-control radar picks up a destroyer late
       if (!vis && !rad && a.planes.state === 'spot' && Math.hypot(b.x - a.planes.x, b.y - a.planes.y) < S.vis[a.side] * 1.3 && !inRain(S, b)) plane = true;
@@ -610,7 +616,7 @@ function targetPool(u, list){
 function keepStation(S, u){
   const st = u.station; if (!st || u.brokeOff) return false;
   const g = S.ships.find(x => x.side === u.side && clsOf(x) === 0 && fighting(x) && !x.brokeOff && (!st.on || x.name === st.on)); if (!g) return false;
-  const [px, py] = toWorld(g, st.fwd || 0, st.stbd || 0), h = g.hdg * Math.PI / 180;
+  const [px, py] = st.at ? [g.x + st.at[0], g.y + st.at[1]] : toWorld(g, st.fwd || 0, st.stbd || 0), h = g.hdg * Math.PI / 180;
   let ex = (px - u.x) / 90, ey = (py - u.y) / 90; const em = Math.hypot(ex, ey), k = em > 9 ? 9 / em : 1; ex *= k; ey *= k;
   const vx = g.v * Math.sin(h) + ex, vy = g.v * Math.cos(h) + ey;
   u.ordC = n360(Math.atan2(vx, vy) * 180 / Math.PI); u.ordV = clamp(Math.hypot(vx, vy) / KN, 5, u.vmax / KN); u.aiT = 4;
@@ -757,7 +763,7 @@ function fcRate(S, u, T, r){
   const k = kL * rf * vf * pl * u.crewK * (1 - u.dmg.fc * 0.6) * (1 + u.rAcc / 25) * (u.haze ? 1 - 0.6 * u.haze : 1); // haze: her own smoke across the line of sight
   return u.wx ? k * (1 - 0.35 * Math.min(1, u.wx.err / 0.05)) : k; // rolling and spray spoil spotting
 }
-const qCap = (S, u) => clamp(0.2 + 0.55 * u.acc / 100 - u.dmg.fc * 0.4 - (S.t - (u.underFire || -999) < 30 ? 0.08 : 0) - (u.haze ? 0.3 * u.haze : 0), 0.12, 0.85);
+const qCap = (S, u) => u.fort ? fortCap(S, u) : clamp(0.2 + 0.55 * u.acc / 100 - u.dmg.fc * 0.4 - (S.t - (u.underFire || -999) < 30 ? 0.08 : 0) - (u.haze ? 0.3 * u.haze : 0), 0.12, 0.85);
 function canObserve(S, u, T){ const sn = u.seen[T.id]; if (!sn) return false; if (sn.vis) return true; if (sn.rad && u.radarRanging) return true; if (sn.plane || spotting(S, u, T)) return true; return false; }
 
 function aimAndFire(S, u, dt){
@@ -774,7 +780,8 @@ function aimAndFire(S, u, dt){
   const tr = (u.G.cal >= 15 ? 2.2 : 3) * dt;
   const rb = T && alive(T) ? n180(brgOf(u, T) - u.hdg) : null, r = T ? distOf(u, T) : 0;
   const fire = T && alive(T) && fighting(u) && !F.hold && !(S.night && stalking(S, u)) && knows(u, T) && !u.dmg.power && nightAim(S, u, T, r);
-  const fd = fire ? atRange(u.tab, r) : null;
+  if (u.two && S.set.supply === 'full' && !u.turrets.some(t => (u.shell === 'AP' ? t.ap : t.he) > 0) && u.turrets.some(t => t.ap + t.he > 0)){ u.shell = u.shell === 'AP' ? 'HE' : 'AP'; useShell(u); logE(S, u, `${u.name} has no ${u.shell === 'AP' ? 'high-explosive' : 'armor-piercing'} shells left and goes over to ${u.shell === 'AP' ? 'armor-piercing' : 'high-explosive'}`); }
+  const fd = fire ? atRange(u.tab, T.fort ? upRange(u.tab, r, T.fort.z) : r) : null;
   const R4 = S.set.rules >= 4, gl = u.gl;
   for (const t of u.turrets){
     if (t.jamT > 0){ t.jamT -= dt * dcRate(S, u, 'turret') * (S.set.foreign === 'on' && u.foreignGun ? 0.6 : 1); if (t.jamT <= 0 && t.ok === 'jam'){ t.ok = 'ok'; logE(S, u, `${u.name}: turret ${t.i + 1} back in action`); } }
@@ -796,7 +803,7 @@ function aimAndFire(S, u, dt){
   const ranging = S.set.gunnery !== 'simple' ? (!F.onTarget && F.inAir > 0) : (S.t - (F.lastFire || -999) < (R4 ? SALVO_GAP : Math.max(20, 60 / u.s.rof)));
   if (ranging) return;
   if (S.set.gunnery !== 'simple' && S.t - (F.lastFire || -999) < (u.small ? u.small.gap : R4 ? SALVO_GAP : u.d.year < 1925 ? 40 : 30)) return;
-  const pace = (S.sc.pace || {})[u.side] || 0; if (pace && !u.small && S.t - (F.lastFire || -999) < pace) return; // scenario: slow, deliberate fire in half salvos
+  const pace = u.pace || (S.sc.pace || {})[u.side] || 0; if (pace && (u.pace || !u.small) && S.t - (F.lastFire || -999) < pace) return; // scenario: slow, deliberate fire in half salvos
   if (ready.length < bearing.length && F.wait < 4) return;
   F.wait = 0;
   fireSalvo2(S, u, T, ready, r, fd, S.set.gunnery !== 'simple' && !F.onTarget || pace > 0 && !u.small);
@@ -811,6 +818,7 @@ function meetsShip(T, beta, eR, eD, reach){
   return true;
 }
 function fireSalvo2(S, u, T, ready, r, fd, half){
+  if (T.fort) return fireShore(S, u, T, ready, r, fd, half);
   const F = u.fcm, sid = ++S.salvoN, set = S.set, rof = u.s.rof * u.crewK * (1 - u.dmg.fires.length * 0.02);
   const hr = brgOf(u, T) * Math.PI / 180, tgtH = T.hdg * Math.PI / 180;
   const beta = (T.hdg - brgOf(u, T)) * Math.PI / 180; // target heading relative to the line of fire
@@ -870,8 +878,8 @@ function secondaries(S, u, dt){
   if (u.fcm.hold && S.set.rules >= 2) return; // Cease fire is for all her guns
   if (S.set.supply !== 'off' && C.ammo <= 0) return;
   let T = C.tgt >= 0 && C.lock ? S.ships[C.tgt] : null;
-  if (!T || !alive(T) || !knows(u, T)){ T = null; let bd = 1e12, light = false; // light cruisers and destroyers in range come first
-    for (const e of S.ships){ if (e.side === u.side || !alive(e) || !knows(u, e)) continue; const r = distOf(u, e), li = clsOf(e) >= 2; if (r < u.secTab.max && (li && !light || li === light && r < bd)){ bd = r; T = e; light = li; } } }
+  if (!T || !alive(T) || !knows(u, T) || T.fort){ T = null; let bd = 1e12, light = false; // light cruisers and destroyers in range come first
+    for (const e of S.ships){ if (e.side === u.side || !alive(e) || !knows(u, e) || e.fort) continue; const r = distOf(u, e), li = clsOf(e) >= 2; if (r < u.secTab.max && (li && !light || li === light && r < bd)){ bd = r; T = e; light = li; } } }
   if (!T) return; const r = distOf(u, T); if (r > u.secTab.max * 0.92) return;
   { const k = u.seen[T.id]; if (k && k.rain && !(u.radarOK && u.radarRanging)) return; } // hidden by rain, and no radar to range on her
   const fd = atRange(u.secTab, r); if (!fd) return;
@@ -1159,15 +1167,16 @@ function locate(S, sh, T, geo){
 const LOC_NAME = {belt:'main belt', ends:'unarmored end', upper:'upper belt', side:'upper hull', deck:'armored deck', deckEnds:'deck at the ends', turret:'turret', turretRoof:'turret roof', barbette:'barbette', super:'superstructure', ct:'conning tower', under:'below the belt'};
 function impact(S, sh, done){
   const T = S.ships[sh.tgt], u = S.ships[sh.from], sv = S.salvos && S.salvos[sh.sid];
+  if (T && T.fort) return shoreImpact(S, sh, T, u, sv, done);
   let hit = null;
   if (T && alive(T) && !T.gone){
-    if (S.set.gunnery === 'full' && sh.main) { const g = resolveGeometric(S, sh, T); if (g) hit = locate(S, sh, T, g); }
+    if ((S.set.gunnery === 'full' || u.fort && S.set.gunnery === 'standard') && sh.main) { const g = resolveGeometric(S, sh, T); if (g) hit = locate(S, sh, T, g); }
     else if (sh.hit) hit = locate(S, sh, T, null);
   }
   if (sv){ sv.landed++; if (hit) sv.hits++; else if (T){ const dx = T.x - sh.x0, dy = T.y - sh.y0, dd = Math.hypot(dx, dy) || 1, pr = ((sh.x1 - sh.x0) * dx + (sh.y1 - sh.y0) * dy) / dd; if (pr > dd) sv.over++; else sv.short++; } }
   if (T && sh.main && Math.hypot(sh.x1 - T.x, sh.y1 - T.y) < 600) T.underFire = S.t;
   if (!hit){ S.fx.push({k:'splash', x:sh.x1, y:sh.y1, kg:sh.sh.kg, main:sh.main}); }
-  else applyHit(S, T, u, sh, hit);
+  else { if (u.fort) T.hurtT = S.t; if (sh.dud) dudHit(S, T, u, sh, hit); else applyHit(S, T, u, sh, hit); }
   if (sv && sv.landed >= sv.n){ delete S.salvos[sh.sid]; if (done) done.push(sv); else spotSalvo(S, sv); }
 }
 const STD_LEARN = 1.5; // standard: faster correction, chosen so that hits per shell stay near their level before salvos shared an aiming error
@@ -1177,6 +1186,7 @@ function spotSalvo(S, sv){
   if (S.set.gunnery === 'simple' || !T || F.tgt !== T.id || !alive(T)) return;
   if (!canObserve(S, u, T)) return;
   const k = fcRate(S, u, T, distOf(u, T)) * (S.set.gunnery === 'standard' && S.set.rules >= 3 ? STD_LEARN : 1), straddle = sv.hits > 0 || (sv.over > 0 && sv.short > 0);
+  if (straddle && u.fort){ T.straddleT = S.t; T.straddles = (T.straddles || 0) + 1; }
   F.lastStraddle = straddle; if (F.windC !== undefined) F.windC += (1 - F.windC) * 0.3; // each fall of shot seen takes out part of the wind error
   // standard: one poor salvo after a straddle does not send the guns back to slow ranging
   F.miss = straddle ? 0 : (F.miss ?? 99) + 1; F.onTarget = straddle || S.set.gunnery === 'standard' && S.set.rules >= 3 && F.miss < 2;
@@ -1363,10 +1373,10 @@ function prefRange(S, u, e){
 }
 // at night there is no point in standing off beyond the range at which the guns can be aimed
 const nightPref = (S, u) => (S.night || S.seek || S.hunt) && clsOf(u) < 2 ? Math.min(u.pref, Math.max(u.radarOK ? u.radarBlind * 0.7 : 0, S.vis[u.side] * 0.9)) : u.pref;
-function shipState(u){ const D = u.dmg, fire = u.turrets.filter(t => t.ok !== 'out').length / Math.max(1, u.turrets.length);
+function shipState(u){ if (u.fort) return fortState(u); const D = u.dmg, fire = u.turrets.filter(t => t.ok !== 'out').length / Math.max(1, u.turrets.length);
   return Math.max(D.flood / D.floodMax, 0.9 * (1 - Math.max(0, D.hp[0] + D.hp[1] + D.hp[2]) / D.hp0), 1 - fire, D.out ? 1 : 0); }
 function aiTick(S, u, dt){
-  if (!fighting(u) || u.target) return;
+  if (!fighting(u) || u.target || u.fort) return;
   u.aiT -= dt; if (u.aiT > 0) return; u.aiT = 10;
   // targets: fire distribution, ship n engages enemy n of the ships it can see
   if (!u.fcm.lock || !(S.ships[u.fcm.tgt] && alive(S.ships[u.fcm.tgt]))){
@@ -1380,6 +1390,7 @@ function aiTick(S, u, dt){
     }
   }
   if (!u.discretion || u.follow) return;
+  if (S.fort && S.fort.side !== u.side) return shoreCaptain(S, u);
   if (u.evade || u.torp && u.torp.state) return;
   if (u.station && keepStation(S, u)) return;
   const e = mainEnemy(S, u);
@@ -1423,9 +1434,218 @@ function eventTick(S){
     if (ev.fx === 'log') logE(S, u, ev.text); }
 }
 
+// ---- coasts and shore batteries (rules 16) ----
+// A map is a place, not a scenario: an outline, heights, and a line offshore that ships may not cross. It travels inside the battle's record
+// (sc.coast), so a replay keeps the coast it was fought on. Meters east and north of a map's own origin; the line runs with the land on its
+// right hand, and the map closes it far inland. Sources, accuracy and doubts: claude/research-cherbourg.md and claude/cherbourg-battle.md.
+// Cherbourg: origin 49.6775 N, 1.4541 W, the middle of Battery Hamburg's guns. From Cherbourg's eastern breakwater to beyond Cosqueville the
+// outline was read off OpenTopoMap (30 to 50 m); east and west of it stands the coarser GSHHG coastline, thinned to 70 m. Heights: contours
+// round the battery (10 m either way), rough figures elsewhere.
+const MAPS = {
+  cherbourg:{name:'Cherbourg', credit:'© OpenStreetMap contributors', wall:3000,
+    line:[-28488,-19653,-28735,-18816,-28945,-18492,-29360,-18306,-29849,-18399,-30383,-18127,-31197,-17058,-31323,-16591,-31321,-16036,-30898,-15297,-30902,-15105,-30688,-14784,-29725,-13956,-29242,-13861,-28915,-12791,-28281,-12282,-28009,-11586,-28073,-11120,-27953,-10755,-28131,-8720,-28127,-7233,-28732,-4542,-29300,-3015,-29547,-2923,-30385,-2092,-30632,-1995,-31167,-2085,-32131,-1252,-32550,-1257,-32677,-1162,-32735,-1254,-33276,-1344,-33332,-1252,-33575,-1249,-34115,-880,-34301,-884,-34415,-602,-34596,-695,-34714,-602,-35077,-605,-35079,-791,-35263,-788,-35350,-652,-35229,-559,-35257,-324,-35619,-324,-35713,-189,-35711,1,-35348,461,-34871,1483,-34927,1946,-35352,2404,-35470,3052,-35707,3432,-35651,3801,-35468,4076,-35648,4446,-35470,4820,-35472,5187,-35257,5515,-35079,5601,-34297,5515,-34239,5608,-33633,5608,-33094,5141,-32675,5141,-32368,4773,-32190,4773,-32071,4585,-31856,4539,-31921,3986,-31772,3757,-31588,3754,-31289,3291,-30385,3380,-29725,4125,-29360,4310,-29244,4492,-28881,4496,-28763,4771,-28640,4777,-28438,4545,-28432,4354,-28612,4171,-28405,4029,-28161,4121,-27860,3940,-27590,3241,-26988,2317,-26715,1526,-25634,1433,-25572,1344,-24848,1344,-24674,1156,-24369,1158,-23888,973,-23587,695,-22929,603,-22385,318,-21064,321,-21002,231,-20521,231,-20459,133,-19984,139,-19923,235,-19618,229,-19500,417,-19195,417,-18716,231,-18477,-324,-17810,-699,-17455,-699,-17034,-324,-16908,-327,-16458,-741,-16578,-1113,-16312,-1532,-15830,-1990,-14322,-2181,-14148,-1995,-13841,-1906,-12939,-1904,-12760,-1810,-12732,-2409,-12825,-2552,-13003,-2549,-13123,-2179,-13244,-2185,-13272,-2318,-13059,-2827,-12700,-2734,-12610,-2963,-12791,-3151,-12518,-3200,-12335,-3572,-12159,-3665,-11974,-3661,-11916,-3294,-11742,-3290,-11681,-3572,-11553,-3569,-11499,-3015,-11379,-3019,-11258,-3384,-10898,-3479,-10446,-3062,-10356,-2642,-9931,-2740,-9937,-3012,-9390,-2642,-8668,-2364, // to here GSHHG
+      -8374,-2258,-8064,-2302,-7667,-2480,-7335,-2558,-7031,-2480,-6605,-2514,-6273,-2458,-5876,-2414,-5414,-2247,-5277,-2136,-5111,-2213,-4880,-2247,-4483,-1958,-4086,-1880,-3790,-1746,-3545,-1468,-3212,-1190,-2981,-1034,-2844,-923,-2895,-712,-2613,-856,-2433,-1001,-2260,-923,-2303,-690,-2332,-456,-2252,-200,-2238,0,-2115,200,-1985,300,-1783,300,-1588,478,-1465,634,-1487,801,-1422,1001,-1321,1190,-1451,1290,-1682,1435,-1552,1691,-1487,1891,-1465,2124,-1386,2225,-1119,2202,-989,2058,-823,1947,-657,1958,-491,1724,-260,1691,-159,1602,36,1557,404,1635,736,1891,722,2158,1133,2358,1299,2558,1328,2703,1494,2614,1725,2714,2122,2847,2426,2959,2613,2770,2974,2703,3573,2847,3905,3037,4303,3237,4894,3181,5559,3237,5956,3304,6750,3170,7219,2903,7681,2714,8345,2703,8742,2814,9248,2447, // OpenStreetMap
+      9500,2546,9801,2363,10338,2268,10884,1900,11361,1903,11421,1805,11905,1807,12202,1990,12626,1897,12685,1993,13170,2082,13589,2367,13675,2224,13555,1946,13495,1020,13348,967,13230,1066,13138,927,13140,464,13471,235,13827,-791,14190,-699,14431,-1344,15484,-2499,15542,-2781,15272,-2923,15241,-3155,15360,-3241,15729,-4267,15843,-5101,16208,-5753,16268,-7233,16118,-7740,15813,-7465,15217,-7462,14792,-7187,14373,-7184,14162,-7508,13918,-8438,13561,-9090,13621,-9733,13982,-10103,13890,-10239,13533,-10341,13196,-10848,12989,-11636,12865,-11729,12534,-11219,12927,-10705,13048,-10709,13228,-10338,12929,-10061,11846,-9964,11180,-10520,10912,-10941,10673,-11685,10669,-12423,10370,-14181,10669,-15198,11395,-16505,11451,-16780,11814,-17247,11756,-17611,11902,-17565,12059,-17706,13319,-19657], // from here GSHHG
+    hills:[[110,195,65],[99,5,69],[-72,-87,72],[-133,1,70],[-209,834,50],[-1386,2100,15],[60,1250,6],[150,850,20],[620,60,28],[-1725,-1500,105],[-1150,-2700,130],[-4396,-2503,100],[0,-4000,120],[3500,-1500,70],[6000,500,45],[10000,-1000,35],[14000,-2000,12],[13000,-6500,30],[-11471,-5172,112],[-9000,-3500,20],[-20000,-3500,120],[-28000,-500,150],[-33000,3000,80],[-20000,-14000,100],[0,-14000,80]],
+    moles:[[-10431,-612,-9363,-834,-8923,-1057,-8490,-1413,-8410,-1880,-8374,-2258]]}
+};
+const coastOf = id => { const m = MAPS[id]; return {id, name:m.name, credit:m.credit, wall:m.wall, line:m.line.slice(), hills:clone(m.hills), moles:clone(m.moles || [])}; };
+// What the battle asks of a coast: dist(x, y), meters to the shore, negative on land; height(x, y) of the ground, 0 at sea. Distances are read
+// from a grid of 200 m squares, worked out once for each map.
+const LANDS = new Map(), LCELL = 200;
+function landOf(c){
+  const key = c.line.join() + c.hills.join(); if (LANDS.has(key)) return LANDS.get(key);
+  const L = c.line, n = L.length / 2; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < n; i++){ x0 = Math.min(x0, L[2 * i]); x1 = Math.max(x1, L[2 * i]); y0 = Math.min(y0, L[2 * i + 1]); y1 = Math.max(y1, L[2 * i + 1]); }
+  const pad = 6000, X0 = x0 - pad, Y0 = y0, W = Math.ceil((x1 - x0 + 2 * pad) / LCELL) + 1, H = Math.ceil((y1 - y0 + pad) / LCELL) + 1, G = new Float32Array(W * H);
+  const exact = (x, y) => { let d2 = 1e18, inn = false; // the open ends meet along the southern edge
+    for (let i = 0, j = n - 1; i < n; j = i++){ const ax = L[2 * j], ay = L[2 * j + 1], bx = L[2 * i], by = L[2 * i + 1]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inn = !inn; if (!i) continue;
+      const dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1), ex = ax + dx * t - x, ey = ay + dy * t - y, q = ex * ex + ey * ey; if (q < d2) d2 = q; }
+    return inn ? -Math.sqrt(d2) : Math.sqrt(d2); };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) G[j * W + i] = exact(X0 + i * LCELL, Y0 + j * LCELL);
+  const dist = (x, y) => { const u = (x - X0) / LCELL, v = Math.max(0, (y - Y0) / LCELL); if (u < 0 || u >= W - 1 || v >= H - 1) return pad; const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * W + i; return (G[k] * (1 - a) + G[k + 1] * a) * (1 - b) + (G[k + W] * (1 - a) + G[k + W + 1] * a) * b; };
+  const height = (x, y) => { const d = dist(x, y); if (d >= 0) return 0; let s = 0, w = 0; for (const [hx, hy, h] of c.hills){ const q = (hx - x) * (hx - x) + (hy - y) * (hy - y); if (q < 4) return h; const k = 1 / (q * Math.sqrt(q)); s += h * k; w += k; } return s / w * ease(-d / 450) + 2 * Math.min(1, -d / 30); };
+  const land = {dist, height, exact, x0, x1, y0, y1, line:L, n}; LANDS.set(key, land); return land;
+}
+// Land between two ships hides them from each other, and from radar. Eyes and masts stand about 30 m up
+function landHides(S, a, b){
+  const Q = S.land; if (!Q) return false; const dx = b.x - a.x, dy = b.y - a.y, r = Math.hypot(dx, dy); if (Math.max(a.y, b.y) < Q.y0 || Math.min(a.y, b.y) > Q.y1 || Math.max(a.x, b.x) < Q.x0 || Math.min(a.x, b.x) > Q.x1) return false;
+  const ha = a.fort ? a.fort.z + 5 : 30, hb = b.fort ? b.fort.z + 5 : 30; for (let d = 200; d < r - 100; d += 200){ if (a.fort && d < 500 || b.fort && r - d < 500) continue; const k = d / r, h = Q.height(a.x + dx * k, a.y + dy * k); if (h > ha + (hb - ha) * k) return true; }
+  return false;
+}
+// The depth line: a captain turns along it in time, whoever gave the course, and a ship that cannot turn stops short of it. No grounding damage.
+function wallGuard(S, u){
+  const Q = S.land, W = S.coast.wall, d = Q.dist(u.x, u.y); if (d > W + 2500 || u.sinking) return;
+  const look = 250 + u.L * 2.6 + u.v * 38, free = c => { const a = c * Math.PI / 180; return [0.4, 0.75, 1].every(k => Q.dist(u.x + Math.sin(a) * look * k, u.y + Math.cos(a) * look * k) > Math.min(W, d + 20)); };
+  if (d < W){ const a = u.hdg * Math.PI / 180, on = Q.dist(u.x + Math.sin(a) * 150, u.y + Math.cos(a) * 150) < d; if (on){ u.v = Math.max(0, u.v - 0.5 * SIM_DT); if (u.v < 1 && !(S.t - (u.wallT2 ?? -999) < 600)){ u.wallT2 = S.t; logE(S, u, `${u.name} stops short of the shoals`, 'bad'); } if (u.v < 1.5) u.v = Math.max(u.v, 1); } }
+  if (free(u.ordC)) return;
+  for (let k = 10; k <= 180; k += 10) for (const s of n180(u.ordC - u.hdg) >= 0 ? [1, -1] : [-1, 1]){ const c = n360(u.ordC + s * k); if (!free(c)) continue;
+    u.ordC = c; if (S.t - (u.wallT ?? -999) > 180){ logE(S, u, `${u.name}: shoal water ahead, the captain turns to ${String(Math.round(c) % 360).padStart(3, '0')}°`, u.side === S.player ? 'bad' : ''); } u.wallT = S.t; return; }
+}
+// ---- the battery ----
+// One entry in S.ships with d.fort set: it never moves, floats or sinks. Its turrets are the four gun houses, each with its own place, arc,
+// loading time, ammunition and state: ok, jam (silent for a while) or out. FORTS holds what is known of a battery; every "game value" is tuned,
+// not sourced. x, y: meters east and north of the battery's place; z: height of the ground; mid, half: arc in degrees true.
+const FORTS = {
+  hamburg:{name:'Battery Hamburg', cls:'Coast battery, four 24 cm guns', L:360, B:330, z:70,
+    gun:{label:'24 cm SK L/40', cal:9.37, mm:238, kg:148.5, mv:810, i:1.0, year:1940, elev:46}, // 26.6 km at 46 degrees; i fitted to that range
+    load:22, rounds:180, gap:25, dud:0.3, cap:0.48, disp:[0.022, 0.014], // loading from 3 rounds a minute less laying; ammunition, duds and accuracy are game values
+    guns:[{x:110, y:195, z:65, mid:291, half:111}, {x:99, y:5, z:69, mid:349, half:40}, {x:-72, y:-87, z:72, mid:2, half:40}, {x:-133, y:1, z:70, mid:342, half:40}],
+    arc:{mid:357.5, half:37.5}, // Standard: one arc for all, 320 to 035
+    post:{x:-209, y:834}}
+};
+const PIT_R = 6.55, HOUSE = 10, WALL_H = 4; // m: radius of the open platform (43 ft across), half the emplacement's side, height of the walls above ground (not found: an estimate)
+function fortShip(key){
+  const F = FORTS[key], d = TEMPLATES.find(t => t.id === 'texas').make('1914'); // the battle's shared code expects a whole design; none of the ship's own figures are used
+  return Object.assign(d, {fort:key, nation:'DE', year:1940, torp:0, meta:{name:F.name, cls:F.cls, template:null, snap:null}});
+}
+function makeFort(S, u, spec){
+  const P = FORTS[u.d.fort], g = P.gun, full = S.set.gunnery === 'full';
+  u.G = Object.assign({}, u.G, {cal:g.cal, label:g.label, year:g.year, nation:'DE'}); u.sh = {cal:g.cal, mm:g.mm, kg:g.kg, mv:g.mv, i:g.i, year:g.year, label:g.label}; u.tab = rangeTable(u.sh, g.elev);
+  u.s = Object.assign({}, u.s, {freeboard:P.z, aaRating:0}); u.L = P.L; u.B = P.B; u.hdg = u.ordC = 0; u.v = u.ordV = u.vmax0 = 0; u.secGuns = 0; u.torp = null; u.radarRange = 0; u.radarRanging = false; u.planes = {n:0, P:u.planes.P, state:'none', t:0, x:0, y:0, catTurret:-1};
+  u.ai = u.discretion = false; u.foreignGun = u.foreignRadar = false; u.gl = {load:P.load, lo:-10, hi:90, rate:5};
+  u.turrets = P.guns.map((q, i) => ({i, f:0.5, sf:0, dir:1, side:0, arc:'fort', n:1, xl:q.y, zl:q.x, gz:q.z, mid:full ? q.mid : P.arc.mid, half:full ? q.half : P.arc.half, face:q.mid === 291 ? 2 : q.mid, ok:'ok', jamT:0, slowT:0, train:n180(full ? q.mid : 0), elev:0, load:0, ap:P.rounds, he:0, cross:false, hits:0}));
+  u.fort = {key:u.d.fort, z:P.z, open:spec.open || 0, cond:1, post:full, postHit:false, near:0, pit:0, wall:0, said:0};
+  if (S.set.gunnery === 'full') u.fort.lost = spotterPlan(S);
+}
+// The spotters ashore and in the air, on Full: times when contact is lost, settled at the start from the battle's seed
+function spotterPlan(S){ const rnd = rng32(S.seed ^ 0x3c6ef372), out = []; for (let t = 600 + 900 * rnd(); t < S.end; ){ const d = 180 + 300 * rnd(); out.push([t, t + d]); t += d + 900 + 1200 * rnd(); } return out; }
+const spotterUp = (S, f) => !f.fort.lost || !f.fort.lost.some(([a, b]) => S.t >= a && S.t < b);
+const bearsOn = (t, brg) => Math.abs(n180(brg - t.mid)) <= t.half;
+// Guns left on Captain's Log, where the battery has one bar
+const gunsUp = f => f.turrets.filter(t => t.ok !== 'out').length;
+const fortState = f => f.fort.simple ? 1 - f.fort.cond : f.turrets.reduce((s, t) => s + (t.ok === 'out' ? 1 : t.ok === 'jam' ? 0.5 : t.slowT > 0 ? 0.15 : 0), 0) / f.turrets.length;
+// Range as the guns feel it: a target above the sea is met earlier on the shell's way down, so she must be laid for a little more
+const upRange = (tab, r, z) => { const f = atRange(tab, r); return f ? r + z / Math.max(Math.tan(f.fall * Math.PI / 180), 0.05) : r; };
+// What a ship and a battery know of each other. The battery's place is on every chart, so ships may always fire at it; they see where their
+// shells fall only by its flashes, or through spotters ashore and in the air.
+function shoreSeen(S, a, b){
+  const r = distOf(a, b);
+  if (b.fort) return {vis:r < S.vis[a.side] && S.t - b.firedT < 45 && !smokeBlocks(S, a, b), rad:false, onRadar:false, plane:spotterUp(S, b), known:true, r, rain:false, cut:1};
+  return r < visRange(S, a, b) && !smokeBlocks(S, a, b) && !landHides(S, a, b) ? {vis:true, rad:false, onRadar:false, plane:false, r, rain:false, cut:1} : null;
+}
+// The gun house a ship fires at: the player's choice, or her captain's, who leaves one that has been silenced for one that still fires
+function aimAt(S, u, T){
+  const F = u.fcm, K = T.fort; if (F.aimSet !== undefined && F.aimSet >= 0){ if (F.aimSet === 4) return {i:4, x:T.x + FORTS[K.key].post.x, y:T.y + FORTS[K.key].post.y, z:50}; const t = T.turrets[F.aimSet]; if (t && t.ok !== 'out') return {i:t.i, x:T.x + t.zl, y:T.y + t.xl, z:t.gz}; }
+  let t = T.turrets[F.aim ?? -1]; if (!t || t.ok === 'out' || t.ok === 'jam' && t.jamT > 120 && T.turrets.some(q => q.ok === 'ok')){
+    const l = T.turrets.filter(q => q.ok === 'ok'), p = l.length ? l : T.turrets.filter(q => q.ok !== 'out'); if (!p.length) return null; const was = F.aim; t = p[u.idx % p.length]; F.aim = t.i; if (was !== undefined) F.q *= 0.9; }
+  return {i:t.i, x:T.x + t.zl, y:T.y + t.xl, z:t.gz};
+}
+// The shell a ship with two kinds aboard fires now, and its own range table
+function useShell(u){ const q = u.two && u.two[u.shell]; if (q){ u.sh = q.sh; u.tab = q.tab; } }
+function fireShore(S, u, T, ready, r, fd, half){
+  const F = u.fcm, set = S.set, A = aimAt(S, u, T); if (!A) return; const sid = ++S.salvoN, hr = brgOf(u, A) * Math.PI / 180, disp = gunDisp(u), sea = u.wx ? u.wx.err : 0;
+  const mR0 = 0.01 + 0.06 * Math.pow(1 - F.q, 1.5), mD0 = 0.0008 + 0.006 * Math.pow(1 - F.q, 1.5), dw = windDrift(S, u, T, r, fd, hr); let gR = gauss(S) * r * (sea ? Math.hypot(mR0, sea) : mR0), gD = gauss(S) * r * (sea ? Math.hypot(mD0, sea * 0.1) : mD0); if (dw){ gR += dw[0]; gD += dw[1]; }
+  let n = 0;
+  for (const t of ready){
+    const two = set.supply === 'full', ng = half ? Math.ceil(t.n / 2) : t.n; let type = u.shell; if (two && (type === 'AP' ? t.ap : t.he) <= 0){ if (u.two) continue; type = type === 'AP' ? 'HE' : 'AP'; }
+    for (let g = 0; g < ng; g++){
+      if (set.supply !== 'off'){ const k = two && type === 'HE' ? 'he' : 'ap'; if (t[k] <= 0) break; t[k]--; }
+      const eR = gR + gauss(S) * r * disp, eD = gD + gauss(S) * r * disp * 0.3, [fx, fy] = toWorld(u, t.xl, t.zl);
+      S.shells.push({from:u.id, tgt:T.id, x0:fx, y0:fy, x1:A.x + Math.sin(hr) * eR + Math.cos(hr) * eD, y1:A.y + Math.cos(hr) * eR - Math.sin(hr) * eD, z1:A.z, ax:A.x, ay:A.y, aim:A.i, t0:S.t, tof:fd.tof, apex:fd.apex, fall:fd.fall, v:fd.v, sh:u.sh, type, hit:null, sid, main:true, r}); n++;
+    }
+    t.load = u.gl.load / u.crewK / (1 - u.dmg.fires.length * 0.02) * (half ? 0.6 : 1) * (u.wx && t.arc === 'fwd' && !t.sf ? 1 + u.wx.wet : 1); t.firing = S.t; S.fx.push({k:'fire', id:u.id, t:t.i});
+  }
+  if (!n) return; F.inAir++; F.salvo = sid; F.lastFire = S.t; u.firedT = S.t; u.st.fired += n; S.salvos = S.salvos || {}; S.salvos[sid] = {from:u.id, tgt:T.id, n, landed:0, hits:0, over:0, short:0, main:true};
+}
+// A shell comes down round the battery. It is followed to the ground, and tested against each gun house on its way
+function shoreImpact(S, sh, T, u, sv, done){
+  const K = T.fort, dx = sh.x1 - sh.x0, dy = sh.y1 - sh.y0, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, ft = Math.max(Math.tan(sh.fall * Math.PI / 180), 0.03), at = s => [sh.x1 + ux * s, sh.y1 + uy * s, sh.z1 - s * ft], k = Math.cbrt(sh.sh.kg / 590), big = sh.sh.kg > 100, res = []; let house = null, pit = false;
+  for (const t of T.turrets){ const hx = T.x + t.zl, hy = T.y + t.xl, s1 = (sh.z1 - t.gz) / ft, s0 = s1 - WALL_H / ft, m = t.face * Math.PI / 180; // from the height of the walls down to the ground
+    const loc = s => { const [x, y] = at(s), ex = x - hx, ey = y - hy; return [ex * Math.sin(m) + ey * Math.cos(m), ex * Math.cos(m) - ey * Math.sin(m)]; }, [a0, b0] = loc(s0), [a1, b1] = loc(s1); let lo = 0, hi = 1;
+    for (const [p, q] of [[a0, a1], [b0, b1]]){ const d = q - p; if (Math.abs(d) < 1e-9){ if (Math.abs(p) > HOUSE) lo = 2; continue; } const e = (-HOUSE - p) / d, f = (HOUSE - p) / d; lo = Math.max(lo, Math.min(e, f)); hi = Math.min(hi, Math.max(e, f)); }
+    if (lo > hi) continue; house = t; const off = Math.abs(n180(brgOf({x:hx, y:hy}, {x:sh.x0, y:sh.y0}) - t.face)); // no wall stands across the gun's own arc; from the side the walls catch most shells
+    pit = Math.hypot(a1, b1) < PIT_R && S.rnd() > clamp((off - 15) / 45, 0, 1); break; }
+  // the ground, where nothing was in the way
+  let s = (sh.z1 - S.land.height(...at(0).slice(0, 2))) / ft; for (let i = 0; i < 6; i++){ const [x, y] = at(s); s += ((sh.z1 - s * ft) - S.land.height(x, y)) / ft * 0.7; } let [gx, gy] = at(house ? 0 : s); if (house){ gx = T.x + house.zl; gy = T.y + house.xl; }
+  if (sv){ sv.landed++; if (house) sv.hits++; else if (dx * (sh.x1 - sh.ax) + dy * (sh.y1 - sh.ay) > 0) sv.over++; else sv.short++; }
+  if (K.simple) shoreSimple(S, sh, T, u, k);
+  else if (house){ const t = house, name = `gun ${t.i + 1}`; u.st.hits++; T.st.recv++; t.hits++;
+    if (t.ok === 'out') res.push('already wrecked');
+    else if (pit && (big || S.rnd() < 0.08)){ K.pit++; t.ok = 'out'; t.outT = S.t; t.by = u.id; u.st.pen++; res.push(`${name} destroyed`); }
+    else { K.wall++; const HE = sh.type === 'HE'; if (big && S.rnd() < (HE ? 0.05 : 0.12)){ t.ok = 'out'; t.outT = S.t; t.by = u.id; u.st.pen++; res.push(`${name} wrecked for good`); } else { t.ok = 'jam'; t.jamT = Math.max(t.jamT, (300 + 900 * S.rnd()) * (big ? HE ? 1.2 : 0.85 : pit ? 0.2 : 0.05)); res.push(`${name} silenced`); } }
+    S.hits.push({t:S.t, from:u.id, to:T.id, gun:sh.sh.label, cal:sh.sh.cal, main:true, type:sh.type, loc:pit ? 'open gun pit' : 'concrete', pen:pit, over:false, ricochet:false, armor:0, eff:0, P:0, range:Math.round(sh.r), shore:true, res}); logE(S, u, `${u.name} hits Gun ${t.i + 1} of ${T.name}: ${pit ? 'into the open pit' : 'on the concrete'} (${res.join(', ')})`, 'hit'); }
+  else { for (const t of T.turrets){ if (t.ok === 'out' || Math.hypot(T.x + t.zl - gx, T.y + t.xl - gy) > 60 * k) continue; K.near++; t.slowT = Math.max(t.slowT, 60 + 120 * S.rnd()); if (big && t.ok === 'ok' && Math.hypot(T.x + t.zl - gx, T.y + t.xl - gy) < 25 * k){ t.ok = 'jam'; t.jamT = 60 + 60 * S.rnd(); } }
+    if (K.post && !K.postHit && big && Math.hypot(T.x + FORTS[K.key].post.x - gx, T.y + FORTS[K.key].post.y - gy) < 9){ K.postHit = true; u.st.hits++; T.st.recv++; if (sv) sv.hits++; S.hits.push({t:S.t, from:u.id, to:T.id, gun:sh.sh.label, cal:sh.sh.cal, main:true, type:sh.type, loc:'fire control post', pen:true, over:false, ricochet:false, armor:0, eff:0, P:0, range:Math.round(sh.r), shore:true, res:['the guns aim worse from now on']}); logE(S, u, `${u.name} hits the battery's fire control post. All its guns aim worse from now on`, 'hit'); } }
+  const dry = house || S.land.dist(gx, gy) < 0; S.fx.push(dry ? {k:'land', x:gx, y:gy, z:house ? house.gz : S.land.height(gx, gy), kg:sh.sh.kg, id:T.id, gun:house ? house.i : -1, pit} : {k:'splash', x:gx, y:gy, kg:sh.sh.kg, main:sh.main});
+  if (!T.dmg.out && !gunsUp(T)){ T.dmg.out = true; logE(S, T, `${T.name} is silenced for good: no gun is left`, 'end'); }
+  if (sv && sv.landed >= sv.n){ delete S.salvos[sh.sid]; if (done) done.push(sv); else spotSalvo(S, sv); }
+}
+// Captain's Log: one bar for the whole battery. A quarter of the bar is a gun
+function shoreSimple(S, sh, T, u, k){
+  const K = T.fort, p = clamp(0.016 * (u.acc / 80) * k * k * Math.pow(Math.max(0.1, 1 - sh.r / 30000), 1.2) * 2, 0, 0.1); if (S.rnd() >= p) return;
+  u.st.hits++; T.st.recv++; K.cond = Math.max(0, K.cond - (0.04 + 0.08 * S.rnd()) * k); logE(S, u, `${u.name} hits ${T.name}: ${Math.round(K.cond * 100)}% left`, 'hit');
+  S.hits.push({t:S.t, from:u.id, to:T.id, gun:sh.sh.label, cal:sh.sh.cal, main:true, type:sh.type, loc:'battery', pen:true, over:false, ricochet:false, armor:0, eff:0, P:0, range:Math.round(sh.r), shore:true, res:[`${Math.round(K.cond * 100)}% left`]});
+  const n = Math.ceil(K.cond * 4 - 1e-9); for (const t of T.turrets.slice().reverse()) if (gunsUp(T) > n && t.ok !== 'out'){ t.ok = 'out'; t.outT = S.t; t.by = u.id; logE(S, u, `Gun ${t.i + 1} of ${T.name} falls silent`, 'hit'); }
+}
+// The battery's own work: repairs, a target, laying, firing in salvos and correcting by the fall of shot
+function fortTick(S, u, dt){
+  const F = u.fcm, K = u.fort, P = FORTS[K.key]; if (u.dmg.out) return;
+  for (const t of u.turrets){ if (t.slowT > 0) t.slowT -= dt; if (t.jamT > 0){ t.jamT -= dt; if (t.jamT <= 0 && t.ok === 'jam'){ t.ok = 'ok'; t.load = Math.max(t.load, 15); logE(S, u, `Gun ${t.i + 1} of ${u.name} is firing again`); } } if (t.load > 0) t.load -= dt * (t.slowT > 0 ? 0.35 : 1); }
+  const can = e => u.turrets.some(t => t.ok !== 'out' && bearsOn(t, brgOf(u, e)));
+  if ((u.aiT -= dt) <= 0){ u.aiT = 10; let best = null, bs = 0; // the big ships that fire at it draw its fire; let them fall silent or hide, and it turns on the others
+    for (const e of S.ships){ if (e.side === u.side || !fighting(e) || !knows(u, e) || !can(e)) continue; const r = distOf(u, e); if (r > 21000) continue; const sc = (clsOf(e) === 0 ? S.t - (e.firedT ?? -999) < 420 ? 3 : 1.1 : 1.3) * (1.6 - r / 20000) * (e.id === F.tgt ? 1.4 : 1) * (e.idx === 0 ? 1.12 : 1); if (sc > bs){ bs = sc; best = e; } }
+    if ((best ? best.id : -1) !== F.tgt){ F.tgt = best ? best.id : -1; F.q = 0.05; F.straddled = false; F.onTarget = false; F.miss = 99; if (best && S.t >= K.open && K.said !== best.id){ K.said = best.id; logE(S, u, `${u.name} shifts its fire to ${best.name}`); } } }
+  const T = F.tgt >= 0 ? S.ships[F.tgt] : null, on = T && alive(T) && knows(u, T), b = T ? brgOf(u, T) : 0, r = T ? distOf(u, T) : 0, fd = on ? atRange(u.tab, r) : null;
+  if (on){ F.q *= Math.exp(-dt * (0.15 * Math.max(0, Math.abs(T.turn) - 0.1) * 0.7 + 0.35 * Math.abs(T.accel))); }
+  for (const t of u.turrets){ if (t.ok === 'out') continue; const w = T && bearsOn(t, b) ? n180(b) : n180(t.mid); let d = n180(w - t.train); t.train = n180(t.train + clamp(d, -2 * dt, 2 * dt)); t.elev += clamp((fd ? fd.elev : 5) - t.elev, -3 * dt, 3 * dt); }
+  if (!on || !fd || S.t < K.open) return;
+  const armed = u.turrets.filter(t => t.ok === 'ok' && bearsOn(t, b) && (S.set.supply === 'off' || t.ap > 0)), ready = armed.filter(t => t.load <= 0 && Math.abs(n180(n180(b) - t.train)) < 1.5); if (!ready.length) return;
+  if (S.t - (F.lastFire ?? -999) < P.gap || S.set.gunnery !== 'simple' && !F.onTarget && F.inAir > 0) return;
+  if (ready.length < armed.filter(t => !(t.slowT > 0)).length && (F.wait = (F.wait || 0) + dt) < 6) return; F.wait = 0;
+  const h = T.hdg * Math.PI / 180, px = T.x + T.v * Math.sin(h) * fd.tof, py = T.y + T.v * Math.cos(h) * fd.tof, hr = brgOf(u, {x:px, y:py}) * Math.PI / 180, sid = ++S.salvoN, simple = S.set.gunnery === 'simple', q = 1 - F.q;
+  const gR = gauss(S) * r * (0.01 + 0.06 * Math.pow(q, 1.5)), gD = gauss(S) * r * (0.0015 + 0.006 * Math.pow(q, 1.5)), p = 0.02 * Math.pow(Math.max(0, 1 - r / 26600), 1.1) * Math.pow(T.L / 190, 0.5) * (clsOf(T) === 3 ? 0.6 : 1) * 0.55; let n = 0;
+  for (const t of ready){ if (S.set.supply !== 'off') t.ap--; const eR = gR + gauss(S) * r * P.disp[0], eD = gD + gauss(S) * r * P.disp[1], hit = simple && S.rnd() < p ? {pre:true} : null, m = hit ? 0 : simple ? Math.sign(eR || 1) * 120 : 0;
+    S.shells.push({from:u.id, tgt:T.id, x0:u.x + t.zl, y0:u.y + t.xl, z0:t.gz, x1:px + (hit ? 0 : Math.sin(hr) * (eR + m) + Math.cos(hr) * eD), y1:py + (hit ? 0 : Math.cos(hr) * (eR + m) - Math.sin(hr) * eD), t0:S.t, tof:fd.tof, apex:fd.apex, fall:fd.fall, v:fd.v, sh:u.sh, type:'AP', hit, dud:!simple && S.rnd() < P.dud, sid, main:true, r}); n++; t.load = P.load + 4; t.firing = S.t; S.fx.push({k:'fire', id:u.id, t:t.i}); }
+  F.inAir++; F.salvo = sid; F.lastFire = S.t; if (u.st.fired === 0) logE(S, u, `${u.name} opens fire on ${T.name}`, 'bad'); u.firedT = S.t; u.st.fired += n; T.shotAt = (T.shotAt || 0) + n; S.salvos = S.salvos || {}; S.salvos[sid] = {from:u.id, tgt:T.id, n, landed:0, hits:0, over:0, short:0, main:true};
+}
+const fortCap = (S, u) => { const T = S.ships[u.fcm.tgt], r = T ? distOf(u, T) : 0; return FORTS[u.fort.key].cap * (u.fort.postHit ? 0.5 : 1) * clamp(1.15 - Math.max(0, r - 14000) / 14000, 0.4, 1); }; // good to about 14 km, worse beyond
+// A shell that does not go off still makes a hole
+function dudHit(S, T, u, sh, H){
+  u.st.hits++; T.st.recv++; T.duds = (T.duds || 0) + 1; const D = T.dmg, low = H.loc === 'under' || H.loc === 'belt' || H.loc === 'ends', in_ = penNormal(sh.sh, sh.v) > H.armor, res = ['did not explode']; D.hp[H.f < 0.33 ? 0 : H.f > 0.67 ? 2 : 1] -= 0.02;
+  if (low && in_){ D.holes.push({rate:sh.sh.cal * sh.sh.cal * 0.12, comp:clamp(Math.floor((0.5 + H.xl / T.L) * 10), 0, 9), sd:H.zl >= 0 ? 's' : 'p'}); res.push('leaks'); }
+  S.hits.push({t:S.t, from:u.id, to:T.id, gun:sh.sh.label, cal:sh.sh.cal, main:true, type:sh.type, loc:LOC_NAME[H.loc] || H.loc, pen:false, over:false, ricochet:false, armor:Math.round(H.armor), eff:Math.round(H.armor), P:Math.round(penNormal(sh.sh, sh.v)), range:Math.round(sh.r), dud:true, res});
+  logE(S, u, `${u.name} hits ${T.name}: ${LOC_NAME[H.loc] || H.loc}. The shell does not explode`); noteMark(S, T, sh, H, 0, false); S.fx.push({k:'splash', x:sh.x1, y:sh.y1, kg:sh.sh.kg * 0.3, main:true});
+}
+// ---- captains off a hostile coast ----
+// Battleships keep a range from which they hit and are hard to hit, working back and forth where the battery can just follow them, so that
+// it goes on firing at them. They weave when it has their range. Hurt, they open the distance behind smoke. Destroyers keep between them and
+// the shore, upwind, and lay the smoke.
+function shoreCaptain(S, u){
+  const T = S.fort, r = distOf(u, T), b = brgOf(T, u), dmg = shipState(u), hot = S.t - (u.straddleT ?? -999) < 150, hurt = S.t - (u.hurtT ?? -999) < 600;
+  if (u.small){
+    if (dmg > 0.5 && !u.brokeOff){ u.brokeOff = true; u.smoke = true; logE(S, u, `${u.name} turns away, badly damaged`, 'bad'); } if (u.brokeOff){ u.ordC = n360(b); u.ordV = r > 26000 ? 5 : u.vmax / KN; return; }
+    const need = S.ships.some(x => x.side === u.side && clsOf(x) === 0 && fighting(x) && (S.t - (x.hurtT ?? -999) < 420 || shipState(x) > 0.3)) || dmg > 0.15 && hot; if (need !== u.smoke){ u.smoke = need; logE(S, u, `${u.name} ${need ? 'makes smoke' : 'stops making smoke'}`); }
+    keepStation(S, u); return; }
+  if (dmg > 0.6 || u.brokeOff && dmg > 0.35){ if (!u.brokeOff){ u.brokeOff = true; logE(S, u, `${u.name} turns away, badly damaged`, 'bad'); } u.smoke = true; u.ordC = n360(b); u.ordV = u.vmax / KN; return; }
+  u.brokeOff = false; const pref = Math.min(u.tab.max - 1500, 15000 + (u.idx % 2) * 1200 + dmg * 6000 + (hurt ? 2200 : 0)), off = n180(b); u.leg ??= -1; if (off < 4) u.leg = 1; else if (off > 32) u.leg = -1;
+  const err = clamp((r - pref) / 2500, -1, 1), base = u.leg < 0 ? b - 90 - 40 * err : b + 90 + 40 * err, weave = hot ? 30 * Math.sign(Math.sin(S.t / 60 + u.id)) : 0;
+  u.ordC = n360(base + weave); u.ordV = Math.min(u.vmax / KN, S.t < T.fort.open ? 5 : hot || hurt ? 15 : 10); if (u.smoke && !hurt) u.smoke = false;
+}
+// ---- the mission ----
+// Keep the battery busy, bring the big ships home. S.goal counts, from the time the battery may open fire, the share of the guns that are silent
+// or firing at a battleship; the rest are free to fire at the destroyers.
+function goalTick(S, dt){
+  const T = S.fort, G = S.goal || (S.goal = {t:0, busy:0, quiet:0}); if (S.t < T.fort.open) return; const t = S.ships[T.fcm.tgt], big = t && clsOf(t) === 0 && S.t - T.firedT < 180 ? 1 : 0; let q = 0, m = 0;
+  for (const g of T.turrets){ if (g.ok !== 'ok' || S.set.supply !== 'off' && g.ap <= 0) m++; else q += big; } G.t += dt; G.busy += dt * (q + m) / T.turrets.length; G.quiet += dt * m / T.turrets.length;
+}
+const GOAL = {busy:0.8, full:0.95}; // share of the time that wins, and that earns every point: game values. With no orders from the player, captains reach 80% in about five battles of six
+function goalScore(S){
+  const G = S.goal || {t:0, busy:0}, T = S.fort, own = S.ships.filter(u => u.side !== T.side), big = own.filter(u => clsOf(u) === 0), dd = own.filter(u => clsOf(u) > 0), up = big.every(fighting), span = Math.max(1, S.end - T.fort.open), share = G.busy / span; // time after leaving early counts as free
+  const out = T.turrets.filter(t => t.ok === 'out').length, hits = dd.reduce((a, u) => a + Math.min(3, u.st.recv), 0), lost = dd.filter(u => !fighting(u)).length;
+  const parts = [['Battery kept busy', Math.round(70 * clamp(share / GOAL.full, 0, 1))], ['Guns destroyed', out * 10], ['Hits on destroyers', -4 * hits], ['Destroyers lost', -10 * lost], ['Battleships lost', -40 * big.filter(u => !fighting(u)).length]];
+  return {share, out, up, won:up && share >= GOAL.busy, parts, score:clamp(parts.reduce((a, p) => a + p[1], 0), 0, 100)};
+}
+function shoreEnd(S){
+  const T = S.fort, big = S.ships.filter(u => u.side !== T.side && clsOf(u) === 0), left = big.filter(fighting); let why = '';
+  if (!left.length) why = 'No battleship is left in action'; else if (T.dmg.out) why = `${T.name} is out of action`; else if (S.t >= S.end) why = 'Cease fire: the group leaves for Portland'; else if (S.t > 600 && left.every(u => distOf(u, T) > 25000)) why = 'The group has left the battery'; if (!why) return;
+  if (T.dmg.out && S.goal){ const rest = Math.max(0, S.end - S.t); S.goal.t += rest; S.goal.busy += rest; } // a battery out for good stays busy to the end
+  S.over = true; const g = goalScore(S); finish(S, `${why}. ${g.won ? 'Mission carried out' : !g.up ? 'Mission failed: a battleship was lost' : 'Mission failed: the battery was left free too long'}, ${g.score} of 100 points`);
+}
+
 // ---- end of battle ----
 function checkEnd(S){
   if (S.over) return;
+  if (S.fort) return shoreEnd(S);
   // battleships and heavy cruisers decide the battle; a side that never had any is judged on the ships it brought
   const heavy = side => S.ships.some(u => u.side === side && clsOf(u) <= 1), only = side => S.ships.every(u => u.side !== side || u.target), counts = u => (!u.target || only(u.side)) && (clsOf(u) <= 1 || !heavy(u.side));
   const clear = u => { const en = S.ships.filter(x => x.side !== u.side && fighting(x) && counts(x)); if (!en.length) return false; const near = Math.min(...en.map(x => distOf(u, x))), reach = Math.max(...en.map(x => x.tab.max)); 
@@ -1452,8 +1672,8 @@ function simStep(S){
   const dt = SIM_DT;
   eventTick(S); weatherTick(S); rainTick(S, dt);
   if (S.tick % 2 === 0) updateDetection(S);
-  for (const u of S.ships){ if (!alive(u)) continue; aiTick(S, u, dt); steer(S, u); move(S, u, dt); updatePlanes(S, u, dt); }
-  for (const u of S.ships){ if (!alive(u)) continue; aimAndFire(S, u, dt); secondaries(S, u, dt); damageTick(S, u, dt); }
+  for (const u of S.ships){ if (!alive(u) || u.fort) continue; aiTick(S, u, dt); steer(S, u); if (S.land) wallGuard(S, u); move(S, u, dt); updatePlanes(S, u, dt); }
+  for (const u of S.ships){ if (!alive(u)) continue; if (u.fort){ fortTick(S, u, dt); continue; } aimAndFire(S, u, dt); secondaries(S, u, dt); damageTick(S, u, dt); }
   // shells landing this step
   const land = [], keep = [];
   for (const sh of S.shells) (S.t + dt >= sh.t0 + sh.tof ? land : keep).push(sh);
@@ -1463,8 +1683,8 @@ function simStep(S){
   const done = S.set.rules >= 2 ? [] : null;
   for (const sh of land) impact(S, sh, done);
   if (done) for (const sv of done) spotSalvo(S, sv);
-  if (S.set.torpedoes !== 'off'){ if (S.tick % 4 === 0) for (const u of S.ships) if (u.torp) torpAI(S, u); torpTick(S, dt); }
-  smokeTick(S, dt);
+  if (S.set.torpedoes !== 'off'){ if (S.tick % 4 === 0 && !S.fort) for (const u of S.ships) if (u.torp) torpAI(S, u); torpTick(S, dt); }
+  smokeTick(S, dt); if (S.fort) goalTick(S, dt);
   for (const u of S.ships) if (u.target) mend(u);
   S.t += dt; S.tick++;
   for (const u of S.ships) if (u.sunk && !u.gone && S.t - u.sinkStart > u.sinkDur + 20) u.gone = true;
@@ -1481,7 +1701,7 @@ function replayBattle(rec, ticks){
 const replayRecord = S => ({v:1, sc:S.scSrc || S.sc, set:S.set, seed:S.seed, orders:S.orders, ticks:S.tick});
 // Order-independent fingerprint of the state, for determinism checks
 function simHash(S){ let h = 2166136261; const add = x => { const s = typeof x === 'number' ? x.toFixed(4) : String(x); for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } };
-  add(S.t); S.ships.forEach(u => { add(u.x); add(u.y); add(u.hdg); add(u.v); add(u.dmg.flood); add(u.dmg.hp.join()); add(u.st.fired); add(u.st.hits); add(u.sinking); }); if (S.torpN){ add(S.torpN); S.torps.forEach(q => { add(q.x); add(q.y); }); } if (S.squalls) S.squalls.forEach(p => { add(p.x); add(p.y); add(p.r); }); if (S.wx){ add(S.vis.A); add(S.wind); add(S.windV); add(S.seaF); add(S.dark); } add(S.hits.length); return (h >>> 0).toString(16); }
+  add(S.t); S.ships.forEach(u => { add(u.x); add(u.y); add(u.hdg); add(u.v); add(u.dmg.flood); add(u.dmg.hp.join()); add(u.st.fired); add(u.st.hits); add(u.sinking); }); if (S.torpN){ add(S.torpN); S.torps.forEach(q => { add(q.x); add(q.y); }); } if (S.squalls) S.squalls.forEach(p => { add(p.x); add(p.y); add(p.r); }); if (S.wx){ add(S.vis.A); add(S.wind); add(S.windV); add(S.seaF); add(S.dark); } if (S.fort){ S.fort.turrets.forEach(t => { add(t.ok); add(t.jamT); add(t.ap); }); add(S.fort.fort.cond); add(S.goal ? S.goal.busy : 0); } add(S.hits.length); return (h >>> 0).toString(16); }
 
 // ---------- Battle: scenario ships and historical scenarios ----------
 // Provisional stand-ins: ships the historical scenarios need that are not yet sourced templates. Their figures are
@@ -1537,11 +1757,21 @@ const SCENARIOS = [
    vis:{A:5500, B:5500}, sides:{A:{name:'U.S. Navy', nation:'US'}, B:{name:'Imperial Japanese Navy', nation:'JP'}},
    build(){ const sd = tplShip('southdakota', '1942'); const [sx, sy] = polar(235, 4600), [wx, wy] = polar(188, 7680);
      const kir = tplShip('kirishima', '1942');
-     return {A:[...line([tplShip('washington', '1942')], wx, wy, 290, 26, 'W', 800), ...line([sd], sx, sy, 292, 26, 'SD', 800)], B:line([kir], 0, 0, 130, 18, 'K', 800, () => ({apShare:0.23}))}; }}
+     return {A:[...line([tplShip('washington', '1942')], wx, wy, 290, 26, 'W', 800), ...line([sd], sx, sy, 292, 26, 'SD', 800)], B:line([kir], 0, 0, 130, 18, 'K', 800, () => ({apShare:0.23}))}; }},
+  {id:'cherbourg', name:'Cherbourg: Texas and Arkansas against Battery Hamburg', date:'25 June 1944', start:'12:25', light:'noon', sea:0, wind:135, windV:4.1, limit:155 * 60, apShare:0.25, coast:'cherbourg', play:['A'], // wind: Quincy's log; share of armor-piercing shells: not found, an estimate
+
+   blurb:'Keep the four 24 cm guns of Battery Hamburg busy until 15:00, so that they leave the smaller ships alone, and bring both old battleships home. Close and steady, you shoot better, and so do they. Turning, smoke and distance keep you alive. Destroying a gun is a bonus.',
+   omitted:'The five minesweepers and the mines are not in this battle yet, nor are the smaller batteries near by. Fletcher-class destroyers stand in for the Sumner-class Barton, O\'Brien and Laffey and the Gleaves-class Hobson and Plunkett. No track chart was found, so the starting places are worked out from ranges and bearings. Who put the first gun out of action is disputed: most accounts say Texas, some a destroyer.',
+   vis:{A:25000, B:25000}, sides:{A:{name:'Bombardment Group 2', nation:'US'}, B:{name:'Battery Hamburg', nation:'DE'}},
+   build(){ const S14 = {AP:['14-inch AP Mark 16', 680.4, 792, 1.110], HE:['14-inch HC Mark 19', 578, 834, 1.095]}, S12 = {AP:['12-inch AP Mark 15', 394.6, 884, 1.240], HE:['12-inch HC Mark 16', 335.7, 914, 1.140]}; // weight, speed and drag fitted to the Navy's range tables
+     const [ax, ay] = [10064, 13520], dd = (name, at, on, div) => line([smallShip('us_fletcher', name)], ax + at[0] + (on === 'USS Texas' ? 900 : 0), ay + at[1] + (on === 'USS Texas' ? 700 : 0), 270, 5, div, 400, () => ({pace:100, rounds:40, station:{on, at}}));
+     return {A:[...line([tplShip('texas', '1944', 'USS Texas')], ax + 900, ay + 700, 270, 5, 'TX', 800, () => ({shells:S14, rounds:30, pace:175})), ...line([tplShip('arkansas', '1944', 'USS Arkansas')], ax, ay, 270, 5, 'AR', 800, () => ({shells:S12, rounds:15, pace:880})),
+                 ...dd('USS Barton', [-1900, -1300], 'USS Arkansas', 'D1'), ...dd('USS O\'Brien', [-300, -1900], 'USS Texas', 'D2'), ...dd('USS Laffey', [-2600, -300], 'USS Arkansas', 'D3'), ...dd('USS Hobson', [1300, -1500], 'USS Texas', 'D4'), ...dd('USS Plunkett', [1500, -500], 'USS Texas', 'D5')],
+             B:line([fortShip('hamburg')], 0, 0, 0, 0, 'BH', 0, () => ({open:240}))}; }}
 ];
 function scenarioSpec(id, playerSide){
   const S0 = SCENARIOS.find(s => s.id === id), b = S0.build();
-  return {id, name:S0.name, date:S0.date, start:S0.start, light:S0.light, sea:S0.sea, wind:S0.wind, windV:S0.windV, limit:S0.limit, vis:clone(S0.vis), pace:S0.pace ? clone(S0.pace) : undefined, apShare:S0.apShare, events:clone(S0.events || []),
+  return {id, name:S0.name, date:S0.date, start:S0.start, light:S0.light, sea:S0.sea, wind:S0.wind, windV:S0.windV, limit:S0.limit, vis:clone(S0.vis), pace:S0.pace ? clone(S0.pace) : undefined, apShare:S0.apShare, coast:S0.coast ? coastOf(S0.coast) : undefined, events:clone(S0.events || []),
     player:playerSide || 'A', sides:{A:Object.assign({}, S0.sides.A, {ships:b.A}), B:Object.assign({}, S0.sides.B, {ships:b.B})}};
 }
 // Custom battle: two lines at a set range and bearing
@@ -3590,5 +3820,5 @@ function wireBattle(){
     const sp = {'1':1, '2':2, '3':5, '4':10, '5':30}[e.key]; if (sp){ BT.speed = sp; BT.paused = false; updateBattlePanel(true); } });
 }
 
-return {TW, TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
+return {MAPS, FORTS, landOf, goalScore, fortShip, TW, TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
 };
