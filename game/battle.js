@@ -150,7 +150,7 @@ const SIM_DT = 0.5, KN = 0.5144;
 //  16: battles off a coast: land, a depth line, shore batteries, 1944 shells and a mission (claude/shore-bombardment-and-mines.md). Without a coast nothing changes
 //  18: aircraft attack ships with torpedoes and bombs, and ships shoot back and dodge (claude/air-attack.md). 17 is kept for mines. Without a raid nothing changes
 //  19: the rebuilt Fusō and Yamashiro stand more torpedoes (claude/yamashiro-torpedo-toughness.md). 17 is kept for mines
-const RULES = 19, R_FUSO = 19, R_AIR = 18, R_COAST = 16, R_TORP = 15, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
+const RULES = 20, R_AIR2 = 20, R_FUSO = 19, R_AIR = 18, R_COAST = 16, R_TORP = 15, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
 const recordSet = rec => Object.assign({rules:1}, rec.set);
 const LEVELS = {
   simple:  {label:"Captain's Log", gunnery:'simple', damage:'simple', aircraft:'simple', supply:'off', crew:'off', foreign:'off', screens:'on', torpedoes:'on', raids:'on', weather:'simple'},
@@ -306,7 +306,26 @@ const SMALL = {
     d:{year:1944, buildYear:1943, nation:'US', hull:{L:114.8, B:12.0, T:4.0, F:3.0, cb:0.5, build:'light', bulge:0, sheer:3.0}, mach:{boiler:'oil_hp', engine:'turb_hp', shp:60000, shafts:2, fuel:490},
       main:{gun:'sm_us538', n:1, elev:45, rounds:100, turrets:[tur(0.125,0,1), tur(0.185,1,1), tur(0.655,1,-1), tur(0.775,1,-1), tur(0.85,0,-1)]}, armor:{scheme:'inc', belt:13, beltH:2, upper:0, deck:13, turret:6, barbette:0, ct:0},
       fc:{level:'fc3', rf:5}, radar:['sg', 'mk4'], deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:2, gap:14, bridgeF:0.25, foreF:0.29, funnelF:0.40, mainF:0.62, boats:2, lights:2}, look:{camo:'ms22', deck:'blue'}},
-    torp:{type:'us_mk15', n:10, salvo:5}, look:{bow:4, tiers:[[0.255,11,7,3.0],[0.25,8,6,6.2],[0.245,5,5,8.6],[0.62,22,5,2.9],[0.72,18,5,2.9]], funnels:[[0.37,1.5,9.5,1.4],[0.49,1.5,9,1.4]], masts:[[0.31,24]], tubes:[[0.43,5,0],[0.555,5,0]]}}
+    torp:{type:'us_mk15', n:10, salvo:5}, look:{bow:4, tiers:[[0.255,11,7,3.0],[0.25,8,6,6.2],[0.245,5,5,8.6],[0.62,22,5,2.9],[0.72,18,5,2.9]], funnels:[[0.37,1.5,9.5,1.4],[0.49,1.5,9,1.4]], masts:[[0.31,24]], tubes:[[0.43,5,0],[0.555,5,0]]}},
+  // Yamato's escort of April 1945. Sizes, power, speed and armor: navypedia.org (jap_cr_agano, jap_dd_kagero, jap_dd_akitsuki); norm, GM, hp, rof and aa are game values, and places along the hull are estimates
+  jp_agano:{cls:2, label:'Agano class (light cruiser, 1945)', std:6652, norm:7590, kn:35, GM:1.1, hp:3.6, rof:6, gap:10, aa:16, fa:0.15, fb:0.83,
+    gun:{cal:6, kg:45.4, mv:850, year:1912, nation:'JP', label:'15.2 cm/50 Type 41'}, sec:{v:'sm_jp80', nation:'JP', label:'8 cm/60 Type 98 twin', year:1938, cal:3, kind:'twin', aa:3, count:2},
+    d:{year:1945, buildYear:1943, nation:'JP', hull:{L:174.5, B:15.2, T:5.6, F:4.6, cb:0.5, build:'light', bulge:0, sheer:2.6}, mach:{boiler:'oil', engine:'turb_g', shp:100000, shafts:4, fuel:1405},
+      main:{gun:'sm_jp15', n:2, elev:55, rounds:150, turrets:[tur(0.165,0,1), tur(0.235,1,1), tur(0.80,0,-1)]}, armor:{scheme:'inc', belt:60, beltH:3.6, upper:0, deck:20, turret:19, barbette:25, ct:0},
+      fc:{level:'fc2', rf:6}, radar:['jp21', 'jp22', 'jp13'], deck:{fore:'pole', main:'pole', bridge:'b1927', funnels:1, gap:12, bridgeF:0.325, foreF:0.36, funnelF:0.455, mainF:0.62, boats:4, lights:3}, look:{camo:'jp_kure', deck:'steel'}},
+    torp:{type:'jp_93', n:8, salvo:4}, look:{col:[0.37,0.39,0.4], bow:6, twin:[6.8,5.4,2.4,7,0.95], tiers:[[0.325,15,8,3.2],[0.325,10,7,8.4],[0.325,6,5.5,13.4],[0.44,24,7,2.6],[0.69,16,6,2.6]], funnels:[[0.455,3.1,12.5,1.5]], masts:[[0.36,30],[0.62,26]], mounts:[[0.40,6.2]], tubes:[[0.54,4,0],[0.595,4,0]]}},
+  jp_kagero:{cls:3, label:'Kagerō class (destroyer, 1945)', std:2033, norm:2490, kn:35, GM:0.95, hp:0.8, rof:7, gap:9, aa:9, fa:0.3, fb:0.7,
+    gun:{cal:5, kg:23, mv:910, year:1928, nation:'JP', label:'12.7 cm/50 3rd Year'},
+    d:{year:1945, buildYear:1940, nation:'JP', hull:{L:118.5, B:10.8, T:3.76, F:3.1, cb:0.5, build:'light', bulge:0, sheer:1.6}, mach:{boiler:'oil', engine:'turb_dd', shp:52000, shafts:2, fuel:500},
+      main:{gun:'sm_jp127', n:2, elev:55, rounds:180, turrets:[tur(0.15,0,1), tur(0.86,0,-1)]}, armor:{scheme:'inc', belt:0, beltH:1, upper:0, deck:0, turret:3, barbette:0, ct:0},
+      fc:{level:'fc2', rf:3}, radar:['jp22', 'jp13'], deck:{fore:'pole', main:'pole', bridge:'b1927', funnels:2, gap:14, bridgeF:0.245, foreF:0.29, funnelF:0.40, mainF:0.63, boats:2, lights:1}, look:{camo:'jp_kure', deck:'steel'}},
+    torp:{type:'jp_93', n:8, salvo:4}, look:{col:[0.37,0.39,0.4], bow:4, fcl:[0.275,2.3], twin:[5,3.9,2.5,5.6,0.45], tiers:[[0.245,8,6.4,3.4],[0.245,6,5.4,7.2],[0.62,14,4.6,2.6],[0.765,7,4.6,2.4]], funnels:[[0.355,1.7,8.2,1.4],[0.485,1.3,8,1.4]], masts:[[0.29,20],[0.63,15]], tubes:[[0.42,4,0],[0.555,4,0]]}},
+  jp_akizuki:{cls:3, label:'Akizuki class (antiaircraft destroyer, 1945)', std:2701, norm:3470, kn:33, GM:1.05, hp:1, rof:15, gap:8, aa:20, fa:0.3, fb:0.7,
+    gun:{cal:3.94, kg:13, mv:1000, year:1938, nation:'JP', label:'10 cm/65 Type 98'},
+    d:{year:1945, buildYear:1943, nation:'JP', hull:{L:134.2, B:11.6, T:4.15, F:3.2, cb:0.52, build:'light', bulge:0, sheer:1.7}, mach:{boiler:'oil', engine:'turb_dd', shp:52000, shafts:2, fuel:1097},
+      main:{gun:'sm_jp100', n:2, elev:90, rounds:300, turrets:[tur(0.14,0,1), tur(0.20,1,1), tur(0.785,1,-1), tur(0.85,0,-1)]}, armor:{scheme:'inc', belt:0, beltH:1, upper:0, deck:0, turret:3, barbette:0, ct:0},
+      fc:{level:'fc2', rf:4.5}, radar:['jp22', 'jp13'], deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:1, gap:12, bridgeF:0.275, foreF:0.32, funnelF:0.42, mainF:0.62, boats:2, lights:1}, look:{camo:'jp_kure', deck:'steel'}},
+    torp:{type:'jp_93', n:4, salvo:4}, look:{col:[0.37,0.39,0.4], bow:4, fcl:[0.31,2.3], twin:[5.2,3.7,2.5,6,0.4], tiers:[[0.275,9,6.8,3.4],[0.275,6.5,5.6,7.6],[0.41,18,5,2.4],[0.70,14,5,2.6]], funnels:[[0.415,2.3,8.6,1.6]], masts:[[0.325,22],[0.62,16]], tubes:[[0.53,4,0]]}}
 };
 // Torpedoes: settings as [knots, range in m], fastest first; kg of explosive; ok = share that run and explode properly.
 // Settings are from published tables (claude/screens-research.md); ok values are game values, not measured rates.
@@ -324,6 +343,7 @@ const TORPS = {
   uk_245:{label:'24.5-inch Mk I', set:[[35, 13716], [30, 18288]], kg:337, ok:0.85},
   de_c06:{label:'45 cm C/06 D', set:[[34.5, 1500], [27, 5000]], kg:123, ok:0.9},
   de_h8:{label:'60 cm H8', set:[[36, 6000], [30, 14000]], kg:210, ok:0.9},
+  jp_93:{label:'61 cm Type 93', set:[[48, 20000], [40, 32000], [36, 40000]], kg:490, ok:0.75}, // ok is a game value
   jp_43:{label:'53 cm Type 43', set:[[27, 8000]], kg:130, ok:0.85},
   it_450:{label:'45 cm (estimated)', set:[[38, 2000], [27, 6000]], kg:110, ok:0.85, est:true},
   fr_450:{label:'45 cm Mle 1909 (estimated)', set:[[34, 2000], [28, 5000]], kg:110, ok:0.85, est:true}
@@ -735,7 +755,7 @@ const PLANE_AT10 = {'texas 1944d':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'te
 // From rules 11: read off her model after the detail pass of 23 Dec 2026, two planes on the port catapult and one on the starboard one
 const PLANE_AT11 = {'southdakota 1942':['quarter', [[-90.4, -8.8], [-78.1, -12.1], [-91.2, 8.5]]]};
 // From rules 14: read off the models when the ships were built, 24 Dec 2026
-const PLANE_AT14 = {'newyork 1939':['turret', [{t:2, x:4.3}, {t:2, x:-6.2}]], 'newyork 1945':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'newyork 1946':['turret', [{t:2, x:0}, [-13.8, -9], [-13.8, 9]]], 'gspee 1939':['amid', [[-12.0, 0]]], 'scheer 1936':['amid', [[-11.1, 0]]], 'scheer 1941':['amid', [[-12.0, 0]]], 'deutschland 1942':['amid', [[15.6, 0]]],
+const PLANE_AT14 = {'texas 1941':['turret', [{t:2, x:-5.7}, {t:2, x:4.1}]], 'newyork 1939':['turret', [{t:2, x:4.3}, {t:2, x:-6.2}]], 'newyork 1945':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'newyork 1946':['turret', [{t:2, x:0}, [-13.8, -9], [-13.8, 9]]], 'gspee 1939':['amid', [[-12.0, 0]]], 'scheer 1936':['amid', [[-11.1, 0]]], 'scheer 1941':['amid', [[-12.0, 0]]], 'deutschland 1942':['amid', [[15.6, 0]]],
   'nagato 1936':['amid', [[-47.0, -6.0]]], 'nagato 1944':['amid', [[-47.0, -6.0]]], 'pennsylvania 1931':['quarter', [[-78.8, 0], {t:2, x:3.8}]],
   'nevada 1941':['quarter', [[-66.9, 0], {t:2, x:-2.2}, {t:2, x:7.4}]], 'nevada 1944':['quarter', [[-66.9, 0], [-77.8, 0]]], 'colorado 1944':['quarter', [[-74.9, -5.8]]],
   'northcarolina 1941':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]], 'northcarolina 1945':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]]};
@@ -1419,10 +1439,29 @@ const AIRCRAFT = {
   // bombers: alt is cruising and release height, gap the distance between planes in formation, err the usual miss (m) along and across at regular skill
   val:{kind:'dive', label:'D3A', full:'Aichi D3A, dive bombing', nation:'JP', kn:[130, 150], turn:5, run0:2400, alt:[3500, 450], gap:60, err:[47, 47], span:14.4, load:'jp250'},
   sbd:{kind:'dive', label:'Dauntless', full:'Douglas Dauntless, dive bombing', nation:'US', kn:[125, 145], turn:5, run0:2400, alt:[3700, 500], gap:60, err:[47, 47], span:12.7, load:'us1000'},
-  nellb:{kind:'level', label:'G3M', full:'Mitsubishi G3M, level bombing', nation:'JP', kn:[145, 145], turn:3, run0:5600, alt:[3050, 3050], gap:36, err:[85, 75], frail:1.7, span:25, load:'jp500'}
+  nellb:{kind:'level', label:'G3M', full:'Mitsubishi G3M, level bombing', nation:'JP', kn:[145, 145], turn:3, run0:5600, alt:[3050, 3050], gap:36, err:[85, 75], frail:1.7, span:25, load:'jp500'},
+  helldiver:{kind:'dive', label:'Helldiver', full:'Curtiss Helldiver, 1945', nation:'US', kn:[140, 165], turn:5, run0:2400, alt:[3700, 450], gap:60, err:[47, 47], span:15.2, load:'us1000'},
+  // fighters that strafe: they come first and fast, and rake the open gun mounts so that the others get through
+  hellcat:{kind:'strafe', label:'Hellcat', full:'Grumman Hellcat, strafing', nation:'US', kn:[170, 260], turn:7, run0:5000, alt:[2500, 60], gap:50, span:13.1},
+  corsair:{kind:'strafe', label:'Corsair', full:'Vought Corsair, strafing', nation:'US', kn:[175, 270], turn:7, run0:5000, alt:[2500, 60], gap:50, span:12.5},
+  // fighters with a bomb each, in a shallow dive. Aiming error: a game value
+  hellcatb:{kind:'dive', label:'Hellcat', full:'Grumman Hellcat with a bomb', nation:'US', kn:[170, 200], turn:7, run0:2400, alt:[3000, 400], gap:50, err:[50, 50], span:13.1, load:'us500'},
+  corsairb:{kind:'dive', label:'Corsair', full:'Vought Corsair with a bomb', nation:'US', kn:[175, 210], turn:7, run0:2400, alt:[3000, 400], gap:50, err:[50, 50], span:12.5, load:'us500'}
 };
+// Rules 20: a bomb is big for a small ship. Chance that a 1,000 lb hit sinks a destroyer, that it cripples her (or a cruiser), and that one bursting close alongside does. Game values, after
+// Yamato's escort: near misses took Isokaze's engines and one of Hamakaze's shafts, two hits Kasumi's steering, one 500 lb bomb Suzutsuki's bow (NHHC H-Gram 044-3, combinedfleet.com)
+const BOMB_SMALL = {sink:[0, 0, 0.04, 0.3], hit:[0, 0, 0.35, 0.75], near:[0, 0, 0.1, 0.5]};
+function bombWound(S, q, T, W, near){
+  const c = clsOf(T); if (S.set.rules < R_AIR2 || c < 2 || !alive(T) || T.sinking) return; const D = T.dmg, k = Math.sqrt(W.kg / 454), r = [S.rnd(), S.rnd(), S.rnd()];
+  if (!near && r[0] < BOMB_SMALL.sink[c] * k){ startSinking(S, T, 'bombed', 120 + r[1] * 600); return; }
+  if (r[1] >= (near ? BOMB_SMALL.near[c] * near : BOMB_SMALL.hit[c]) * k) return;
+  if (r[2] < 0.3 && D.rudder === 'ok'){ D.rudder = 'jam'; D.rudJam = (r[0] - 0.5) * 40; jamRudder(S, T, 'air'); logE(S, T, `${T.name}'s steering is wrecked`, T.side === S.player ? 'bad' : ''); }
+  else { D.engine = c === 3 ? Math.min(D.engine, 0.1 + 0.25 * r[0]) : D.engine * (0.4 + 0.4 * r[0]); logE(S, T, `${T.name} is slowed: her engine rooms are ${near ? 'flooding' : 'hit'}`, T.side === S.player ? 'bad' : ''); }
+}
+// Strafing: each plane that gets there keeps this share of the gunners down, by size of ship (battleship to destroyer). It wears off in STRAFE_T seconds or so; a little is lost for good. Game values
+const STRAFE = [0.05, 0.08, 0.1, 0.14], STRAFE_T = 180, strafed = (S, u) => u.strafe ? u.strafe.k * Math.exp((u.strafe.t - S.t) / STRAFE_T) : 0;
 // Bombs. pen: deck steel (mm) one goes through at the game's usual measure. Weights are the real ones; pen, and mm for the size of the hole, are game values
-const BOMBS = {jp250:{label:'250 kg bomb', kg:250, mm:300, pen:50, type:'HE'}, jp500:{label:'500 kg armor-piercing bomb', kg:500, mm:360, pen:95, type:'AP'}, us1000:{label:'1,000 lb bomb', kg:454, mm:460, pen:60, type:'HE'}};
+const BOMBS = {jp250:{label:'250 kg bomb', kg:250, mm:300, pen:50, type:'HE'}, jp500:{label:'500 kg armor-piercing bomb', kg:500, mm:360, pen:95, type:'AP'}, us1000:{label:'1,000 lb bomb', kg:454, mm:460, pen:60, type:'HE'}, us500:{label:'500 lb bomb', kg:227, mm:360, pen:45, type:'HE'}, us1000ap:{label:'1,000 lb armor-piercing bomb', kg:454, mm:330, pen:125, type:'AP'}};
 const DIVE_V = 110, CLOUD_MIN = {dive:900, level:700}; // m/s downward; lowest cloud base (m) under which each kind can still attack
 const AIR_RUDDER = 0.6; // chance that a hit right aft jams the rudder: these torpedoes run shallow. Game value
 const AIR_AWAY = 125; // a captain left to himself turns away unless that means turning more than this (degrees). Most captains preferred away; it bares the rudders
@@ -1446,7 +1485,7 @@ function aaBelts(u){
 function aaPower(S, u){
   if (!fighting(u) || u.target) return 0; const D = u.dmg; let k = (u.aaK || 1) * u.sec.ok * u.crewK * (1 - Math.min(0.5, D.fires.length * 0.05));
   if (Math.abs(D.list) > 10) k *= 0.6; if (D.power > 0 && S.set.damage === 'full') k *= 0.5; if (Math.abs(u.turn) > 0.35) k *= 0.8;
-  if (S.night) k *= u.radarRanging && u.radarOK ? 0.75 : 0.4; if (u.d.nation === 'JP') k *= 0.5; // poor directors: a game value
+  if (S.night) k *= u.radarRanging && u.radarOK ? 0.75 : 0.4; if (u.d.nation === 'JP') k *= 0.5; /* poor directors: a game value */ if (u.strafe) k *= 1 - Math.min(0.7, strafed(S, u));
   if (u.wx) k *= 1 - 0.35 * Math.min(1, u.wx.err / 0.05); return k;
 }
 function makeRaids(S, sc){
@@ -1481,7 +1520,7 @@ function airReport(S, f, by){
 }
 // Does her captain dodge by himself? On the player's side only until the player takes the helm
 const airAuto = (S, u) => u.side !== S.player || !!leaderOf(S, u).discretion;
-function flightGone(S, f){ f.state = 'gone'; const q = S.raids[f.rd]; q.back += liveIn(f).length; if (!S.flights.some(o => o.rd === f.rd && o.state !== 'gone')){ const u = S.ships.find(x => x.side !== f.side && alive(x)); if (q.said) logE(S, u, `The last ${q.T.label} ${q.back ? 'turn for home' : 'is down'}. ${many(q.sent, 'plane')} came, ${q.down} shot down, ${q.bomb ? many(q.st.bombs, 'bomb') : many(q.st.torpFired, 'torpedo').replace('torpedos', 'torpedoes')} dropped, ${many(q.st.torpHits + q.st.bombHits, 'hit')}`, 'end'); } }
+function flightGone(S, f){ f.state = 'gone'; const q = S.raids[f.rd]; q.back += liveIn(f).length; if (!S.flights.some(o => o.rd === f.rd && o.state !== 'gone')){ const u = S.ships.find(x => x.side !== f.side && alive(x)); if (q.said) logE(S, u, `The last ${q.T.label} ${q.back ? 'turn for home' : 'is down'}. ${many(q.sent, 'plane')} came, ${q.down} shot down${q.T.kind === 'strafe' ? '' : ', ' + (q.bomb ? many(q.st.bombs, 'bomb') : many(q.st.torpFired, 'torpedo').replace('torpedos', 'torpedoes')) + ' dropped, ' + many(q.st.torpHits + q.st.bombHits, 'hit')}`, 'end'); } }
 function dropTorp(S, f, p, T){
   const q = S.raids[f.rd], W = f.T.W, [x, y] = planeAt(f, p), sea = S.set.weather === 'off' ? 0 : seaIdx(S); p.arm = false; q.st.torpFired++; f.drops = (f.drops || 0) + 1; f.dropR = (f.dropR || 0) + distOf({x, y}, T);
   if (f.atk < 0){ f.atk = S.attacks.length; S.attacks.push({id:f.atk, div:'air', side:f.side, t:S.t, seen:false, seenT:S.t + 4 + 8 * S.rnd(), air:true}); }
@@ -1503,9 +1542,13 @@ function flightTick(S, f, dt){
     want = pass < 90 && d * Math.sin(pass * Math.PI / 180) < run0 * 0.8 && dp > 0.7 * d ? n360(brgOf(f, T) + (off >= 0 ? -1 : 1) * (d > run0 ? Math.asin(run0 * 0.95 / d) * 180 / Math.PI : 95)) : to;
     if ((dp < 900 || Math.abs(off) < 14 && d < run0 * 1.08 || f.age > 900 && d < run0 * 1.4) && !rainHides(S, f, T)){ if (A.kind && S.sc.cloud && S.sc.cloud < CLOUD_MIN[A.kind]){ f.state = 'out'; f.hid = true; f.age = 0; return; } // the cloud hides her: they go home
       f.state = 'run'; f.age = 0; if (A.kind) startRun(S, f); for (const p of f.planes) p.dr = A.drop * f.k * clamp(1 + 0.22 * gauss(S), 0.6, 1.6);
-      if (f.seen) logE(S, T, `${many(liveIn(f).length, A.label)} ${A.kind === 'dive' ? 'tip over to dive on' : A.kind ? 'start their bombing run on' : liveIn(f).length === 1 ? 'runs in on' : 'run in on'} ${T.name} from ${sideWord(T, f)}`, T.side === S.player ? 'bad' : ''); }
+      if (f.seen) logE(S, T, `${many(liveIn(f).length, A.label)} ${A.kind === 'dive' ? 'tip over to dive on' : A.kind === 'strafe' ? 'come down to strafe' : A.kind ? 'start their bombing run on' : liveIn(f).length === 1 ? 'runs in on' : 'run in on'} ${T.name} from ${sideWord(T, f)}`, T.side === S.player ? 'bad' : ''); }
     else if (f.age > 1500) f.state = 'out';
   } else if (f.state === 'run' && A.kind === 'dive'){ if (diveTick(S, f, T, dt)) return; f.state = 'out'; f.age = 0; saidBombs(S, f, T);
+  } else if (f.state === 'run' && A.kind === 'strafe'){
+    want = d > 300 ? brgOf(f, T) : f.h; v = A.kn[1]; z = Math.max(A.alt[1], Math.min(f.z, d * 0.33));
+    if (d < 700 && !f.shot){ f.shot = true; const n = armedIn(f).length, c = clsOf(T), k = STRAFE[c] * n * (f.k > 1 ? 0.7 : 1); T.strafe = {k:Math.min(0.7, strafed(S, T) + k), t:S.t}; T.sec.ok = Math.max(0, T.sec.ok - k * 0.08); T.underFire = S.t; S.raids[f.rd].st.strafed = (S.raids[f.rd].st.strafed || 0) + n; for (const p of f.planes) p.arm = false; }
+    if (f.shot && d > 400 && Math.abs(n180(brgOf(f, T) - f.h)) > 90 || f.age > 150){ for (const p of f.planes) p.arm = false; f.state = 'out'; f.age = 0; }
   } else if (f.state === 'run' && A.kind){
     // straight and level to the point from which the bombs will fall where she is going
     const tof = Math.sqrt(2 * f.z / 9.81), hr = T.hdg * Math.PI / 180, Q = {x:T.x + T.v * Math.sin(hr) * tof, y:T.y + T.v * Math.cos(hr) * tof}, R = f.v * tof, dq = distOf(f, Q); want = dq > R + 400 ? brgOf(f, Q) : f.h; v = A.kn[1];
@@ -1527,14 +1570,14 @@ function flightTick(S, f, dt){
   if (!f.seen && S.tick % 4 === 0){ const by = airSeen(S, f); if (by) airReport(S, f, by); }
 }
 // ---- bombs (step 2) ----
-function startRun(S, f){ for (const p of f.planes) if (!p.down && S.rnd() < 0.03 + 0.2 * Math.min(1, f.pres)){ p.arm = false; p.quit = true; } if (f.T.kind === 'dive') for (const p of f.planes){ const [x, y] = planeAt(f, p); p.x = x; p.y = y; p.z = f.z; p.h = f.h; } f.vz = clamp((f.z - f.T.alt[1]) / (f.T.run0 / 85), 20, DIVE_V); }
+function startRun(S, f){ for (const p of f.planes) if (!p.down && S.rnd() < 0.03 + 0.2 * Math.min(1, f.pres)){ p.arm = false; p.quit = true; } if (f.T.kind === 'dive') for (const p of f.planes){ const [x, y] = planeAt(f, p); p.x = x; p.y = y; p.z = f.z; p.h = f.h; } f.vz = S.set.rules >= R_AIR2 ? clamp((f.z - f.T.alt[1]) / (f.T.run0 / 68), 8, DIVE_V) : clamp((f.z - f.T.alt[1]) / (f.T.run0 / 85), 20, DIVE_V); /* rules 20: from low cloud they glide in more slowly, so that they reach her */ }
 // One after another they dive steeply, each following her until he lets go; then he pulls out low over the sea. True while any is still diving
 function diveTick(S, f, T, dt){
   const A = f.T, hr = T.hdg * Math.PI / 180, vx = T.v * Math.sin(hr), vy = T.v * Math.cos(hr), tf = A.alt[1] / 150; f.p = {x:f.x, y:f.y, z:f.z, h:f.h}; let busy = false, n = 0, sx = 0, sy = 0, sz = 0;
   f.planes.forEach((p, j) => { if (p.down) return; p.p = {x:p.x, y:p.y, z:p.z, h:p.h}; const wait = f.age < j * 3;
     if (wait || p.off){ const a = p.h * Math.PI / 180, v = p.off ? 92 : 45; p.x += Math.sin(a) * v * dt; p.y += Math.cos(a) * v * dt; if (p.off) p.z += clamp(60 - p.z, -45 * dt, 8 * dt); else busy = true; }
     else { busy = true; const tr = Math.max(dt, (p.z - A.alt[1]) / f.vz), gx = T.x + vx * (tr + tf) - p.x, gy = T.y + vy * (tr + tf) - p.y, g = Math.hypot(gx, gy) || 1, v = Math.min(95, Math.max(0, g - 45 * tf) / tr); p.h = g > 30 ? n360(Math.atan2(gx, gy) * 180 / Math.PI) : p.h; p.x += gx / g * v * dt; p.y += gy / g * v * dt; p.z -= f.vz * dt;
-      if (p.z <= A.alt[1]){ p.off = true; if (p.arm){ p.arm = false; const e = f.k * (1.6 - 0.6 * f.vz / DIVE_V) * (1 + 0.6 * Math.min(1, f.pres) + (p.hurt ? 0.3 : 0)) * (S.smoke.length && smokeBlocks(S, f, T) ? 1.5 : 1), slip = 16 * Math.abs(T.turn), far = Math.min(1, 80 * tf / g); dropBomb(S, f, p.x, p.y, p.z, p.x + gx * far + gauss(S) * Math.hypot(A.err[0] * e, slip), p.y + gy * far + gauss(S) * Math.hypot(A.err[1] * e, slip), tf); } } }
+      if (p.z <= A.alt[1]){ p.off = true; if (p.arm){ p.arm = false; const e = f.k * (1.6 - 0.6 * f.vz / DIVE_V) * (1 + 0.6 * Math.min(1, f.pres) + (p.hurt ? 0.3 : 0)) * (S.smoke.length && smokeBlocks(S, f, T) ? 1.5 : 1), slip = 16 * Math.abs(T.turn) * (S.set.rules >= R_AIR2 && clsOf(T) >= 2 ? 0.4 : 1), far = Math.min(1, 80 * tf / g); dropBomb(S, f, p.x, p.y, p.z, p.x + gx * far + gauss(S) * Math.hypot(A.err[0] * e, slip), p.y + gy * far + gauss(S) * Math.hypot(A.err[1] * e, slip), tf); } } }
     n++; sx += p.x; sy += p.y; sz += p.z; });
   if (!n) return false; f.x = sx / n; f.y = sy / n; f.z = sz / n; const l = liveIn(f)[0]; f.h = l.h; return busy && f.age < 120;
 }
@@ -1555,10 +1598,10 @@ function bombLand(S, b){
     if (p){ const sh = {sh:{label:W.label, kg:W.kg, mm:W.mm, cal:W.mm / 25.4}, bomb:W, main:false, type:W.type, v:b.dive ? 150 : 220, fall:b.dive ? 70 : 78, x0:b.x0, y0:b.y0, x1:b.x, y1:b.y, r:Math.hypot(b.x - b.x0, b.y - b.y0, b.z0)};
       const H = locate(S, sh, T, {top:true, xl, zl, h:p.top, kind:p.kind, t:p.t}); q.st.bombHits++; T.st.bombs = (T.st.bombs || 0) + 1; T.underFire = S.t; const e = applyHit(S, T, q, sh, H); T.sec.ok = Math.max(0, T.sec.ok - 0.07 * W.kg / 454);
       for (let i = S.fx.length - 1; i >= 0; i--) if (S.fx[i].k === 'hit'){ S.fx[i].main = true; break; }
-      logE(S, q, `A ${W.label} hits ${T.name}${e ? `: ${e.loc}, ${e.pen ? 'goes through' : 'bursts on the outside'}${e.res.length ? ' (' + e.res.join(', ') + ')' : ''}` : ''}`, 'boom'); return; }
+      logE(S, q, `A ${W.label} hits ${T.name}${e ? `: ${e.loc}, ${e.pen ? 'goes through' : 'bursts on the outside'}${e.res.length ? ' (' + e.res.join(', ') + ')' : ''}` : ''}`, 'boom'); bombWound(S, q, T, W, 0); return; }
     const d = Math.max(Math.abs(xl) - T.L / 2, Math.abs(zl) - T.B / 2); if (d < nd){ nd = Math.max(0, d); near = [T, xl, zl]; } }
   S.fx.push({k:'splash', x:b.x, y:b.y, kg:W.kg * 3, main:true}); if (!near) return; const [T, xl, zl] = near, k = (1 - nd / 25) * W.kg / 454; T.underFire = S.t; // close alongside: splinters among the gun crews, and strained plates
-  T.sec.ok = Math.max(0, T.sec.ok - 0.03 * k); if (S.set.damage !== 'simple') T.dmg.holes.push({rate:(clsOf(T) >= 2 ? 40 : 14) * k, comp:clamp(Math.floor((0.5 + xl / T.L) * 10), 0, 9), sd:zl >= 0 ? 's' : 'p'});
+  T.sec.ok = Math.max(0, T.sec.ok - 0.03 * k); if (S.set.damage !== 'simple') T.dmg.holes.push({rate:(clsOf(T) >= 2 ? 40 : 14) * k, comp:clamp(Math.floor((0.5 + xl / T.L) * 10), 0, 9), sd:zl >= 0 ? 's' : 'p'}); bombWound(S, q, T, W, 1 - nd / 25);
 }
 function airGuns(S, dt){
   for (const f of S.flights) f.pres = 0;
@@ -1578,7 +1621,7 @@ function airSteer(S, u){
   const mode = u.airOrd || (airAuto(S, u) ? 'captain' : ''); if (!mode || mode === 'hold' || u.sinking || u.dmg.out || u.target){ u.airDodge = null; return false; }
   let th = null, best = 1e9, key = -1, bombs = false;
   for (const q of S.torps){ if (q.air === undefined || q.side === u.side || !S.attacks[q.atk].seen) continue; const r = Math.hypot(q.x - u.x, q.y - u.y); if (r > 2500 || (u.x - q.x) * Math.sin(q.h) + (u.y - q.y) * Math.cos(q.h) < -u.L * 0.6) continue; if (r * 0.4 < best){ best = r * 0.4; th = q.h * 180 / Math.PI; key = 1000 + q.atk; } }
-  for (const f of S.flights){ if (f.state !== 'run' || f.side === u.side || !f.seen || !armedIn(f).length) continue; const r = distOf(f, u); if (f.tgt !== u.id && r > 2000 || r > (f.T.kind ? 4500 : mode === 'captain' ? f.T.kn[1] * 18.75 : 5000)) continue; if (r < best){ best = r; th = brgOf(f, u); key = f.id; bombs = !!f.T.kind; } }
+  for (const f of S.flights){ if (f.state !== 'run' || f.side === u.side || !f.seen || !armedIn(f).length || f.T.kind === 'strafe') continue; const r = distOf(f, u); if (f.tgt !== u.id && r > 2000 || r > (f.T.kind ? 4500 : mode === 'captain' ? f.T.kn[1] * 18.75 : 5000)) continue; if (r < best){ best = r; th = brgOf(f, u); key = f.id; bombs = !!f.T.kind; } }
   if (th === null && S.bombs.some(b => Math.hypot(b.x - u.x, b.y - u.y) < 500 && S.raids[b.rd].side !== u.side)){ th = u.hdg; key = 1e6; bombs = true; }
   if (th === null){ if (u.airDodge){ if (S.t - u.airDodge.t < 6) return true; u.ordC = u.airDodge.c0; u.ordV = u.airDodge.v0; u.airDodge = null; u.aiT = 0; } return false; }
   const D = u.airDodge || (u.airDodge = {c0:u.ordC, v0:u.ordV, key:-1, s:0}); D.t = S.t; const off = n180(th - u.hdg);
@@ -1589,10 +1632,19 @@ function airSteer(S, u){
 const airDone = S => S.flights.every(f => f.state === 'gone') && !S.bombs.length && !S.torps.some(q => q.air !== undefined);
 const airSoon = S => S.flights.some(f => f.state === 'in' || f.state === 'run' || f.state === 'wait' && f.t - S.t < 600) || S.torps.some(q => q.air !== undefined);
 function airEnd(S){ // battles against aircraft alone
-  const l = S.ships.filter(alive), up = l.filter(u => !u.sinking), done = airDone(S); if (done && S.airOver === undefined) S.airOver = S.t;
+  const l = S.ships.filter(alive), up = l.filter(u => !u.sinking), done = airDone(S); if (done && S.airOver === undefined) S.airOver = S.t; if (S.sc.goal && S.sc.goal.last) return lastStand(S, l, done);
   if (l.length && !(done && S.t - S.airOver > 180 && !(S.sc.goal && up.some(u => u.dmg.rudder === 'jam' && u.dmg.rudT > 0))) && S.t < S.end) return; // a jammed rudder: the battle waits to see whether it can be freed
   const hits = S.raids.reduce((a, q) => a + q.st.torpHits, 0), G = S.sc.goal, u = G && S.ships.find(x => x.name === G.ship), kn = u ? u.vmax / KN : 0, bh = S.raids.reduce((a, q) => a + q.st.bombHits, 0), h = many(hits, 'torpedo hit') + (S.raids.some(q => q.bomb) ? ` and ${many(bh, 'bomb hit')}` : ''); S.over = true;
   finish(S, !up.length ? (S.ships.length > 1 ? 'Every ship is lost to air attack' : `${S.ships[0].name} is sunk by air attack`) : !u ? `The attack is over: ${h}, ${up.length} of ${S.ships.length} ships afloat` : u.sunk || u.sinking ? `${G.ship} is sunk by air attack` : u.dmg.rudder === 'jam' ? `${h}. ${G.jam}` : kn < G.kn ? `${h}. ${G.slow.replace('#', Math.round(kn))}` : `${h}. ${G.free}`);
+}
+// A last stand: nobody expects her to live. It is scored by how long she stays afloat and how many planes are shot down
+const spanText = s => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? many(h, 'hour') + (m % 60 ? ' ' + many(m % 60, 'minute') : '') : many(m, 'minute'); };
+// An escort that can hardly move, or can't steer, will not get home: her own side takes off the crew and sinks her, as with Isokaze and Kasumi
+const getsHome = u => !u.sinking && u.vmax > 8 * KN && u.dmg.rudder === 'ok';
+function lastStand(S, l, done){
+  const G = S.sc.goal, u = S.ships.find(x => x.name === G.ship), gone = !alive(u); if (!gone && !(done && S.t - S.airOver > (u.dmg.holes.length && u.dmg.flood > u.dmg.floodMax * 0.4 ? 1800 : 180) && !u.sinking) && S.t < S.end) return;
+  const n = S.raids.reduce((a, q) => a + q.down, 0), rest = l.filter(x => x !== u && getsHome(x)).length, all = S.ships.length - 1; S.over = true;
+  finish(S, `${gone || u.sinking ? `${G.ship} stayed afloat for ${spanText(S.t)}` : `${G.ship} is still afloat after ${spanText(S.t)}, when the last planes turn for home`}. ${many(n, 'plane')} shot down, ${rest} of ${all} escorts fit to steam home. In the real battle: ${spanText(G.last.min * 60)}, ${many(G.last.planes, 'plane')}, ${G.last.rest} of ${G.last.of} escorts`);
 }
 // Custom battles: split a raid into flights of three to five. From six planes on, a trained leader attacks from both bows at once
 function raidSpec(o){
@@ -1967,6 +2019,23 @@ const PROV = {
 };
 // Repulse as she was late in 1941, built from Hood's plan with her own main figures (Wikipedia, HMS Repulse (1916)). Bulged beam, turret places, fine hull figures
 // and the pom-pom and light gun numbers are estimates. Her triple 4-inch mounts are left out
+// Yamato, 7 April 1945: 119 torpedo planes and 60 dive bombers reached the force in all. Three waves; most of the torpedo planes that went for Yamato came from port
+const AA45 = 2.2; // times the anti-aircraft fire of the Japanese ships, so that about ten planes are lost, as in the real battle
+const RAIDS45 = (F, Y, C) => [
+  {side:'B', type:'corsair', skill:'regular', name:'Bunker Hill, fighters', flights:[F(1, 5, Y, -1, 60, 170), F(1.2, 5, C, 1, 60, 150), F(3, 4, 'Hamakaze', 1, 80, 120)]},
+  {side:'B', type:'helldiver', load:'us1000ap', skill:'veteran', name:'Bennington and Hornet, bombs', flights:[F(1.5, 6, Y, -1, 150, 160), F(2.5, 5, Y, -1, 120, 150), F(4, 5, C, 1, 120, 140, 'elite'), F(5, 5, 'Suzutsuki', -1, 90, 120, 'elite')]},
+  {side:'B', type:'hellcatb', skill:'regular', name:'Hornet and Bennington, fighter-bombers', flights:[F(2, 5, 'Hamakaze', 1, 120, 110, 'elite'), F(6, 5, 'Isokaze', 1, 100, 200, 'elite'), F(7, 4, 'Suzutsuki', -1, 110, 80, 'elite'), F(11, 5, C, -1, 110, 150, 'elite')]},
+  {side:'B', type:'avenger', skill:'regular', name:'Hornet, Bennington and San Jacinto, torpedoes', flights:[F(4, 4, Y, -1, 60, 130, 'green'), F(4.3, 4, Y, -1, 85, 125, 'green'), F(6, 5, C, 1, 70, 200, 'veteran'), F(6.4, 5, C, -1, 70, 120, 'veteran'), F(5, 5, 'Hamakaze', 1, 80, 230, 'elite'), F(5.2, 4, 'Hamakaze', -1, 80, 130, 'elite')]},
+  {side:'B', type:'avenger', skill:'regular', name:'Bunker Hill and Belleau Wood, torpedoes', flights:[F(8, 5, Y, -1, 70, 110, 'green'), F(9, 5, C, 1, 90, 210, 'veteran'), F(13, 4, 'Isokaze', 1, 80, 230, 'veteran'), F(14, 4, 'Suzutsuki', -1, 80, 90)]},
+  {side:'B', type:'hellcat', skill:'regular', name:'Essex and Bataan, fighters', flights:[F(25, 5, Y, -1, 70, 160), F(25.3, 4, 'Fuyuzuki', -1, 80, 140)]},
+  {side:'B', type:'helldiver', skill:'veteran', name:'Essex, bombs', flights:[F(26, 6, Y, -1, 100, 150), F(27, 6, Y, 1, 140, 180)]},
+  {side:'B', type:'corsairb', skill:'regular', name:'Essex, fighter-bombers', flights:[F(29, 5, 'Kasumi', -1, 110, 90, 'elite'), F(34, 5, 'Isokaze', 1, 100, 210, 'elite'), F(36, 4, C, 1, 120, 170, 'elite')]},
+  {side:'B', type:'avenger', skill:'regular', name:'Essex and Bataan, torpedoes', flights:[F(30, 5, C, 1, 80, 210, 'veteran'), F(31, 5, 'Kasumi', -1, 80, 100, 'elite'), F(32, 4, C, -1, 80, 120, 'veteran'), F(46, 5, Y, -1, 65, 130), F(46.3, 5, Y, -1, 90, 120, 'veteran')]},
+  {side:'B', type:'corsair', skill:'regular', name:'Yorktown and Intrepid, fighters', flights:[F(55, 5, Y, -1, 70, 140), F(55.3, 4, Y, 1, 80, 200), F(57, 4, 'Kasumi', -1, 80, 120)]},
+  {side:'B', type:'helldiver', skill:'veteran', name:'Intrepid and Yorktown, bombs', flights:[F(56, 6, Y, -1, 110, 150), F(66, 6, C, 1, 100, 190, 'elite'), F(68, 6, 'Kasumi', -1, 90, 110, 'elite'), F(84, 7, Y, 1, 120, 170)]},
+  {side:'B', type:'hellcatb', skill:'regular', name:'Yorktown and Langley, fighter-bombers', flights:[F(62, 6, 'Kasumi', -1, 100, 100, 'elite'), F(79, 6, 'Isokaze', 1, 110, 200, 'elite')]},
+  {side:'B', type:'avenger', skill:'regular', name:'Intrepid and Langley, torpedoes', flights:[F(57, 5, Y, -1, 60, 130, 'elite'), F(57.3, 5, Y, -1, 85, 120, 'elite'), F(65, 4, Y, -1, 75, 110, 'veteran'), F(70, 5, C, 1, 80, 200, 'veteran')]},
+  {side:'B', type:'avenger', skill:'elite', name:'Yorktown, torpedoes', flights:[F(90, 4, Y, 1, 80, 230), F(98, 5, Y, -1, 80, 120), F(98.3, 4, Y, 1, 95, 220)]}];
 const repulse41 = () => provShip('hood', '1941', {year:1941, buildYear:1916, hull:{L:242, B:27.5, T:9, F:6.2, cb:0.55, bulge:2.4}, mach:{shp:112000}, main:{turrets:[tur(0.2, 0, 1), tur(0.27, 1, 1), tur(0.8, 0, -1)]}, sec:{type:'none', count:0}, torp:0,
   aa:{uk_a4:6, uk_pp8:3, uk_20:6}, armor:{belt:229, upper:152, deck:89, turret:229, barbette:178, ct:254}, radar:['uk284']}, {name:'HMS Repulse', cls:'Renown class'});
 const named = (d, name, extra) => { d.meta = Object.assign({}, d.meta, {name}, extra || {}); return d; };
@@ -2024,6 +2093,13 @@ const SCENARIOS = [
        {side:'B', type:'nell', skill:'green', name:'Genzan Air Group, torpedoes', flights:[F(24, 5, W, -1, 70, 20, 'veteran'), F(24.3, 4, W, -1, 85, 10, 'regular'), F(35, 4, E, 1, 65, 150, 'green'), F(35.3, 4, E, -1, 65, 30, 'green')]},
        {side:'B', type:'betty', skill:'regular', name:'Kanoya Air Group, torpedoes', flights:[F(62, 3, W, 1, 70, 160, 'elite'), F(62.2, 3, W, 1, 85, 170, 'veteran'), F(64, 5, E, 1, 60, 150, 'green'), F(64.2, 5, E, -1, 60, 30, 'regular'), F(66, 5, E, -1, 80, 20, 'green'), F(66.2, 5, E, 1, 80, 170, 'green')]},
        {side:'B', type:'nellb', load:'jp500', skill:'regular', name:'Mihoro Air Group, second bombing', flights:[F(87, 8, W, -1, 10, 60)]}]}; }},
+  {id:'yamato45', name:'Yamato\'s last voyage', date:'7 April 1945', start:'12:32', light:'overcast', sea:2, wind:270, windV:4, limit:150 * 60, cloud:914, play:['A'], // cloud, planes by group and losses: Task Force 58's report of 18 June 1945; wind and ring: interrogation of Cdr Miyamoto, USSBS No. 133; hits and times: NHHC H-Gram 044-3; sea and visibility are estimates
+   air:'240 planes', goal:{ship:'Yamato', last:{min:111, planes:10, rest:4, of:8}},
+   blurb:'You command Yamato, the light cruiser Yahagi and seven destroyers on the way to Okinawa, on a voyage few expected to survive. There are no fighters overhead, and the planes of ten carriers are coming. You cannot win. How long can you keep her afloat? In the real battle 1 hour 51 minutes; more than 4,000 of the men in these ships died, and 12 American airmen.',
+   omitted:'The waves come at about their real times, so use the fast clock between them. Which group went for which ship is partly an estimate. Of 386 planes sent, 240 are here: Hancock\'s never found the force, and about half of the fighters are left out. Some fighters strafe and some carry bombs; their rockets are not counted. An escort that can hardly move, or can\'t steer, counts as lost, as Isokaze and Kasumi were scuttled by their own side. The destroyer Asashimo had fallen behind with engine trouble and was lost alone. Kasumi and Hatsushimo were of older classes and use the Kagerō figures. Yamato\'s main guns fired incendiary shells at the planes, with little effect; here they stay silent. The ships\' anti-aircraft fire is set so that about ten planes are lost, as in the real battle.',
+   vis:{A:20000, B:20000}, sides:{A:{name:'Imperial Japanese Navy', nation:'JP'}, B:{name:'U.S. Navy', nation:'US'}},
+   build(){ const Y = 'Yamato', C = 'Yahagi', F = (min, n, target, sd, ang, brg, skill) => ({t:min * 60, n, target, sd, ang, brg, r:18000, skill}), ring = (key, name, brg, cls) => { const d = smallShip(key, name); if (cls) d.meta.cls = `Kagerō, for ${cls} class`; const [e, n] = polar(brg, 1500), h = 205 * Math.PI / 180, fwd = Math.cos(brg * Math.PI / 180) * 1500, stbd = Math.sin(brg * Math.PI / 180) * 1500; return line([d], fwd * Math.sin(h) + stbd * Math.cos(h), fwd * Math.cos(h) - stbd * Math.sin(h), 205, 24, 'E' + brg, 400, () => ({screen:true, aaK:AA45, station:{on:Y, fwd, stbd}})); };
+     return {B:[], A:[...line([tplShip('yamato', '1945')], 0, 0, 205, 24, 'Y', 800, () => ({aaK:AA45})), ...ring('jp_agano', C, 0), ...ring('jp_kagero', 'Isokaze', 45), ...ring('jp_kagero', 'Hamakaze', 90), ...ring('jp_kagero', 'Yukikaze', 135), ...ring('jp_akizuki', 'Fuyuzuki', 180), ...ring('jp_akizuki', 'Suzutsuki', 225), ...ring('jp_kagero', 'Kasumi', 270, 'Asashio'), ...ring('jp_kagero', 'Hatsushimo', 315, 'Hatsuharu')], raids:RAIDS45(F, Y, C)}; }},
   {id:'surigao', name:'Surigao Strait', date:'25 October 1944', start:'03:52', light:'night', sea:0, wind:120, windV:3.1, limit:45 * 60, apShare:0.25, // West Virginia's action report
   
    blurb:'Six old American battleships, five of them Pearl Harbor veterans, cross the T of Yamashiro at night. Three have the new Mk 8 fire-control radar; Yamashiro is already damaged by torpedoes.',
@@ -2082,7 +2158,7 @@ let GeoClass = null;
 function smallModel(d){
   if (!GeoClass) GeoClass = buildShip(TEMPLATES[0].make(TEMPLATES[0].snaps[0].s), {}).static.constructor;
   const h = d.hull, L = h.L, m = SMALL[d.small], K = m.look, dark = [0.12, 0.13, 0.14], deckC = d.small === 'prinz_eugen' || K.teak ? [0.55, 0.45, 0.32] : [0.25, 0.27, 0.28], red = [0.37, 0.16, 0.14];
-  const paint = (tag, p) => tag === 'hull' && p[1] < -0.3 ? red : [0.6, 0.63, 0.64], G = () => new GeoClass(paint), g = G(), N = 48;
+  const paint = (tag, p) => tag === 'hull' && p[1] < -0.3 ? red : K.col || [0.6, 0.63, 0.64], G = () => new GeoClass(paint), g = G(), N = 48;
   const fcl = K.fcl || [0, 0], dkY = f => deckAt(clamp(f, 0, 1), h) + (f < fcl[0] ? fcl[1] : 0), half = f => Math.max(0.04, halfWAt(clamp(f, 0, 1), h));
   // hull sections from bow (f = 0) to stern: keel, bilge, waterline, deck edge; the bow rakes forward above water
   const sect = (f, top) => { const w = half(f), fine = clamp(Math.min(f / 0.3, (1 - f) / 0.18), 0, 1), rake = Math.pow(clamp(1 - f / 0.12, 0, 1), 1.5), T = h.T * (f > 0.93 ? 1 - (f - 0.93) * 8 : 1);
@@ -2774,14 +2850,15 @@ function planeModel(type){
     wing([-L * 0.46, -L * 0.57, 0, 0.6], [-L * 0.48, -L * 0.56, 4, 0.65], 0.16, up, low); if (fat) fin(-L * 0.42, -L * 0.53, -L * 0.6, -L * 0.585, 0.6, 3.6, up); else for (const s of [1, -1]) g.with(M4.T(0, 0, 3.9 * s), () => fin(-L * 0.46, -L * 0.5, -L * 0.57, -L * 0.57, 0.1, 2.1, up));
     for (const s of [1, -1]){ disc(0.3, 0.98, 9 * s, 1.1, [0.62, 0.07, 0.08], 1); } g.box(-1, r * 1.02, 0, 3, 0.12, r, mud);
   } else {
-    const K = type === 'kate' || type === 'val', k = K ? 1 : 1.13, up = K ? [0.16, 0.25, 0.15] : [0.13, 0.2, 0.3], low = K ? [0.62, 0.64, 0.6] : [0.78, 0.8, 0.8], X = v => v * k, sp = AIRCRAFT[type].span / 2;
+    const K = type === 'kate' || type === 'val', k = K ? 1 : /hellcat|corsair/.test(type) ? 0.95 : 1.13, late = /helldiver|hellcat|corsair/.test(type), gull = type === 'corsair', up = K ? [0.16, 0.25, 0.15] : late ? [0.1, 0.15, 0.25] : [0.13, 0.2, 0.3], low = K ? [0.62, 0.64, 0.6] : late ? up : [0.78, 0.8, 0.8], X = v => v * k, sp = AIRCRAFT[type].span / 2;
     loft(g, [[X(4.5), 0, 0.55, 0.55], [X(4.2), 0, K ? 0.68 : 0.85, K ? 0.68 : 0.95], [X(2), 0, K ? 0.68 : 0.85, K ? 0.75 : 1.15], [X(-1.5), 0.05, 0.6, K ? 0.65 : 1.0], [X(-5.6), 0.25, 0.12, 0.25]], up, low); prop(X(4.75), 0, K ? 1.6 : 1.95);
-    wing([X(2.3), X(-0.6), 0, -0.45], [X(1.4), X(0), sp, 0.15], 0.2, up, low); wing([X(-4.3), X(-5.5), 0, 0.3], [X(-4.6), X(-5.4), K ? 2.4 : 3.1, 0.35], 0.12, up, low); fin(X(-4), X(-5), X(-5.8), X(-5.7), 0.3, K ? 1.9 : 2.7, up);
+    if (gull){ wing([X(2.3), X(-0.5), 0, -0.3], [X(2.2), X(-0.5), 2.2, -1.1], 0.22, up, low); wing([X(2.2), X(-0.5), 2.2, -1.1], [X(1.5), X(0), sp, 0.25], 0.2, up, low); } else wing([X(2.3), X(-0.6), 0, -0.45], [X(1.4), X(0), sp, 0.15], 0.2, up, low); wing([X(-4.3), X(-5.5), 0, 0.3], [X(-4.6), X(-5.4), K ? 2.4 : 3.1, 0.35], 0.12, up, low); fin(X(-4), X(-5), X(-5.8), X(-5.7), 0.3, K ? 1.9 : 2.7, up);
     if (type === 'val') for (const s of [1, -1]) g.with(M4.T(0, 0, 1.75 * s), () => { g.box(X(1.3), -1.5, 0, 1.3, 1.2, 0.35, up, {tx:0.8}); g.tube([X(1.3), -1.6, -0.12], [X(1.3), -1.6, 0.12], 0.4, 0.4, 10, dark); });
     loft(g, [[X(2.1), K ? 0.6 : 0.9, 0.1, 0.05], [X(1.4), K ? 0.75 : 1.05, 0.4, 0.55], [X(-1.8), K ? 0.7 : 1.0, 0.36, 0.5], [X(-2.4), 0.6, 0.1, 0.05]], glass, glass, 8);
     for (const s of [1, -1]){ disc(X(0.9), 0.32, sp * 0.68 * s, 0.85, K ? [0.62, 0.07, 0.08] : [0.1, 0.15, 0.32], 1); if (!K) disc(X(0.9), 0.35, sp * 0.68 * s, 0.45, [0.85, 0.86, 0.86], 1); }
   }
-  if (AIRCRAFT[type].kind) loft(torp, [[1.2, -1.15, 0.06, 0.06], [0.8, -1.15, 0.19, 0.19], [-0.2, -1.15, 0.19, 0.19], [-1, -1.15, 0.05, 0.05]], [0.24, 0.25, 0.24], [0.2, 0.2, 0.2], 8);
+  if (AIRCRAFT[type].kind === 'strafe') loft(torp, [[0.1, 0, 0.01, 0.01], [0, 0, 0.01, 0.01]], dark, dark, 3);
+  else if (AIRCRAFT[type].kind) loft(torp, [[1.2, -1.15, 0.06, 0.06], [0.8, -1.15, 0.19, 0.19], [-0.2, -1.15, 0.19, 0.19], [-1, -1.15, 0.05, 0.05]], [0.24, 0.25, 0.24], [0.2, 0.2, 0.2], 8);
   else loft(torp, [[3, -1.25, 0.08, 0.08], [2.7, -1.25, 0.2, 0.2], [2.2, -1.25, 0.23, 0.23], [-1.6, -1.25, 0.23, 0.23], [-2.5, -1.25, 0.05, 0.05]], [0.3, 0.31, 0.32], [0.25, 0.25, 0.26], 8);
   return {body:meshFromGeo(g), torp:meshFromGeo(torp)};
 }
@@ -2807,6 +2884,9 @@ function airEffects(dt, ents){
         emit('fs_' + u.id, 1.6, () => { if (SND.K && SND.q.length < 300) SND.q.push({kind:'sec', x:u.x, y:u.y, o:{mm:105, n:2}, max:7000, t:SND.clk}); BT.flashes.push({p:absPt(e.M, [(Math.random() - 0.5) * u.L * 0.35, u.s.freeboard + 6, Math.sign(Math.sin(brg - u.hdg * Math.PI / 180)) * u.B * 0.35]), age:0, life:0.12, s:0.35}); }); }
       else emit('tr' + i + '_' + u.id, (i === 1 ? 7 : 12) * Math.min(1.8, 0.6 + w * 4), () => { const o = absPt(e.M, [(Math.random() - 0.5) * u.L * 0.5, u.s.freeboard + 7 + Math.random() * 5, Math.sign(Math.sin(brg - u.hdg * Math.PI / 180)) * u.B * 0.35]), s = r * 0.02, to = [x + (Math.random() - 0.5) * s * 3, Math.max(2, pz + (Math.random() - 0.5) * s), -(y + (Math.random() - 0.5) * s * 3)], d = to.map((v, j) => v - o[j]), n = Math.hypot(...d) || 1; if ((BT.aaTr = BT.aaTr || []).length < 260) BT.aaTr.push({p:o, v:d.map(v => v / n * 750), age:0, life:Math.min(2.6, n / 750 * 1.15)});
         if (Math.random() < 0.06 && SND.K && SND.q.length < 300) SND.q.push({kind:'sec', x:u.x, y:u.y, o:{mm:i === 1 ? 45 : 28, n:6}, max:3500, t:SND.clk}); }); } }
+  for (const f of S.flights){ if (f.T.kind !== 'strafe' || f.state !== 'run' || f.shot) continue; const T = S.ships[f.tgt], d = distOf(f, T); if (d > 1500 || !near(f.x, f.y, 9000)) continue;
+    emit('sf' + f.id, 14, () => { const l = liveIn(f), p = l[Math.floor(Math.random() * l.length)]; if (!p) return; const [x, y] = planeAt(f, p), o = [x, planeZ(f, p), -y], a = toWorld(T, (Math.random() - 0.5) * T.L * 0.8, (Math.random() - 0.5) * T.B * 2.2), to = [a[0], Math.random() * 14, -a[1]], w = to.map((v, j) => v - o[j]), n = Math.hypot(...w) || 1; if ((BT.aaTr = BT.aaTr || []).length < 260) BT.aaTr.push({p:o, v:w.map(v => v / n * 850), age:0, life:n / 850});
+      if (Math.random() < 0.6) P.push({k:4, p:[to[0], 0.5, to[2]], v:[0, 5 + Math.random() * 5, 0], age:0, life:1.2, drag:0.35, g:9.8}); if (Math.random() < 0.15 && SND.K && SND.q.length < 300) SND.q.push({kind:'sec', x:f.x, y:f.y, o:{mm:20, n:6}, max:3000, t:SND.clk}); }); }
   BT.aaTr = (BT.aaTr || []).filter(b => (b.age += run) < b.life);
   BT.falls = (BT.falls || []).filter(f => { f.a += run; f.vz -= 6 * run; f.r += f.spin * run; f.x += Math.sin(f.h * Math.PI / 180) * f.v * run; f.y += Math.cos(f.h * Math.PI / 180) * f.v * run; f.z += f.vz * run; const b = [f.x, Math.max(f.z, 1), -f.y];
     if (f.z > 0){ emit('fa' + f.n, 26, () => { P.push({k:5, p:b.map(v => v + (Math.random() - 0.5) * 2), v:[0, 1.5, 0], age:0, life:4 + Math.random() * 4, drag:0.4, wind:0.4}); if (Math.random() < 0.7) BT.flashes.push({p:b, age:0, life:0.25, s:0.35, fire:true}); }); return true; }
@@ -2836,10 +2916,10 @@ function airRowsHTML(S, u){
 }
 function airBoxHTML(S, u){
   if (!S.flights || !u) return ''; const l = S.flights.filter(f => f.side !== S.player && airKnown(S, f)), f = airNear(S, u), left = S.flights.some(q => q.side !== S.player && q.state !== 'gone'); if (!f) return left && S.sc.airOnly ? `<div class="hxn"><b>Aircraft</b><span></span></div><div class="hxs"><span>None in sight</span><span></span></div>` : '';
-  return `<div class="hxn"><b>${esc(many(l.reduce((a, q) => a + liveIn(q).length, 0), f.T.label))}</b><span>${(distOf(u, f) / 1000).toFixed(1)} km</span></div><div class="hxs"><span>${f.state === 'run' ? (f.T.kind === 'dive' ? 'Diving from ' : f.T.kind ? 'Bombing run from ' : 'Running in from ') + sideWord(u, f) : f.state === 'out' ? 'Leaving' : 'Circling for position'}</span><span>${(u.aaNow || []).length ? 'Under fire' : 'Out of reach'}</span></div>`;
+  return `<div class="hxn"><b>${esc(many(l.reduce((a, q) => a + liveIn(q).length, 0), l.every(q => q.T === f.T) ? f.T.label : 'plane'))}</b><span>${(distOf(u, f) / 1000).toFixed(1)} km</span></div><div class="hxs"><span>${f.state === 'run' ? (f.T.kind === 'strafe' ? 'Strafing from ' : f.T.kind === 'dive' ? 'Diving from ' : f.T.kind ? 'Bombing run from ' : 'Running in from ') + sideWord(u, f) : f.state === 'out' ? 'Leaving' : 'Circling for position'}</span><span>${(u.aaNow || []).length ? 'Under fire' : 'Out of reach'}</span></div>`;
 }
-const AIR_HINT = f => f.T.kind ? (f.T.kind === 'dive' ? 'Dive bombers' : 'Level bombers') + ': turning hard spoils their aim, and your gunners’ too.' : 'Toward: hits strike forward. Away: fewer hits, but aft, by the rudder.';
-const airReportHTML = S => !S.flights ? '' : `<h3>Air attack</h3><table><thead><tr><th>Raid</th><th class="n">Planes</th><th class="n">Shot down</th><th class="n">Dropped</th><th class="n">Hits</th></tr></thead><tbody>${S.raids.map(q => `<tr><td>${esc(q.name)}</td><td class="n">${q.sent}</td><td class="n">${q.down}${q.hurt ? ` (${q.hurt} damaged)` : ''}</td><td class="n">${q.bomb ? many(q.st.bombs, 'bomb') : q.st.torpFired}</td><td class="n">${q.st.torpHits + q.st.bombHits}</td></tr>`).join('')}</tbody></table>`;
+const AIR_HINT = f => f.T.kind === 'strafe' ? 'Fighters strafe the open gun mounts so that the bombers and torpedo planes behind them get through.' : f.T.kind ? (f.T.kind === 'dive' ? 'Dive bombers' : 'Level bombers') + ': turning hard spoils their aim, and your gunners’ too.' : 'Toward: hits strike forward. Away: fewer hits, but aft, by the rudder.';
+const airReportHTML = S => !S.flights ? '' : `<h3>Air attack</h3><table><thead><tr><th>Raid</th><th class="n">Planes</th><th class="n">Shot down</th><th class="n">Dropped</th><th class="n">Hits</th></tr></thead><tbody>${S.raids.map(q => `<tr><td>${esc(q.name)}</td><td class="n">${q.sent}</td><td class="n" style="white-space:normal">${q.down}${q.hurt ? ` (${q.hurt} damaged)` : ''}</td><td class="n" style="white-space:normal">${q.T.kind === 'strafe' ? `${q.st.strafed || 0} strafed` : q.bomb ? many(q.st.bombs, 'bomb') : q.st.torpFired}</td><td class="n">${q.T.kind === 'strafe' ? '' : q.st.torpHits + q.st.bombHits}</td></tr>`).join('')}</tbody></table>`;
 // the warning: which way to turn. It goes when the attack is over or an order is given
 function airAlertBox(el){
   const S = BT.S, A = S && S.airAlert; if (!A || !BT.airOn || BT.ui !== 'run' || S.over || !airActive(S)){ if (el.dataset.air){ el.hidden = true; el.dataset.n = el.dataset.air = ''; } if (!A || !airActive(S)) BT.airOn = false; return; }
