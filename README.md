@@ -8,6 +8,7 @@
 | `game/battle.js` | Battles |
 | `game/sound.js` | Battle sounds |
 | `tests/check_ships.py` | Builds every dated ship and reports any that changed |
+| `tests/check_phone.py` | Plays with two thumbs on an emulated phone. Run it after a change to the battle controls or the layout |
 | `tests/check_battles.py` | Fights and replays 38 fixed battles and reports any that end differently |
 
 ## Master copy
