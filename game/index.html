@@ -72,6 +72,12 @@ a{color:inherit;text-underline-offset:2px}
 .drawer input[type=range]{--ink:#f2f4f2;--edge:#7d8991;--sheet:#101820}
 .legend{position:absolute;bottom:64px;right:12px;flex-direction:column;gap:4px;padding:12px;border-radius:12px;background:var(--glass);color:var(--stageInk);font-size:13px;display:none}
 .legend .ramp{width:200px;height:12px;border-radius:4px;background:linear-gradient(90deg,#d5dade,#a9cbe9 11%,#4b8fd6 33%,#e8c23a 55%,#e5762a 78%,#c8102e)}
+#cwBox{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden}body.cutv:not(.home):not(.battle) #cwBox{display:block}
+.cwl{position:absolute;left:0;top:0;height:26px;padding:0 9px;border:0;border-left:4px solid var(--c);border-radius:4px;background:#1b252c;color:#f1f4f5;font:600 13px/26px Barlow,system-ui,sans-serif;white-space:nowrap;pointer-events:auto;cursor:pointer;visibility:hidden}
+#cwBox i{position:absolute;left:0;top:0;width:1.5px;visibility:hidden}.cwl[aria-pressed=true]{outline:2px solid var(--c)}
+#cwCard{position:absolute;left:12px;bottom:92px;width:min(330px,calc(100% - 24px));padding:12px 14px;border-radius:12px;background:var(--glass);color:var(--stageInk);z-index:3}#cwCard b{font-size:16px}#cwCard .btn{float:right;margin:0 0 6px 10px;background:#eef1f2;color:#1b252c}#cwCard p{margin:4px 0 8px}#cwCard small{opacity:.8;font-size:13px}
+body.home #cwCard,body.battle #cwCard{display:none}body.cutv .warns{display:none}
+@media(max-width:1023px){body.cutv:not(.home):not(.battle) #strip,body.cutv:not(.home):not(.battle) .guns{display:none}#cwCard{left:8px;bottom:64px;width:auto;right:8px;padding:8px 12px}#cwCard b{font-size:15px}#cwCard p{margin:0;line-height:18px}#cwCard small{line-height:17px;display:block}body.dopen #cwCard,body.dopen #cwBox,body.dview #cwCard{display:none!important}.cwl{font-size:12px;padding:0 6px}}
 .legend .ticks{display:flex;justify-content:space-between}
 .warns{position:absolute;bottom:12px;left:12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:min(520px,calc(100% - 148px));pointer-events:none}
 .warn{display:flex;gap:8px;padding:8px 12px;border-radius:8px;background:rgba(16,22,28,.88);color:#f2f4f2;font-size:13px;line-height:18px}
@@ -425,6 +431,7 @@ body.pland.home #home{padding:8px max(24px,var(--sr)) 8px max(40px,var(--sl));gr
         <div class="grp" role="group" aria-label="Show">
           <button class="chip tog" id="tUnder" aria-pressed="false">Underway</button>
           <button class="chip tog" id="tArmor" aria-pressed="false">Armor X-ray</button>
+          <button class="chip tog" id="tCut" aria-pressed="false">Cutaway</button>
           <button class="chip tog" id="tGhost" aria-pressed="false">Ghost original</button>
           <button class="chip" id="tView" aria-pressed="false" aria-controls="drawer">View<svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
@@ -447,6 +454,7 @@ body.pland.home #home{padding:8px max(24px,var(--sr)) 8px max(40px,var(--sl));gr
         <label>Gun elevation <output id="oElev">0°</output></label><input type="range" id="vElev" min="0" max="45" step="1" value="0">
       </div>
       <div class="legend" id="legend"><div>Armor thickness</div><div class="ramp"></div><div class="ticks"><span>0</span><span>150</span><span>300</span><span>450 mm</span></div></div>
+      <div id="cwBox"></div><div id="cwCard" role="status" hidden></div>
       <div class="warns" id="warns"></div>
       <div id="dTip" aria-hidden="true"></div>
       <div class="guns"><button class="fire" id="dPlan" aria-pressed="false" aria-controls="plan">Plan</button><button class="fire" id="dView" aria-pressed="false" aria-controls="drawer">View</button><button class="fire gq" id="tGQ" aria-pressed="false">Battle stations</button><button class="fire" id="tFire">Fire salvo</button></div>
@@ -4566,13 +4574,16 @@ function glInit(canvas){
       vS = p + n * aPos.z; vec4 w = uM * vec4(vS, 1.0); vW = w.xyz; vN = mat3(uM) * n; if (dot(vN, uCam - vW) < 0.0){ vN = -vN; n = -n; }
       vSN = n; vC = pow(aCol, vec3(2.2)); vMat = vec4(floor(aMat.xy + 0.5), aMat.zw); gl_Position = uVP * w; }`;
   const LIT_FS = `#version 300 es
-    precision highp float; in float vThin; in vec3 vN, vC, vW, vS, vSN; flat in vec4 vMat; uniform float uAlpha, uUseTint; uniform vec3 uTint; out vec4 o;
+    precision highp float; in float vThin; in vec3 vN, vC, vW, vS, vSN; flat in vec4 vMat; uniform float uAlpha, uUseTint; uniform vec3 uTint; uniform vec2 uXsec; out vec4 o; // uXsec: cutaway, x = side taken away (1, -1, 0 off)
     ${GLSL_COMMON} ${GLSL_SHADOW} ${GLSL_SURF} ${GLSL_LIGHT}
     void main(){
+      if (uXsec.x != 0.0 && vS.z * uXsec.x > uXsec.y) discard;
       #ifdef CLIP
       if (vW.y < 0.0) discard; // mirror image: only what stands above the sea
       #endif
       vec3 N = normalize(vN), SN = normalize(vSN);
+      if (uXsec.x != 0.0 && dot(N, uCam - vW) < 0.0){ // the inside of a sliced part: one flat color, so that it reads as a cut face
+        vec3 cc = vS.y < deckY(vS.x) - 0.4 ? vec3(0.24, 0.25, 0.25) : vec3(0.075, 0.08, 0.082); float lm = dot(uSky, vec3(0.333)) * 0.8 + 0.5; o = outCol(fogApply(cc * lm, vW), 1.0); return; }
       #ifdef LOOK2 // plating is never quite flat: slight hollows between the frames catch the light
       if ((vMat.x == 1.0 || vMat.x == 2.0) && abs(SN.y) < 0.7){ float fd = 1.0 - smoothstep(60.0, 260.0, distance(uCam, vW)); if (fd > 0.0){ vec2 a = vec2(vS.x + vS.z * 0.7, vS.y) * vec2(0.85, 0.75); float e = 0.25;
         float h0 = vnoise(a), hx = vnoise(a + vec2(e, 0.0)), hy = vnoise(a + vec2(0.0, e)); vec3 T = normalize(cross(vec3(0.0, 1.0, 0.0), N)); N = normalize(N + (T * (h0 - hx) + cross(N, T) * (h0 - hy)) * 0.16 * fd * uDetail); } }
@@ -19279,6 +19290,202 @@ const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
 const lin = c => c.map(x => Math.pow(x, 2.2));
 const WIND = [2, 5, 9, 13, 18];
 
+// ---------- Cutaway view ----------
+// The ship sliced along the centerline, with the half nearer the camera taken away. Rooms come from the design, so custom ships work too.
+// Magazines and machinery use the battle's own rule (magZone and machZone in battle.js): inside the citadel, within 1.7 turret radii of a turret is
+// magazine, the rest is machinery. How boiler and engine rooms share the machinery space, deck heights and everything loose in the rooms are ESTIMATES.
+// Nothing here is part of buildShip: figures, models and battles don't know about it.
+const CW = {mesh:null, for:null, rooms:[], labels:[], side:1, pick:null, keep:null};
+const CW_COL = {deck:hex('#8d979c'), cut:hex('#3c464c'), armor:hex('#b5462f'), mag:hex('#c79a3a'), shell:hex('#a8792c'), boil:hex('#a3694c'), eng:hex('#5f8a93'), aux:hex('#7d8f6a'), crew:hex('#cfc8b2'), store:hex('#9aa394'), steer:hex('#6f7fa0'),
+  oil:hex('#26221d'), coal:hex('#1d1e20'), steel:hex('#747d82'), pale:hex('#c4cac9'), brass:hex('#b08d45'), powder:hex('#d9cda6'), nose:hex('#2f3437'), man:hex('#24364f'), skin:hex('#c99f82')};
+const CW_TEXT = {
+  mag:['Magazines and shell rooms', 'Shells on one level, powder on another, under and around each turret. They sit deep in the hull behind the thickest armor, because a hit here can destroy the ship in a moment.'],
+  trunk:['Barbette and hoists', 'A fixed armored tube. The turret turns on top of it, and shells and powder ride hoists up the middle. The armor stops at the armored deck, so the tube is thinner below it.'],
+  boil:['Boiler rooms', ''], eng:['Engine rooms', ''],
+  aux:['Generators and pumps', 'Dynamos for lights, turrets and fans, with pumps and fresh-water makers. Without electric power the big guns could hardly be worked, so these rooms sit inside the armor too.'],
+  deck:['Armored deck', 'It roofs over the magazines and machinery. It matters most against bombs and against shells fired from far away, which fall steeply.'],
+  bulk:['Armored bulkhead', 'Closes the end of the armored box, called the citadel, against shells coming from ahead or astern.'],
+  crew:['Living spaces', 'Most of the crew ate and slept on these decks, above the armor. In battle they were at their stations and these spaces were nearly empty.'],
+  steer:['Steering gear', 'Machinery that turns the rudder. It is far from the citadel but the ship is helpless without it, so many ships gave it armor of its own.'],
+  store:['Stores and tanks', 'Food, chain, paint, fresh water and trim tanks. With all-or-nothing armor these ends were left almost bare: they could flood and the ship would still float on her citadel.'],
+  bottom:['Double bottom', 'Two skins with cells between them, so that a hole in the outer one does not flood the ship.'],
+  shaft:['Propeller shafts', 'They carry the engines\u2019 power aft through the hull to the propellers.']};
+// Rooms along the ship as f, the share of her length from the bow, measured on drawings or placed from a description: claude/research-ship-interiors.md in the project.
+// boil, eng, mix (boilers and turbines in one room), te (turbo-electric: generators on the centerline, boilers in the wings), aux (dynamos, evaporators, pumps), store, mag (secondary magazines).
+// mg: 'high' powder right under the armor with stores below, 'barb' shells standing inside the barbette. src: what the card says. from, to: years. What no entry covers is filled in by the general rule.
+const CW_BB40 = {mg:'high', rooms:[['aux', .346, .423], ['te', .423, .519], ['te', .526, .628], ['aux', .628, .663], ['eng', .663, .699]]};
+const CW_ROOMS = {
+  texas:[{to:1924, mg:'high', src:'her official plans of 1935 to 1944; the forward boiler room of 1914 is inferred', rooms:[['boil', .325, .366], ['boil', .366, .426], ['boil', .426, .486], ['boil', .486, .546], ['aux', .546, .592], ['eng', .627, .733]]},
+    {mg:'high', src:'her official plans of 1935 to 1944', rooms:[['aux', .29, .366], ['boil', .366, .426], ['boil', .426, .486], ['boil', .486, .546], ['aux', .546, .592], ['eng', .627, .733]]}],
+  arkansas:[{mg:'high', src:'her official plans of 1944', rooms:[['aux', .29, .325], ['store', .325, .383], ['boil', .383, .443], ['boil', .443, .505], ['aux', .505, .542], ['eng', .646, .755]]}],
+  nevada:[{to:1926, mg:'high', src:'her official plans of 1946, so earlier boiler rooms may differ', rooms:[['aux', .345, .406], ['boil', .406, .462], ['boil', .462, .518], ['aux', .518, .567], ['eng', .567, .672]]}, {mg:'high', src:'her official plans of 1946', rooms:[['aux', .345, .406], ['boil', .406, .462], ['boil', .462, .518], ['aux', .518, .567], ['eng', .567, .672]]}],
+  pennsylvania:[{to:1928, mg:'high', src:'her official plans of 1945, so earlier boiler rooms may differ', rooms:[['aux', .345, .401], ['boil', .401, .441], ['boil', .441, .481], ['boil', .481, .52], ['aux', .52, .56], ['eng', .56, .687]]}, {mg:'high', src:'her official plans of 1945', rooms:[['aux', .345, .401], ['boil', .401, .441], ['boil', .441, .481], ['boil', .481, .52], ['aux', .52, .56], ['eng', .56, .687]]}],
+  mississippi:[{mg:'high', src:'the Navy\u2019s contract plan of 1914; her refit of the 1930s may have changed them', rooms:[['aux', .362, .426], ['boil', .426, .464], ['boil', .464, .503], ['boil', .503, .541], ['aux', .541, .58], ['eng', .58, .702]]}],
+  tennessee:[{...CW_BB40, src:'her official plans of 1945'}], california:[{...CW_BB40, src:'the plans of her sister Tennessee'}],
+  colorado:[{...CW_BB40, src:'her official plans of 1953'}], maryland:[{...CW_BB40, src:'the plans of her sister Colorado'}], westvirginia:[{...CW_BB40, src:'the plans of her sister Colorado'}],
+  northcarolina:[{mg:'barb', src:'a Navy sketch of 1942', rooms:[['aux', .392, .47], ['mix', .47, .531], ['mix', .531, .592], ['mix', .592, .652], ['mix', .652, .713]]}],
+  southdakota:[{mg:'barb', src:'her official plans of 1946', rooms:[['aux', .392, .44], ['mix', .44, .499], ['mix', .499, .557], ['mix', .557, .616], ['mix', .616, .675]]}],
+  newjersey:[{mg:'barb', src:'her official plans of 1984', rooms:[['aux', .392, .416], ['boil', .416, .452], ['eng', .452, .488], ['boil', .488, .524], ['eng', .524, .56], ['boil', .56, .595], ['eng', .595, .631], ['boil', .631, .667], ['eng', .667, .703]]}],
+  ironduke:[{src:'her as-fitted plan of 1914', rooms:[['boil', .38, .445], ['boil', .445, .514], ['boil', .514, .568], ['eng', .601, .718]]}],
+  dreadnought:[{src:'a modern section drawing', rooms:[['boil', .344, .414], ['mag', .418, .46], ['boil', .464, .537], ['boil', .537, .609], ['eng', .664, .773]]}],
+  tiger:[{src:'a modern section drawing', rooms:[['boil', .344, .392], ['boil', .392, .44], ['boil', .44, .487], ['boil', .487, .535], ['boil', .535, .583], ['eng', .622, .695], ['eng', .695, .777]]}],
+  richelieu:[{src:'a modern section drawing', rooms:[['mag', .455, .49], ['boil', .49, .542], ['eng', .542, .599], ['boil', .599, .643], ['eng', .643, .7], ['aux', .7, .742], ['mag', .742, .782]]}],
+  dunkerque:[{src:'a modern section drawing', cit:[.209, .795], rooms:[['mag', .429, .469], ['boil', .469, .513], ['eng', .513, .572], ['boil', .572, .614], ['boil', .614, .654], ['eng', .654, .715], ['mag', .715, .791]]}],
+  // from descriptions: the order is known, the walls are placed evenly
+  kgv:[{src:'a description: rooms alternate, their walls are guesses', rooms:[['boil', .379, .468], ['eng', .468, .556], ['boil', .556, .645], ['eng', .645, .733]]}],
+  vanguard:[{src:'a description: rooms alternate, their walls are guesses', rooms:[['boil', .36, .445], ['eng', .445, .53], ['boil', .53, .614], ['eng', .614, .698]]}],
+  nelson:[{src:'a description: engines ahead of the boilers, their walls are guesses', rooms:[['eng', .548, .645], ['boil', .645, .745], ['mag', .745, .825]]}],
+  montana:[{mg:'barb', src:'a description: boilers on both sides of the turbines, their walls are guesses', rooms:[['te', .345, .49], ['te', .49, .64]]}],
+  n3:[{src:'a description: engines ahead of the boilers, their walls are guesses', rooms:[['store', .423, .511], ['eng', .593, .675], ['boil', .675, .77], ['mag', .77, .842]]}]
+};
+Object.assign(CW_ROOMS, {washington:CW_ROOMS.northcarolina.map(q => ({...q, src:'a Navy sketch of her sister North Carolina, 1942'})), massachusetts:CW_ROOMS.southdakota.map(q => ({...q, src:'the plans of her sister South Dakota'})), jeanbart:CW_ROOMS.richelieu.map(q => ({...q, src:'a modern section drawing of her sister Richelieu'})), pow:CW_ROOMS.kgv});
+// the entry that fits this design: her own turrets and hull length, and the same kind of machinery as her dated version of that time
+function cwTable(d){ const id = d.meta && d.meta.template, Q = id && CW_ROOMS[id], tp = Q && TEMPLATE_DEFS.find(t => t.id === id); if (!tp) return null;
+  const R = tp.snaps.map(q => TPL_REF(id, q.s)).filter(q => sameTurrets(q.main.turrets, d.main.turrets) && Math.abs(q.hull.L - d.hull.L) < 2 && q.mach.engine === d.mach.engine && q.mach.boiler === d.mach.boiler).sort((a, c) => Math.abs(a.year - d.year) - Math.abs(c.year - d.year))[0];
+  return R ? Q.find(q => R.year >= (q.from || 0) && R.year <= (q.to || 9999)) || null : null; }
+// Nelson: all her turrets stand forward and her figures end the citadel at the last one, so here it is carried on past the funnel over her machinery
+// where everything is, in ship meters: x forward from amidships, y up from the waterline
+function cwPlan(d, b){
+  const h = d.hull, L = h.L, A = d.armor, s = compute(d), cal = byV(MAIN_GUNS, d.main.gun).cal, fx = (b.funnelTops || []).map(f => f[0]), aftT = Math.min(...d.main.turrets.map(t => xOf(t.f, L))), xA = fx.length && Math.min(...fx) < xOf(s.fb, L) && aftT > Math.min(...fx) ? Math.min(...fx) - L * 0.11 : xOf(s.fb, L), xB = xOf(s.fa, L), small = !!hullStyle(d).dd || cal < 10, Q = cwTable(d);
+  const beltTop = A.beltH * 0.58, dk0 = Math.min(...[0.3, 0.4, 0.5, 0.6, 0.7].map(f => edgeAt(f, h))), arm = clamp(A.scheme === 'aon' ? beltTop : Math.max(1, beltTop - 1), 0.6, dk0 - 2.2), bot = -h.T + (small ? 0.8 : 1.3);
+  const cit = Q && Q.cit && Math.abs(s.fa - Q.cit[0]) > 0.03 && Math.abs(s.fa - 0.2548) < 0.002 ? Q.cit : null; // her figures put the citadel 10 m too far aft
+  const x0 = !Q ? xA : cit ? xOf(cit[1], L) : Math.min(xOf(s.fb, L), ...Q.rooms.map(q => xOf(q[2], L))), x1 = cit ? xOf(cit[0], L) : xB;
+  const T = d.main.turrets.map((t, i) => { const m = b.turrets[i], R = turretR(cal, tN(t, d)); return {i, x:m ? m.x : xOf(t.f, L), z:m ? m.z || 0 : tZ(t, d), y:m ? m.y : deckAt(t.f, h), R, br:R * 0.86}; });
+  // magazines: 1.7 radii each side of a turret, joined where they meet
+  const M = []; T.map(t => [Math.max(x0, t.x - t.R * 1.7), Math.min(x1, t.x + t.R * 1.7), [t]]).filter(m => m[1] - m[0] > 1).sort((a, c) => a[0] - c[0]).forEach(m => { const q = M[M.length - 1]; if (q && m[0] - q[1] < 3){ q[1] = Math.max(q[1], m[1]); q[2].push(...m[2]); } else M.push(m); });
+  const G = []; let at = x0; for (const m of M){ if (m[0] - at > 1.5) G.push([at, m[0]]); at = Math.max(at, m[1]); } if (x1 - at > 1.5) G.push([at, x1]);
+  // machinery: a space with funnels over it has boilers. Engines take the space abaft them; where there is only one space, the longer part clear of the funnels
+  const F = [...new Set((b.funnelTops || []).map(f => +f[0].toFixed(1)))], P = [], big = G.filter(g => g[1] - g[0] >= 7), over = g => F.filter(x => x > g[0] - 2 && x < g[1] + 2), diesel = d.mach.boiler === 'hn_none', done = () => ({h, L, d, x0, x1, arm, bot, T, F, small, rooms:P.sort((a, c) => a.a - c.a), beltTop, aon:A.scheme === 'aon', mg:Q && Q.mg || (d.nation === 'US' && d.year >= 1937 && (d.buildYear || d.year) >= 1937 ? 'barb' : d.meta && d.meta.template === 'littorio' ? 'over' : ''), src:Q && Q.src});
+  if (Q){ // measured rooms; what lies between them is magazine where a turret stands over it, stores elsewhere
+    Q.rooms.forEach(q => P.push({k:q[0], a:Math.max(x0, xOf(q[2], L)), b:Math.min(x1, xOf(q[1], L)), t:[], own:1})); P.splice(0, P.length, ...P.filter(p => p.b - p.a > 2)); let e = x0; const gap = (a, c) => { if (c - a < 2){ const p = P.find(p => p.b === a) || P.find(p => p.a === c); if (p){ if (p.b === a) p.b = c; else p.a = a; } return; } const t = T.filter(t => t.x > a - 1 && t.x < c + 1); P.push({k:t.length ? 'mag' : 'store', a, b:c, t}); };
+    for (const p of P.slice().sort((a, c) => a.a - c.a)){ gap(e, p.a); e = Math.max(e, p.b); } gap(e, x1); return done(); }
+  G.filter(g => g[1] - g[0] < 7).forEach(g => P.push({k:'store', a:g[0], b:g[1]}));
+  const withF = big.filter(g => over(g).length), low = withF.length ? Math.min(...withF.map(g => g[0])) : 1e9, free = big.filter(g => !over(g).length), abaft = free.filter(g => g[1] <= low + 1);
+  for (const g of free) P.push({k:abaft.includes(g) || !withF.length || diesel ? 'eng' : 'store', a:g[0], b:g[1]}); // a space ahead of the boilers with no funnel over it: control rooms, dynamos, stores
+  withF.sort((a, c) => a[0] - c[0]).forEach((g, i) => { if (diesel){ P.push({k:'eng', a:g[0], b:g[1]}); return; } if (abaft.length || i){ P.push({k:'boil', a:g[0], b:g[1]}); return; }
+    const o = over(g), w = g[1] - g[0], af = Math.min(...o) - g[0], fo = g[1] - Math.max(...o), e = clamp(Math.max(af, fo) - 5, w * 0.3, w * 0.5);
+    if (fo > af * 1.6) P.push({k:'boil', a:g[0], b:g[1] - e}, {k:'eng', a:g[1] - e, b:g[1]}); else P.push({k:'eng', a:g[0], b:g[0] + e}, {k:'boil', a:g[0] + e, b:g[1]}); });
+  M.forEach(m => P.push({k:'mag', a:m[0], b:m[1], t:m[2]}));
+  return done();
+}
+function cwBuild(d, b){
+  const keep = CUR_STYLE, st = CUR_STYLE = hullStyle(d), K = CW_COL, g = new Geo(() => K.steel), pl = cwPlan(d, b), {h, L, arm, bot, T, x0, x1} = pl, A = d.armor, LB = [];
+  try {
+    // half breadth inside the plating at a place in the ship; the ends lean, so find the station first
+    const zAt = (x, y) => { let u = 0.5 + x / L; for (let k = 0; k < 6; k++) u += (x - (u * L - L / 2 + endOffset(clamp(u, 0, 1), y, h, st))) / L; if (u <= 0.004 || u >= 0.997) return 0; if (y < HULLF.keelY(u, h.T)) return 0; return Math.max(0, sectionZ(u, y, h, st) - 0.25); };
+    const dkY = x => edgeAt(clamp(0.5 - x / L, 0, 1), h), kY = x => HULLF.keelY(clamp(0.5 + x / L, 0, 1), h.T), flat = (y) => typeof y === 'function' ? y : () => y;
+    // level plate from the centerline to the far side, with its cut edge facing us
+    const plate = (a, c, Y, th, col, edge = K.cut) => { const y = flat(Y), n = Math.max(1, Math.ceil((c - a) / 2)); for (let i = 0; i < n; i++){ const p = a + (c - a) * i / n, q = a + (c - a) * (i + 1) / n, yp = y(p), yq = y(q), zp = zAt(p, yp - th), zq = zAt(q, yq - th); if (zp < 0.05 && zq < 0.05) continue;
+        g.quad([p, yp, 0], [q, yq, 0], [q, yq, -zq], [p, yp, -zp], col, [0, 1, 0]); g.quad([p, yp - th, 0], [q, yq - th, 0], [q, yq - th, -zq], [p, yp - th, -zp], K.pale, [0, -1, 0]); g.quad([p, yp, 0.03], [q, yq, 0.03], [q, yq - th, 0.03], [p, yp - th, 0.03], edge, [0, 0, 1]); } };
+    // upright wall across the ship
+    const wall = (x, lo, hi, th, col, edge = K.cut) => { const n = Math.max(1, Math.ceil((hi - lo) / 0.8)); for (let i = 0; i < n; i++){ const p = lo + (hi - lo) * i / n, q = lo + (hi - lo) * (i + 1) / n, zp = zAt(x, p), zq = zAt(x, q); for (const s of [1, -1]) g.quad([x + s * th / 2, p, 0], [x + s * th / 2, q, 0], [x + s * th / 2, q, -zq], [x + s * th / 2, p, -zp], col, [s, 0, 0]); }
+      if (zAt(x, (lo + hi) / 2) > 0.05) g.quad([x - th / 2, lo, 0.05], [x + th / 2, lo, 0.05], [x + th / 2, hi, 0.05], [x - th / 2, hi, 0.05], edge, [0, 0, 1]); };
+    // colored lining on the far side of a room
+    const lining = (a, c, lo, hi, col, off = 0.25) => { const nx = Math.max(1, Math.ceil((c - a) / 3)), ny = Math.max(1, Math.ceil((hi - lo) / 1.1)), P = (i, j) => { const x = a + (c - a) * i / nx, y = lo + (hi - lo) * j / ny; return [x, y, -Math.max(0, zAt(x, y) - off)]; }; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) g.quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), col, [0, 0.2, 1]); };
+    const man = (x, y, z) => { g.box(x, y, z, 0.26, 0.85, 0.36, K.man); g.box(x, y + 0.85, z, 0.3, 0.62, 0.46, K.man, {tx:0.9, tz:0.9}); g.sphere(x, y + 1.62, z, 0.13, K.skin, 6); };
+    const half = (x, y0, y1, r, th, col, edge, cz = 0) => { const n = 18, p = (a, q, y) => [x + Math.cos(a) * q, y, cz - Math.sin(a) * q]; for (let i = 0; i < n; i++){ const a = Math.PI * i / n, c = Math.PI * (i + 1) / n, na = [Math.cos(a), 0, -Math.sin(a)], nc = [Math.cos(c), 0, -Math.sin(c)], inn = v => v.map(q => -q);
+        for (const [q, w] of [[r, 1], [r - th, -1]]){ const A1 = p(a, q, y0), B1 = p(c, q, y0), C1 = p(c, q, y1), D1 = p(a, q, y1), u = w > 0 ? na : inn(na), v = w > 0 ? nc : inn(nc); g.triS(A1, B1, C1, u, v, v, col); g.triS(A1, C1, D1, u, v, u, col); }
+        g.quad(p(a, r, y1), p(c, r, y1), p(c, r - th, y1), p(a, r - th, y1), edge, [0, 1, 0]); } for (const s of [1, -1]) g.quad([x + s * r, y0, cz + 0.06], [x + s * (r - th), y0, cz + 0.06], [x + s * (r - th), y1, cz + 0.06], [x + s * r, y1, cz + 0.06], edge, [0, 0, 1]); };
+    const at = (k, x, y) => LB.push({k, p:[x, y, 0]});
+    const Xa = -L / 2 + 1, Xf = L / 2 - 1, AT = 0.42, oilFuel = byV(BOILERS, d.mach.boiler).fuel; // AT: armor is drawn thicker than it was, or it could not be seen
+    // decks above the armor, and platforms outside the citadel
+    const step = 2.5, levels = []; for (let y = arm + step; y < 14; y += step) levels.push(y);
+    const runs = (Y, a, c, fn) => { let s0 = null; for (let x = a; x <= c + 0.01; x += 2){ const ok = Y < dkY(x) - 1.7 && zAt(x, Y) > 0.6 && Y > kY(x) + 1; if (ok && s0 === null) s0 = x; if ((!ok || x + 2 > c) && s0 !== null){ if (x - s0 > 3) fn(s0, ok ? Math.min(x, c) : x - 2); s0 = null; } } };
+    const inBarb = x => T.some(t => Math.abs(t.z) < 3 && Math.abs(t.x - x) < t.br + 0.2);
+    const cutRuns = (a, c, fn) => { let p = a; for (const t of T.filter(t => Math.abs(t.z) < 3).sort((q, r) => q.x - r.x)){ const u = t.x - t.br, v = t.x + t.br; if (v < a || u > c) continue; if (u > p) fn(p, u); p = Math.max(p, v); } if (p < c) fn(p, c); };
+    for (const Y of levels) runs(Y, Xa, Xf, (a, c) => cutRuns(a, c, (p, q) => plate(p, q, Y, 0.12, K.deck)));
+    cutRuns(Xa, Xf, (p, q) => plate(p, q, x => dkY(x) - 0.05, 0.14, K.deck));
+    for (const [a, c] of [[Xa, x0], [x1, Xf]]) for (let Y = arm; Y > bot + 1.4; Y -= step) runs(Y, a, c, (p, q) => plate(p, q, Y, 0.12, K.deck));
+    // inner bottom
+    runs(bot, Xa, Xf, (p, q) => { plate(p, q, bot, 0.12, K.deck); for (let x = p + 2; x < q; x += 4){ wall(x, kY(x) + 0.05, bot - 0.1, 0.08, K.steel); if (oilFuel !== 'coal' && x + 4 < q && x > x0 - 14 && x < x1 + 14) g.quad([x + 0.1, kY(x) + 0.08, 0.02], [x + 3.9, kY(x) + 0.08, 0.02], [x + 3.9, bot - 0.14, 0.02], [x + 0.1, bot - 0.14, 0.02], K.oil, [0, 0, 1]); } });
+    at('bottom', (x0 + x1) / 2 - 14, bot - 0.6);
+    // living spaces: lining, bulkheads, mess tables, bunks and a few men for scale
+    for (let x = Xa + 9; x < Xf - 6; x += 13) if (!inBarb(x)) wall(x, Math.max(arm, kY(x) + 1), dkY(x) - 0.15, 0.1, K.pale);
+    { const Y0 = [arm, ...levels]; Y0.forEach((Y, k) => runs(Y, k ? Xa + 3 : Math.max(Xa + 3, x0 - 30), k ? Xf - 3 : Math.min(Xf - 3, x1 + 30), (a, c) => { const top = x => Math.min(Y0[k + 1] || 99, dkY(x)) - 0.16; for (let x = a; x < c - 1; x += 3){ const e = Math.min(c, x + 3); lining(x, e, Y + 0.02, Math.min(top(x), top(e)), K.crew, 0.3); }
+        for (let x = a + 2, i = 0; x < c - 2; x += 3.2, i++){ if (inBarb(x) || inBarb(x + 1.5) || inBarb(x - 1.5)) continue; const w = zAt(x, Y + 0.3); if (w < 2.5) continue; if ((i + k) % 3){ g.box(x, Y + 0.68, -1.7, 2.0, 0.07, 0.75, K.brass); for (const s of [-0.8, 0.8]) g.box(x + s, Y, -1.7, 0.07, 0.68, 0.5, K.steel); for (const z of [-1.05, -2.35]) g.box(x, Y + 0.4, z, 2.0, 0.06, 0.28, K.brass); if (i % 4 === 1) man(x + 0.4, Y, -0.6); }
+          else for (const y of [0.35, 1.05, 1.75]) if (Y + y < top(x) - 0.4){ g.box(x, Y + y, -Math.min(w - 0.7, 3), 2.0, 0.12, 0.75, K.powder); for (const s of [-1, 1]) g.box(x + s, Y, -Math.min(w - 0.7, 3), 0.06, 2, 0.06, K.steel); } } })); }
+    if (levels.length) at('crew', x1 + 14 < Xf - 8 ? x1 + 12 : x1 - 6, arm + 1.3);
+    // stores at the ends
+    for (const [a, c] of [[Xa + 4, x0], [x1, Xf - 5]]){ for (let x = a + 5; x < c - 3; x += 8) wall(x, kY(x) + 0.1, arm - 0.1, 0.1, K.pale); runs(bot, a, c, (p, q) => { for (let x = p; x < q - 1; x += 3) lining(x, Math.min(q, x + 3), Math.max(bot, kY(x) + 0.8), arm - 0.15, K.store, 0.3); });
+      for (let Y = arm - step, k = 0; Y > bot; Y -= step, k++) runs(Y, a, c, (p, q) => { for (let x = p + 1.5, i = k; x < q - 2; x += 2.3, i++){ const w = zAt(x, Y + 0.2); if (w < 1.2) continue; const s = 0.7 + (i * 37 % 5) * 0.12; if (i % 3) g.box(x, Y, -0.9, s * 1.3, s, s, i % 2 ? K.brass : K.powder); else g.cyl(x, Y, -0.9, 0.42, 0.42, 1.05, 10, K.steel); } }); }
+    at('store', x1 + (Xf - x1) * 0.42, (arm + bot) / 2);
+    // the armored box
+    if (A.deck > 0 && !pl.small || A.deck > 15){ cutRuns(x0, x1, (p, q) => plate(p, q, arm, AT, K.armor, K.armor)); if (!pl.aon) runs(arm - 0.4, Xa + 3, x0, (p, q) => plate(p, q, arm, 0.22, K.armor, K.armor)); at('deck', x0 + (x1 - x0) * 0.52, arm - 0.2); } else cutRuns(x0, x1, (p, q) => plate(p, q, arm, 0.12, K.deck));
+    if (A.belt > 30){ for (const x of [x0, x1]) wall(x, bot, arm, AT, K.armor, K.armor); at('bulk', x1, (arm + bot) / 2 + 1.5); }
+    else for (const x of [x0, x1]) wall(x, bot, arm, 0.12, K.pale);
+    // rooms in the box
+    const top = arm - AT - 0.03, mid = bot + (top - bot) * 0.48, lab = {};
+    const boxes = (a, c, Y, k) => { for (let x = a + 1.2, i = k; x < c - 1; x += 2.3, i++){ const q = 0.7 + (i * 37 % 5) * 0.12; if (zAt(x, Y + 0.2) < 1.2) continue; if (i % 3) g.box(x, Y, -0.9, q * 1.3, q, q, i % 2 ? K.brass : K.powder); else g.cyl(x, Y, -0.9, 0.42, 0.42, 1.05, 10, K.steel); } };
+    // shells lying in bins, noses aft; powder in drums on end
+    const drawMag = (r, w, xc) => { const tt = r.t.filter(t => Math.abs(t.z) < 3), barb = pl.mg === 'barb', over = pl.mg === 'over', high = pl.mg === 'high' && tt.length, G = byV(MAIN_GUNS, d.main.gun).cal * 0.0254, cal = tt.length ? G : Math.min(G * 0.5, 0.155), sl = cal * 4, keep = t => barb ? t.br + 0.3 : t.br * 0.62 + 0.5, clear = x => !tt.some(t => Math.abs(t.x - x) < keep(t));
+      const lo = high ? Math.max(bot + 2, top - 2.9) : bot + 0.05, md = high ? lo : lo + (top - lo) * 0.48; if (high){ lining(r.a, r.b, bot + 0.05, lo - 0.12, K.store); plate(r.a, r.b, lo, 0.12, K.deck); const y1 = bot + (lo - bot) * 0.5; if (lo - bot > 4){ plate(r.a, r.b, y1, 0.1, K.deck); boxes(r.a, r.b, y1 + 0.02, 1); } boxes(r.a, r.b, bot + 0.05, 0); lining(r.a, r.b, lo + 0.02, top, K.mag); }
+      else { lining(r.a, r.b, lo, md - 0.1, over ? K.shell : K.mag); lining(r.a, r.b, md + 0.05, top, barb || over ? K.mag : K.shell); plate(r.a, r.b, md, 0.12, K.deck); }
+      const shells = (y0, a, c) => { for (let x = a + 0.8 + sl / 2; x < c - 0.4 - sl / 2; x += sl + 0.45) if (clear(x - sl / 2) && clear(x + sl / 2) && clear(x)) for (let j = 0; j < 9; j++){ const y = y0 + cal * 0.6 + j * cal * 1.12; if (y + cal > top - 0.5) break; for (let q = 0; q < 3; q++){ const z = -0.5 - q * cal * 1.15; if (-z > zAt(x, y) - 0.5) break; g.tube([x - sl * 0.2, y, z], [x + sl / 2, y, z], cal / 2, cal / 2, 9, K.steel); g.tube([x - sl / 2, y, z], [x - sl * 0.2, y, z], cal * 0.08, cal / 2, 9, K.nose, false); g.tube([x + sl * 0.38, y, z], [x + sl * 0.43, y, z], cal / 2 + 0.012, cal / 2 + 0.012, 9, K.brass, false); } } };
+      const dr = Math.max(0.16, cal * 0.62), dh = 1.25, drums = (y0, y1, a, c, back = 0) => { for (let x = a + 0.6 + dr; x < c - 0.3 - dr; x += dr * 2.12) if (clear(x)) for (let j = 0; j < 3; j++){ const y = y0 + j * (dh + 0.12); if (y + dh > y1 - 0.25) break; for (let q = 0; q < 2; q++) g.cyl(x, y, -0.6 - back - q * dr * 2.1, dr, dr, dh, 9, K.powder); } };
+      if (high){ shells(lo, r.a, r.b); drums(lo + 0.02, top, r.a, r.b, 3 * cal * 1.15 + 0.4); } else if (barb && tt.length){ drums(lo, md, r.a, r.b); drums(md + 0.02, top, r.a, r.b); } else { shells(over ? lo : md, r.a, r.b); if (over) drums(md + 0.02, top, r.a, r.b); else drums(lo, md, r.a, r.b); }
+      for (const t of tt.slice(0, 1)) if (!barb) man(t.x + t.br * 0.62 + 0.9, high ? lo : md, -0.35);
+      if (tt.length && (!lab.mag || w > lab.mag)){ lab.mag = w; lab.magAt = [xc + w * 0.27, (high ? lo : md) + 0.8]; } };
+    const drawBoil = (ra, rb, wing, half) => { const w = rb - ra, xc = (ra + rb) / 2; lining(ra, rb, bot + 0.05, top, oilFuel === 'oil' ? K.boil : K.coal, 0.6); const n = Math.max(1, Math.round(w / (half ? 7.5 : 6.4))), s = w / n, H = Math.min(5, top - bot - 0.9);
+        for (let i = 0; i < n; i++){ const x = ra + s * (i + 0.5), zM = zAt(x, bot + 1.5), bw = Math.min(s * 0.66, 4.6); if (i && i % 2 === 0) wall(ra + s * i, bot, top, 0.12, K.pale);
+          for (const z of wing ? (zM > 9 ? [wing] : []) : zM > 7 ? [-2.6, -7.4] : [-Math.max(1.4, zM * 0.45)]){ const dz = Math.min(3.8, zM * 0.8); g.box(x, bot + 0.05, z, bw, H * 0.82, dz, K.boil, {tx:0.42}); g.tube([x, bot + H * 0.86, z - dz / 2], [x, bot + H * 0.86, z + dz / 2], 0.62, 0.62, 14, K.steel); for (const e of [-1, 1]) g.tube([x + e * bw * 0.42, bot + 0.45, z - dz / 2 - 0.05], [x + e * bw * 0.42, bot + 0.45, z + dz / 2 + 0.05], 0.34, 0.34, 10, K.steel);
+            for (const q of [-0.28, 0, 0.28]){ g.cyl(x + q * bw * 0.6, bot + 0.9, z + dz / 2 - 0.05, 0.01, 0.01, 0.01, 4, K.nose); g.box(x + q * bw * 0.6, bot + 0.8, z + dz / 2 + 0.03, bw * 0.13, 0.55, 0.1, K.nose); } }
+          if (i % 2 && !wing) man(x + s * 0.44, bot, -0.8); }
+        if (!lab.boil || w > lab.boil){ lab.boil = w; lab.boilAt = [xc, bot + 2.6]; } };
+    const drawEng = (ra, rb, half, te) => { const w = rb - ra, xc = (ra + rb) / 2; if (!te) lining(ra, rb, bot + 0.05, top, K.eng); const e = d.mach.engine, n = Math.max(1, Math.round(w / 15)), s = w / n;
+        for (let i = 0; i < n; i++){ const x = ra + s * (i + 0.5), z = -Math.min(3.2, zAt(x, bot + 1.5) * 0.45), l = s * 0.74; if (i) wall(ra + s * i, bot, top, 0.12, K.pale);
+          if (e === 'vte'){ const H = Math.min(7.2, top - bot - 0.8), rr = [0.55, 0.85, 1.05, 1.05], k = l / 10; g.box(x, bot, z, l, 0.7, 2.6, K.steel); g.tube([x - l / 2, bot + 1.35, z], [x + l / 2, bot + 1.35, z], 0.24, 0.24, 10, K.pale); rr.forEach((q, j) => { const cx = x + (j - 1.5) * l / 4, y = bot + H * 0.6; for (const u of [-1, 1]) for (const v of [-1, 1]) g.tube([cx + u * 0.75 * k, bot + 0.7, z + v * 1.15], [cx + u * 0.5 * k, y, z + v * 0.55], 0.14, 0.11, 6, K.steel); g.tube([cx, bot + 1.35, z], [cx, y, z], 0.1, 0.09, 7, K.pale); g.cyl(cx, y, z, q * Math.min(1, k * 1.1), q * Math.min(1, k * 1.1), H * 0.34, 16, K.eng); g.cyl(cx, y + H * 0.34, z, q * k * 1.12, q * k * 1.12, 0.16, 16, K.steel); }); }
+          else if (e === 'hn_diesel') for (const v of [0, 1]){ const zz = z - v * 3.4 + 1; g.box(x, bot, zz, l, 2.6, 1.9, K.eng, {tz:0.8}); for (let j = 0; j < 7; j++) g.cyl(x + (j - 3) * l / 7.6, bot + 2.6, zz, 0.36, 0.3, 0.65, 9, K.steel); }
+          else { const y = bot + 2.1; g.box(x, bot, z, l, 1.1, 2.4, K.steel); g.tube([x - l * 0.05, y, z], [x + l * 0.42, y, z], 1.55, 0.95, 18, K.eng); g.tube([x - l * 0.2, y, z], [x - l * 0.05, y, z], 1.1, 1.55, 18, K.eng); for (const q of [0.05, 0.2, 0.33]) g.tube([x + l * q, y, z], [x + l * q + 0.16, y, z], 1.62 - q * 1.2, 1.62 - q * 1.2, 18, K.steel);
+            if (e === 'turb_dd') g.tube([x - l * 0.45, y, z], [x - l * 0.2, y, z], 0.6, 0.95, 14, K.eng); else g.box(x - l * 0.33, bot + 0.4, z, l * 0.2, 3.4, 3.2, /_el$/.test(e) ? K.brass : K.steel, {tx:0.8, tz:0.7}); g.tube([x + l * 0.16, y + 1.2, z], [x + l * 0.16, Math.min(top - 0.2, y + 4), z], 0.42, 0.42, 10, K.pale); }
+          man(x + l * 0.56 > rb - 0.6 ? x - l * 0.56 : x + l * 0.56, bot, -0.8); }
+        if (!lab.eng || w > lab.eng){ lab.eng = w; lab.engAt = [xc, bot + 3]; } };
+    pl.rooms.forEach((r, ri) => { const w = r.b - r.a, xc = (r.a + r.b) / 2; if (ri) wall(r.a, bot, top, 0.16, K.pale);
+      if (r.k === 'mag') drawMag(r, w, xc);
+      else if (r.k === 'boil') drawBoil(r.a, r.b);
+      else if (r.k === 'eng') drawEng(r.a, r.b);
+      else if (r.k === 'mix'){ const c = r.a + w * 0.5; drawEng(r.a, c, true); drawBoil(c, r.b, 0, true); }
+      else if (r.k === 'te'){ drawBoil(r.a, r.b, -8.2); drawEng(r.a, r.b, false, true); }
+      else if (r.k === 'aux'){ lining(r.a, r.b, bot + 0.05, top, K.aux); const y1 = bot + (top - bot) * 0.5; plate(r.a, r.b, y1, 0.12, K.deck); for (const y of [bot + 0.05, y1 + 0.02]) for (let x = r.a + 2.4, i = 0; x < r.b - 1.9; x += 4.3, i++){ g.box(x, y, -2, 3, 0.45, 1.3, K.steel); g.tube([x - 1.3, y + 1, -2], [x + 0.1, y + 1, -2], 0.55, 0.55, 14, K.aux); g.tube([x + 0.25, y + 1, -2], [x + 1.3, y + 1, -2], 0.62, 0.62, 14, i % 2 ? K.brass : K.steel); } if (w > 5) man(r.b - 1.1, bot, -0.7); if (!lab.aux || w > lab.aux){ lab.aux = w; lab.auxAt = [xc, y1 + 1.3]; } }
+      else { lining(r.a, r.b, bot + 0.05, top, K.store); const n = Math.max(1, Math.round((top - bot) / 2.6)), dy = (top - bot) / n; for (let j = 0; j < n; j++){ if (j) plate(r.a, r.b, bot + j * dy, 0.12, K.deck); boxes(r.a, r.b, bot + j * dy + 0.02, j); } } });
+    for (const k of ['mag', 'boil', 'eng', 'aux']) if (lab[k + 'At']) at(k, ...lab[k + 'At']);
+    // uptakes from the boilers to the funnels
+    const BR = pl.rooms.filter(r => /boil|mix|te/.test(r.k) && r.k !== 'store').map(r => r.k === 'mix' ? [(r.a + r.b) / 2, r.b] : [r.a, r.b]), near = x => pl.F.reduce((a, f) => Math.abs(f - x) < Math.abs(a - x) ? f : a, pl.F[0]), UP = [];
+    BR.forEach(([a, c]) => { const n = pl.F.filter(q => q > a - 2 && q < c + 2).sort((p, q) => p - q), m = Math.max(1, n.length); for (let i = 0; i < m; i++) UP.push([n[i] ?? near((a + c) / 2), a + (c - a) * (i + 0.5) / m, (c - a) / m]); });
+    for (const [f, c0, w] of pl.F.length ? UP : []){ const y1 = dkY(f), hw = Math.min(w * 0.36, 8), tw = 2.1, zb = -0.35, zf = -3.2;
+      const lo = [[c0 - hw, arm + 0.02], [c0 + hw, arm + 0.02]], ml = [[f - tw - 0.4, arm + (y1 - arm) * 0.55], [f + tw + 0.4, arm + (y1 - arm) * 0.55]], hi = [[f - tw, y1 - 0.1], [f + tw, y1 - 0.1]]; for (const [p, q] of [[lo, ml], [ml, hi]]){ g.quad([...p[0], zb], [...p[1], zb], [...q[1], zb], [...q[0], zb], K.nose, [0, 0, 1]); for (const e of [0, 1]) g.quad([...p[e], zb], [...p[e], zf], [...q[e], zf], [...q[e], zb], K.steel, [e ? 1 : -1, 0, 0]); } }
+    // barbettes with their hoists
+    for (const t of T){ if (t.z > 3) continue; const y1 = t.y - 0.02, y0 = clamp(arm, bot, y1 - 1), cz = Math.abs(t.z) < 3 ? 0 : t.z, r = t.br - 0.03, r2 = pl.mg === 'barb' ? r : r * 0.62, foot = pl.mg === 'high' ? Math.max(bot + 2, top - 2.9) : bot, ab = A.barbette > 20; half(t.x, y0 - AT, y1, r, ab ? AT : 0.15, ab ? K.armor : K.pale, ab ? K.armor : K.cut, cz); half(t.x, foot, y0 - AT, r2, 0.14, K.pale, K.cut, cz); if (cz) continue;
+      if (pl.mg === 'barb'){ const c = byV(MAIN_GUNS, d.main.gun).cal * 0.0254, n = Math.floor(Math.PI * (r - 0.8) / (c * 1.25)); for (const y of [y0 - AT - 3.1, y0 + 0.6]) if (y > bot + 2){ for (let i = 0; i < 12; i++){ const a = Math.PI * i / 12, e = Math.PI * (i + 1) / 12; g.tri([t.x, y, 0], [t.x + Math.cos(a) * (r - 0.2), y, -Math.sin(a) * (r - 0.2)], [t.x + Math.cos(e) * (r - 0.2), y, -Math.sin(e) * (r - 0.2)], K.deck, [0, 1, 0]); } g.quad([t.x - r + 0.2, y - 0.12, 0.03], [t.x + r - 0.2, y - 0.12, 0.03], [t.x + r - 0.2, y, 0.03], [t.x - r + 0.2, y, 0.03], K.cut, [0, 0, 1]); for (let i = 0; i < n; i++){ const a = Math.PI * (i + 0.5) / n, x = t.x + Math.cos(a) * (r - 0.2 - c * 0.7), z = -Math.sin(a) * (r - 0.2 - c * 0.7) - 0.1; g.cyl(x, y, z, c / 2, c / 2, c * 2.6, 9, K.steel); g.cyl(x, y + c * 2.6, z, c / 2, c * 0.08, c * 1.3, 9, K.nose); } } }
+      const hr = Math.min(0.75, r * 0.2); for (const y of [y1 - 1.9, y1 - 4.6]) if (y > y0){ const n = 12; for (let i = 0; i < n; i++){ const a = Math.PI * i / n, c = Math.PI * (i + 1) / n; g.tri([t.x, y, 0], [t.x + Math.cos(a) * (r - 0.6), y, -Math.sin(a) * (r - 0.6)], [t.x + Math.cos(c) * (r - 0.6), y, -Math.sin(c) * (r - 0.6)], K.deck, [0, 1, 0]); } g.quad([t.x - r + 0.6, y - 0.12, 0.02], [t.x + r - 0.6, y - 0.12, 0.02], [t.x + r - 0.6, y, 0.02], [t.x - r + 0.6, y, 0.02], K.cut, [0, 0, 1]); man(t.x + r * 0.5, y, -0.8); }
+      for (const q of [-1, 1]){ const x = t.x + q * hr * 1.5; g.box(x, foot + 0.3, -1.4, hr * 1.5, y1 - foot - 0.6, 1.2, K.steel); const c = byV(MAIN_GUNS, d.main.gun).cal * 0.0254, y = foot + (pl.mg === 'high' ? 0.9 : (top - bot) * 0.48 + 1.2) + (q > 0 ? 3.1 : 0); if (y + c * 4 < y1 - 0.6){ g.cyl(x, y, -0.62, c / 2, c / 2, c * 2.6, 12, K.brass); g.cyl(x, y + c * 2.6, -0.62, c / 2, c * 0.08, c * 1.3, 12, K.nose); } } }
+    { const c = T.filter(t => Math.abs(t.z) < 3).sort((a, q) => q.x - a.x), t = c[1] || c[0]; if (t) at('trunk', t.x, Math.min(t.y - 1.2, arm + 2)); }
+    // shafts, steering gear, conning tower tube
+    const er = pl.rooms.find(r => /eng|mix/.test(r.k)) || pl.rooms.find(r => r.k === 'te'); if (er){ const xs = xOf(0.93, L), y0 = bot + 1.4, y1 = -h.T * 0.72, z = -Math.min(2.4, h.B * 0.09); g.tube([er.a + 1, y0, z], [xs, y1, z], 0.3, 0.3, 12, K.pale); for (let x = er.a - 3; x > xs + 4; x -= 6){ const y = y0 + (y1 - y0) * (er.a - x) / (er.a - xs); g.box(x, y - 0.75, z, 0.8, 0.75, 1.0, K.steel); } at('shaft', (Math.min(er.a, x0) + xs) / 2, y0 + (y1 - y0) * 0.5); }
+    { const x = xOf(0.95, L), y = Math.max(kY(x) + 1.2, arm - step * 1.6); if (zAt(x, y + 0.5) > 1){ lining(x - 3, x + 4, y, Math.min(arm - 0.2, y + 2.4), K.steer, 0.35); g.box(x + 1.4, y, -1, 3.2, 1.0, 1.3, K.steel); g.cyl(x - 1.4, y - 1, -0.45, 0.35, 0.35, 2.4, 12, K.pale); g.box(x - 0.8, y + 1.0, -0.6, 2.6, 0.25, 0.4, K.brass); at('steer', x, y + 1); } }
+  } finally { CUR_STYLE = keep; }
+  return {geo:g, labels:LB, plan:pl};
+}
+const cwText = k => { const pl = CW.plan, mixd = pl && pl.rooms.some(r => r.k === 'mix'), alt = pl && pl.src && pl.rooms.filter(r => r.k === 'eng').length > 1 && pl.rooms.findIndex(r => r.k === 'boil') < pl.rooms.map(r => r.k).lastIndexOf('eng') && pl.rooms.findIndex(r => r.k === 'eng') < pl.rooms.findIndex(r => r.k === 'boil'), tel = pl && pl.rooms.some(r => r.k === 'te'), d = ST.d, B = byV(BOILERS, d.mach.boiler), E = byV(ENGINES, d.mach.engine), A = d.armor, [t, s] = CW_TEXT[k];
+  const extra = {boil:`${B.label}. ${B.fuel === 'oil' ? 'Oil is pumped in from tanks, so far fewer men are needed than with coal.' : 'Stokers shovel coal by hand. The bunkers along the sides also help stop shells and torpedoes.'} The smoke goes up through the uptakes to the funnels.`,
+    eng:`${E.label}, ${fmt(d.mach.shp)} shaft horsepower on ${d.mach.shafts} shafts.${mixd ? ' Each room holds boilers and a turbine set, so one hit cannot stop them all.' : alt ? ' Boiler and engine rooms take turns along the ship, so one hit is less likely to stop them all.' : tel ? pl.rooms.some(r => r.k === 'eng') ? ' Steam drives generators, and electric motors farther aft turn the shafts.' : ' The turbines stand in the middle of the ship, with boiler rooms on both sides.' : ''}`, deck:`${s} Hers is ${Math.round(A.deck)} mm.`, trunk:`${s} The armor is ${Math.round(A.barbette)} mm.`, mag:`${pl && pl.mg === 'over' ? 'Powder is stored on the upper level and shells below it, the reverse of most ships. They sit behind the thickest armor, because a hit here can destroy the ship in a moment.' : pl && pl.mg === 'barb' ? 'Shells stand in rings inside the armored tube under each turret. Powder is kept below and around it. They sit behind the thickest armor, because a hit here can destroy the ship in a moment.' : pl && pl.mg === 'high' ? 'Powder and shells lie right under the armor beside each turret, with stores and oil below them. They sit behind the thickest armor, because a hit here can destroy the ship in a moment.' : s} She carries ${d.main.rounds} rounds for each main gun.`,
+    store:A.scheme === 'aon' ? s : 'Food, chain, paint, fresh water and trim tanks. Her armor thins toward the ends but still covers part of them.'}[k];
+  return [t, extra || s]; };
+function cwFree(){ meshFree(CW.mesh); CW.mesh = null; CW.for = null; }
+function cwRefresh(){ cwFree(); if (!ST.view.cut || !SC.built) return; const b = cwBuild(ST.d, SC.built); CW.mesh = meshFromGeo(b.geo); CW.tris = b.geo.p.length / 9; CW.labels = b.labels; CW.plan = b.plan; CW.for = SC.built;
+  const box = $('#cwBox'); box.innerHTML = b.labels.map(l => `<i data-cl="${l.k}"></i>`).join('') + b.labels.map(l => `<button class="cwl" data-cw="${l.k}" style="--c:${{mag:'#c79a3a', trunk:'#b5462f', deck:'#b5462f', bulk:'#b5462f', boil:'#a3694c', eng:'#5f8a93', aux:'#7d8f6a', crew:'#cfc8b2', steer:'#6f7fa0', store:'#9aa394'}[l.k] || '#8d979c'}">${esc(CW_TEXT[l.k][0])}</button>`).join(''); cwCard(CW.pick && b.labels.some(l => l.k === CW.pick) ? CW.pick : null); }
+function cwCard(k){ CW.pick = k; const c = $('#cwCard'); c.hidden = !ST.view.cut; if (!ST.view.cut) return; const [t, s] = k ? cwText(k) : ['Cutaway', 'Tap a label to see what a space is for. Drag to turn the ship.'];
+  c.innerHTML = `<button class="btn sm" data-cwx>Close cutaway</button><b>${esc(t)}</b><p>${esc(s)}</p><small>${CW.plan && CW.plan.src ? `Boiler and engine rooms from ${esc(CW.plan.src)}. The rest is worked out from the design.` : 'Layout worked out from the design, not from her own plans.'} Armor is drawn thicker than it was.</small>`; document.querySelectorAll('.cwl').forEach(b => b.setAttribute('aria-pressed', b.dataset.cw === k)); }
+function cwOn(on){ ST.view.cut = on; $('#tCut').setAttribute('aria-pressed', on); document.body.classList.toggle('cutv', on);
+  if (on){ if (ST.view.armor) $('#tArmor').click(); CW.keep = [CAM.yaw, CAM.pitch, CAM.dist]; camPreset('broadside'); if (CAM.goal) CAM.goal.dist = Math.min(CAM.goal.dist, ST.d.hull.L * 1.05); } cwRefresh(); cwCard(null); }
+// which half is taken away: the one nearer the camera, with a little slack so it doesn't flicker when seen end on
+const cwNow = () => !!(ST.view.cut && CW.mesh && CW.for === SC.built && !HM.on);
+const cwSide = eye => { if (eye[2] * CW.side < -6) CW.side = -CW.side; return CW.side; };
+// labels follow their rooms; one that would cover another steps aside
+function cwPlace(VP, shipM, cw, ch){ const box = $('#cwBox').getBoundingClientRect(), used = ['#cwCard', '#strip', '.tools', '.bar', '.tabs', '.guns', '.drawer'].flatMap(q => [...document.querySelectorAll(q)]).filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [r.left - box.left, r.top - box.top, r.width, r.height]; }); for (const el of document.querySelectorAll('.cwl')){ const l = CW.labels.find(q => q.k === el.dataset.cw), ln = $(`#cwBox [data-cl=${el.dataset.cw}]`); if (!l) continue; const p = M4.pt(shipM, l.p), v = [0, 1, 3].map(j => VP[j] * p[0] + VP[4 + j] * p[1] + VP[8 + j] * p[2] + VP[12 + j]);
+    if (v[2] <= 0){ el.style.visibility = ln.style.visibility = 'hidden'; continue; } const x = (v[0] / v[2] * 0.5 + 0.5) * cw, y = (0.5 - v[1] / v[2] * 0.5) * ch; const W = el._w || (el._w = el.offsetWidth), H = 26; let best = null; const up = l.p[1] > CW.plan.bot + (CW.plan.arm - CW.plan.bot) * 0.45;
+    for (let k = 0; k < 12 && !best; k++){ const yy = up ? y - Math.min(90, ch * 0.13) - k * 30 : y + Math.min(64, ch * 0.09) + k * 30, r = [clamp(x - W / 2, 8, cw - W - 8), yy, W, H]; if (yy > 4 && yy + H < ch - 4 && !used.some(q => r[0] < q[0] + q[2] + 6 && r[0] + W + 6 > q[0] && r[1] < q[1] + q[3] + 4 && r[1] + H + 4 > q[1])) best = r; }
+    const off = !best || x < 0 || x > cw || y < 0 || y > ch; el.style.visibility = ln.style.visibility = off ? 'hidden' : 'visible'; if (off) continue; used.push(best); el.style.transform = `translate(${best[0].toFixed(1)}px,${best[1].toFixed(1)}px)`; const y0 = up ? best[1] + H : y, y1 = up ? y : best[1]; ln.style.cssText = `visibility:${y1 > y0 ? 'visible' : 'hidden'};transform:translate(${clamp(x, best[0] + 5, best[0] + W - 5).toFixed(1)}px,${y0.toFixed(1)}px);height:${Math.max(0, y1 - y0).toFixed(1)}px;background:${el.style.getPropertyValue('--c')}`; } }
+
 function scheduleRebuild(now){ clearTimeout(SC.rebuildTimer); if (now) rebuild(); else SC.rebuildTimer = setTimeout(rebuild, 70); }
 function rebuild(){
   if (!R.gl) return;
@@ -19301,6 +19508,7 @@ function rebuild(){
   CUR_STYLE = hullStyle(d);
   SC.look = lookUniforms(d, b); drawThumbs();
   SC.needsCrew = true;
+  if (ST.view.cut) cwRefresh();
   recalc(); renderStrip();
 }
 function buildBeams(b){
@@ -19984,7 +20192,7 @@ function wirePerf(){
 // Groups that would stand between the camera and the ship are left out: S = shops and cranes to port, W = far bank, H = head of the basin.
 // Under way, at general quarters or when "Open sea" is chosen under View, she is at sea as before.
 const YD0 = {key:'', g:null, lamps:[]};
-const yardOn = () => ST.view.yard !== false && !ST.view.underway && !SC.gq && !SC.pendingFire && !SC.lay && !(BT.active && BT.S);
+const yardOn = () => ST.view.yard !== false && !cwNow() && !ST.view.underway && !SC.gq && !SC.pendingFire && !SC.lay && !(BT.active && BT.S);
 function yardMake(){
   const d = ST.d, h = d.hull, L = h.L, hb = (h.B + (h.bulge || 0)) / 2, zq = -(hb + 3.2), key = [L, h.B, h.bulge, h.T, d.meta.template, d.meta.snap, SC.builtAt].join(); if (YD0.key === key) return YD0.g;
   if (YD0.g) Object.values(YD0.g).forEach(m => m && m.vao && meshFree(m)); YD0.key = key; YD0.lamps = [];
@@ -20096,7 +20304,7 @@ function render(ts){
   // ---- shadow pass ----
   const LR = L * 0.62 + 30, ctr = [0, 14, 0], upv = Math.abs(sun[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0];
   const LVP = M4.mul(M4.ortho(-LR, LR, -LR, LR, 1, 1500), M4.look([sun[0] * 700, 14 + sun[1] * 700, sun[2] * 700], ctr, upv));
-  const shadowsOn = R.shadowOK && ST.view.shadows;
+  const cut = cwNow(), cutS = cut ? cwSide(eye) : 0, shadowsOn = R.shadowOK && ST.view.shadows && !cut; // cutaway: the whole ship's shadow would black out the rooms
   if (shadowsOn){
     const dp = R.progs.depth, S = R.shadowSize;
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.shadowFB); gl.viewport(0, 0, S, S); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
@@ -20125,7 +20333,7 @@ function render(ts){
     gl.disable(gl.POLYGON_OFFSET_FILL);
   }
   // ---- scene pass (HDR) ----
-  const F = R.fb, seaRef = R.look2 && F.rfF && !ST.view.see && !ST.view.armor, THIN = R.look2 ? 1.1 * Math.tan((CAM.fov || 0.8) / 2) / H : 0; let vpC = VP, eyeC = eye;
+  const F = R.fb, seaRef = R.look2 && F.rfF && !ST.view.see && !ST.view.armor && !cut, THIN = R.look2 ? 1.1 * Math.tan((CAM.fov || 0.8) / 2) / H : 0; let vpC = VP, eyeC = eye;
   const toScene = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, F.ms || F.resolve); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); };
   if (!seaRef) toScene();
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
@@ -20161,24 +20369,26 @@ function render(ts){
     if (!k) return;
     gl.uniform4f(lit.u.uMark, t.x, t.z || 0, Math.cos(t.baseYaw), Math.sin(t.baseYaw)); gl.uniform3fv(lit.u.uMarkC, [0, 1, 2].flatMap(j => lin(hex(k[1][Math.min(j, k[1].length - 1)])))); }; setMark(null);
   const draw = (m, Mw, Mo) => { gl.uniformMatrix4fv(lit.u.uM, false, Mw); gl.uniformMatrix4fv(lit.u.uObj, false, Mo); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.count); };
-  draw(SC.mesh, shipM, I4); if (moor) draw(moor, shipM, I4); yp.forEach(m => draw(m, I4, YARD_OBJ));
+  const slice = (p, on) => gl.uniform2f(p.u.uXsec, on ? cutS : 0, 0.02); slice(lit, true);
+  draw(SC.mesh, shipM, I4); if (moor && !cut) draw(moor, shipM, I4); yp.forEach(m => draw(m, I4, YARD_OBJ));
+  if (cut){ slice(lit, false); const m = M4.mul(shipM, [1,0,0,0, 0,1,0,0, 0,0,cutS,0, 0,0,0,1]); draw(CW.mesh, m, I4); slice(lit, true); }
   { const f = R.progs.flag; common(f); setSh(f); setSurf(f); gl.uniform1f(f.u.uAlpha, 1); gl.uniform1f(f.u.uUseTint, 0); gl.uniform4fv(f.u.uFW, FW); gl.uniformMatrix4fv(f.u.uM, false, shipM); gl.bindVertexArray(flagM.vao); gl.drawArrays(gl.TRIANGLES, 0, flagM.count); gl.useProgram(lit.p); }
-  if (showDetail){ draw(SC.detail, shipM, I4); if (SC.linkMesh) draw(SC.linkMesh, shipM, I4); } if (showFine) draw(SC.fine, shipM, I4);
-  SC.tMeshes.forEach((m, i) => { setMark({i, t:m.t}); draw(m.b, TMs[i][0], TP[i][0]); setMark(null); draw(m.g, TMs[i][1], TP[i][1]); });
+  if (showDetail){ draw(SC.detail, shipM, I4); if (SC.linkMesh) draw(SC.linkMesh, shipM, I4); } if (showFine) draw(SC.fine, shipM, I4); slice(lit, false);
+  SC.tMeshes.forEach((m, i) => { if (cut && (m.t.z || 0) * cutS > 3) return; setMark({i, t:m.t}); draw(m.b, TMs[i][0], TP[i][0]); setMark(null); draw(m.g, TMs[i][1], TP[i][1]); });
   SC.rMeshes.forEach((r, i) => draw(r.m, M4.mul(shipM, RL[i]), RL[i]));
-  if (showDetail && SC.iMeshes.length){ const li = R.progs.litI; common(li); setSh(li); setSurf(li); gl.uniform1f(li.u.uAlpha, 1); gl.uniform1f(li.u.uUseTint, 0);
+  if (showDetail && SC.iMeshes.length){ const li = R.progs.litI; common(li); setSh(li); setSurf(li); gl.uniform1f(li.u.uAlpha, 1); gl.uniform1f(li.u.uUseTint, 0); slice(li, true);
     gl.uniformMatrix4fv(li.u.uM, false, shipM); gl.uniformMatrix4fv(li.u.uObj, false, I4);
-    SC.iMeshes.forEach(x => { if (x.lod === 'fine' && !showFine) return; gl.uniform1f(li.u.uThin, x.m.rod ? THIN : 0); if (x.m.rod && THIN && F.ms) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(x.m.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, x.m.count, x.m.n); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); }); }
+    SC.iMeshes.forEach(x => { if (x.lod === 'fine' && !showFine) return; gl.uniform1f(li.u.uThin, x.m.rod ? THIN : 0); if (x.m.rod && THIN && F.ms) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(x.m.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, x.m.count, x.m.n); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); }); slice(li, false); }
   // crew
   if (SC.needsCrew || SC.crewN !== Math.min(ST.view.crew, q.crew) || SC.crewQ !== R.qName) setupCrew();
   const nc = updateCrew(dt); SC.crewDrawn = CAM.dist < L * 2.2 * q.detail ? nc : 0;
-  if (nc && CAM.dist < L * 2.2 * q.detail){ const cp = R.progs.crew; common(cp); setSh(cp); gl.uniformMatrix4fv(cp.u.uM, false, shipM); gl.uniform1f(cp.u.uT, t); gl.bindVertexArray(SC.crewMesh.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, SC.crewMesh.count, nc); }
+  if (nc && !cut && CAM.dist < L * 2.2 * q.detail){ const cp = R.progs.crew; common(cp); setSh(cp); gl.uniformMatrix4fv(cp.u.uM, false, shipM); gl.uniform1f(cp.u.uT, t); gl.bindVertexArray(SC.crewMesh.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, SC.crewMesh.count, nc); }
   // water
   { const w = R.progs.water; common(w); setSh(w); seaUni(w, seaRef, Lt.cloud, W, H); gl.uniform1f(w.u.uT, t); gl.uniform1f(w.u.uAmp, amp);
     SC.waterOff = (SC.waterOff || 0) + spd * dt; gl.uniform1f(w.u.uOff, SC.waterOff);
     const wv = windVec(), wl = Math.hypot(wv[0], wv[2]); gl.uniform2f(w.u.uWind, wv[0] / wl, wv[2] / wl);
     gl.uniform3fv(w.u.uDeep, U.deep); gl.uniform1f(w.u.uSpeed, spd); gl.uniform4f(w.u.uShip, L, ST.d.hull.B + ST.d.hull.bulge, CUR_STYLE.foamId ? CUR_STYLE.foamId : CUR_STYLE.bowW ? 1 : 0, bowOver(ST.d.hull, CUR_STYLE)); if (SC.wlFor !== SC.built){ SC.wlFor = SC.built; SC.wl = foamLine(ST.d.hull, CUR_STYLE); } gl.uniform4fv(w.u.uWl, SC.wl); gl.uniform1f(w.u.uFoamK, 0.6 + ST.view.sea * 0.35);
-    const see = ST.view.see || ST.view.armor; gl.uniform1f(w.u.uAlpha, see ? 0.45 : 1);
+    const see = ST.view.see || ST.view.armor || cut; gl.uniform1f(w.u.uAlpha, cut ? 0.1 : see ? 0.45 : 1);
     if (see){ gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
     gl.bindVertexArray(R.water.vao); gl.drawElements(gl.TRIANGLES, R.water.count, gl.UNSIGNED_INT, 0);
     gl.depthMask(true); gl.disable(gl.BLEND); }
@@ -20212,6 +20422,7 @@ function render(ts){
   gl.depthMask(true); gl.disable(gl.BLEND);
   gl.bindVertexArray(null);
   postProcess(P, {W, H, ao:true, expo:Lt.expo});
+  if (cut) cwPlace(VP, shipM, cv.clientWidth, cv.clientHeight);
   if (HM.on) homeDraw(dt, W, H, P, VP, shipM, TMs, RL);
 }
 
@@ -20401,6 +20612,9 @@ function wireView(){
   const tog = (id, key, after) => { const b = $(id); b.addEventListener('click', () => { ST.view[key] = !ST.view[key]; b.setAttribute('aria-pressed', ST.view[key]); if (after) after(); }); };
   tog('#tUnder', 'underway'); tog('#tArmor', 'armor', () => { $('#legend').style.display = ST.view.armor ? 'flex' : 'none'; scheduleRebuild(true); });
   tog('#tGhost', 'ghost', () => scheduleRebuild(true));
+  $('#tCut').addEventListener('click', () => cwOn(!ST.view.cut)); $('#tArmor').addEventListener('click', () => { if (ST.view.armor && ST.view.cut) cwOn(false); });
+  $('#cwCard').addEventListener('click', e => { if (e.target.closest('[data-cwx]')) cwOn(false); });
+  $('#cwBox').addEventListener('click', e => { const b = e.target.closest('[data-cw]'); if (b) cwCard(CW.pick === b.dataset.cw ? null : b.dataset.cw); });
   $('#tView').addEventListener('click', () => { const dr = $('#drawer'), o = dr.classList.toggle('open'); $('#tView').setAttribute('aria-pressed', o); });
   $('#vLight').addEventListener('change', e => ST.view.light = e.target.value);
   $('#vSea').addEventListener('change', e => ST.view.sea = +e.target.value);
@@ -20435,7 +20649,7 @@ function boot(){
   wirePhone(); wireHome(); if (ok && !LN.on && (!navigator.webdriver || location.hash === '#home')){ homeShow(true); requestAnimationFrame(frame); } // the player's own ship is built when the home screen closes. Test browsers go straight to the designer unless the address ends in #home
   else { renderAll(); if (ok){ rebuild(); camPreset('overview'); CAM.goal = null; Object.assign(CAM, {yaw:0.65, pitch:0.28, dist:ST.d.hull.L * 1.15, pitch:0.24}); requestAnimationFrame(frame); } }
   gunResume();
-  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), GUNNERY, GL, gunSpec, gunSet, gunStudy, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
+  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
     step(n, dt){ SC.manual = true; SC.fakeT = Math.max(SC.fakeT || 0, lastT); for (let i = 0; i < n; i++){ SC.fakeT = (SC.fakeT || 1000) + dt * 1000; render(SC.fakeT); } R.gl.finish(); }};
 }
 // ---------- Shipyard scenes. Built on first use, once Three.js is in. Shares its source with the two animation pages. ----------
