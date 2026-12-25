@@ -1934,6 +1934,11 @@ function goalScore(S){
   const parts = [['Battery kept busy', Math.round(70 * clamp(share / GOAL.full, 0, 1))], ['Guns destroyed', out * 10], ['Hits on destroyers', -4 * hits], ['Destroyers lost', -10 * lost], ['Battleships lost', -40 * big.filter(u => !fighting(u)).length]];
   return {share, out, up, won:up && share >= GOAL.busy, parts, score:clamp(parts.reduce((a, p) => a + p[1], 0), 0, 100)};
 }
+// What the 1944 chapter (texas.js) sets beside the real day. Only counts what happened: nothing here changes S
+function dayCount(S){
+  const g = goalScore(S), T = S.fort, own = S.ships.filter(u => u.side !== T.side), tx = own.find(u => u.name === 'USS Texas'), ar = own.find(u => u.name === 'USS Arkansas');
+  return {won:g.won, simple:!!T.fort.simple, texas:tx.st.fired, arkansas:ar.st.fired, straddles:tx.straddles || 0, hits:tx.st.recv, duds:tx.duds || 0, dd:own.filter(u => clsOf(u) > 0 && u.st.recv > 0).length, guns:g.out, lost:[tx, ar].filter(u => !fighting(u)).map(u => shortName(u.name))};
+}
 function shoreEnd(S){
   const T = S.fort, big = S.ships.filter(u => u.side !== T.side && clsOf(u) === 0), left = big.filter(fighting); let why = '';
   if (!left.length) why = 'No battleship is left in action'; else if (T.dmg.out) why = `${T.name} is out of action`; else if (S.t >= S.end) why = 'Cease fire: the group leaves for Portland'; else if (S.t > 600 && left.every(u => distOf(u, T) > 25000)) why = 'The group has left the battery'; if (!why) return;
@@ -2295,7 +2300,7 @@ function missionHTML(S){
   const g = goalScore(S), T = S.fort, name = i => shortName(S.ships[i].name), tx = S.ships.find(u => u.name === 'USS Texas'), ar = S.ships.find(u => u.name === 'USS Arkansas'), day = S.sc.id === 'cherbourg' && tx && ar;
   let h = `<div class="card"><div class="t">How it was scored</div><table style="margin-top:8px"><tbody>${g.parts.filter((p, i) => i < 2 || p[1]).map(([l, v], i) => `<tr><td>${l}${i ? '' : `, ${Math.round(g.share * 100)}% of the time (${Math.round(GOAL.busy * 100)}% wins)`}</td><td class="n">${v > 0 ? '+' : ''}${String(v).replace('-', '−')}</td></tr>`).join('')}</tbody></table></div>`;
   h += `<h3>${esc(T.name)}</h3><table><tbody>${T.fort.simple ? `<tr><td>Condition</td><td class="n">${Math.round(T.fort.cond * 100)}%, ${gunsUp(T)} of 4 guns left</td></tr>` : T.turrets.map(t => `<tr><td>Gun ${t.i + 1}</td><td class="n">${t.ok === 'out' ? `destroyed ${fmtClock(S.sc.start, t.outT).slice(0, 5)}${t.by === undefined ? '' : ' by ' + esc(name(t.by))}` : `in action at the end${t.hits ? `, hit ${['', 'once', 'twice'][t.hits] || t.hits + ' times'}` : ''}`}</td></tr>`).join('') + `<tr><td>Shells within 60 m of a gun</td><td class="n">${T.fort.near}</td></tr>`}</tbody></table>`;
-  if (day){ const n = (a, b) => `<td class="n">${a}</td><td class="n">${b}</td>`; h += `<h3>Beside the real day</h3><table><thead><tr><th></th><th class="n">Here</th><th class="n">25 June 1944</th></tr></thead><tbody><tr><td>Texas, main-gun shells</td>${n(tx.st.fired, '206 or 208')}</tr><tr><td>Arkansas, main-gun shells</td>${n(ar.st.fired, '58')}</tr>${T.fort.simple ? '' : `<tr><td>Texas straddled</td>${n(tx.straddles || 0, '65')}</tr>`}<tr><td>Hits on Texas${tx.duds ? ` (${tx.duds} did not explode)` : ''}</td>${n(tx.st.recv, 'at least 2, one a dud')}</tr><tr><td>Guns destroyed</td>${n(g.out, '1, at 13:35')}</tr></tbody></table>`; }
+  if (day){ const n = (a, b) => `<td class="n">${a}</td><td class="n">${b}</td>`; h += `<h3>Beside the real day</h3><table><thead><tr><th></th><th class="n">Here</th><th class="n">25 June 1944</th></tr></thead><tbody><tr><td>Texas, main-gun shells</td>${n(tx.st.fired, '206 or 208')}</tr><tr><td>Arkansas, main-gun shells</td>${n(ar.st.fired, '58')}</tr>${T.fort.simple ? '' : `<tr><td>Texas straddled</td>${n(tx.straddles || 0, 'about 30 to 65')}</tr>`}<tr><td>Hits on Texas${tx.duds ? ` (${tx.duds} did not explode)` : ''}</td>${n(tx.st.recv, 'at least 2, one a dud')}</tr><tr><td>Guns destroyed</td>${n(g.out, '1, at 13:35')}</tr></tbody></table>`; }
   return h + `<div class="note">Map: ${esc(S.coast.credit)}; far coast from GSHHG. What the battery's guns, crews and concrete could stand is estimated.</div>`;
 }
 // the coast, the depth line and the battery's arcs on the plot
@@ -3088,7 +3093,7 @@ function renderBattle(ts){
   let eye = cam.eye.slice(); if (BT.shake > 0){ BT.shake = Math.max(0, BT.shake - dt); const k = BT.shake * 0.6; eye[0] += (Math.random() - 0.5) * k; eye[1] += (Math.random() - 0.5) * k; }
   BT.camAbs = [eye[0] + BT.F[0], eye[1], eye[2] - BT.F[1]]; { const x = cam.at[0] - cam.eye[0], z = cam.at[2] - cam.eye[2], n = Math.hypot(x, z) || 1; BT.camRight = [-z / n, 0, x / n]; }
   const camD = Math.hypot(...eye.map((v, i) => v - cam.at[i]));
-  const P = M4.persp(cam.fov, W / H, cam.near || Math.max(0.3, Math.min(camD * 0.01, 8)), 70000), V = M4.look(eye, cam.at, [0, 1, 0]), VP = M4.mul(P, V);
+  const P = M4.persp(cam.fov, W / H, cam.near || Math.max(0.3, Math.min(camD * 0.01, 8)), 70000); P[9] -= BT.lift || 0; const V = M4.look(eye, cam.at, [0, 1, 0]), VP = M4.mul(P, V);
   BT.VP = VP; BT.W = W; BT.H = H; BT.eyeRel = cam.eye;
   // magnified: 1 for the normal view, less through the glasses. Ships in the field count as that much nearer (vd) for detail, wakes and flags
   const zk = Math.min(1, Math.tan(cam.fov / 2) / EYE_T), vdir = norm(cam.at.map((v, i) => v - cam.eye[i])), halfW = Math.atan(Math.tan(cam.fov / 2) * W / H), fromBridge = BT.cam === 'bridge';
@@ -4484,5 +4489,5 @@ function wireBattle(){
     const sp = {'1':1, '2':2, '3':5, '4':10, '5':30}[e.key]; if (sp){ BT.speed = sp; BT.paused = false; updateBattlePanel(true); } });
 }
 
-return {AIRCRAFT, BOMBS, aaBelts, raidSpec, airSteer, MAPS, FORTS, landOf, goalScore, fortShip, TW, TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
+return {AIRCRAFT, BOMBS, aaBelts, raidSpec, airSteer, MAPS, FORTS, landOf, goalScore, dayCount, fortShip, TW, TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
 };
