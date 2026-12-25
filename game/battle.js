@@ -223,7 +223,8 @@ const TRAINING = [{v:'green', label:'Green', k:0.8}, {v:'regular', label:'Regula
 // British ships before the post-Jutland changes were the most vulnerable; Germany had learned at Dogger Bank (1915).
 const flashRisk = d => d.nation === 'UK' ? (d.year <= 1916 ? 3.0 : 1.0) : d.nation === 'DE' ? (d.year >= 1915 ? 0.5 : 0.8) : d.year >= 1930 ? 0.7 : 1.0;
 // Surface detection range of each radar against a battleship (m) and whether it can range and spot fall of shot
-const RADAR_SURF = {ag_sps6:[15000, false], ag_sx:[20000, false], ag_mk25:[22000, true], // Mississippi AG-128, 1955: ESTIMATES. SPS-6 as SPS-12, SX between SP and SG, her Mk 25 as Type 284
+const RADAR_SURF = {uk286:[10000, false], // Type 286P, a small-ship warning set carried by Repulse: ESTIMATE
+  ag_sps6:[15000, false], ag_sx:[20000, false], ag_mk25:[22000, true], // Mississippi AG-128, 1955: ESTIMATES. SPS-6 as SPS-12, SX between SP and SG, her Mk 25 as Type 284
   sf:[16000, false], sa2:[15000, false], // Richelieu, 1943: ranges are estimates, SA-2 as SC
   jb_dem:[12000, false], jb_v20:[15000, false], jb_v11:[24000, true], jb_v30:[20000, false], jb_c10:[30000, true], // Jean Bart: ESTIMATES. DEM as Type 79, DRBV 20 as SPS-12, DRBV 11 as SPS-10, DRBC 10A as Mk 13
   sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
@@ -360,6 +361,7 @@ const TUBES = {
   newyork1918:{t:'us_mk9', carry:12, at:both(90, 90)}, // four submerged beam tubes (Navy ship history); torpedo type and number aboard as Texas
   warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)}, barham1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, valiant1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, malaya1916:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
+  repulse1941:{t:'uk_mk4', carry:8, at:both(90, 90, 90, 90)}, // four pairs above water (openings measured in photographs). ESTIMATES: torpedo type, and one torpedo a tube
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
   // Deutschland class: two quadruple mounts on the quarterdeck, one a side (builder's plans of Graf Spee); 53.3 cm from 1934 at the latest. x: where they stand, in lengths forward of amidships; salvo: one mount;
   // once: no spares, so a tube that has fired stays empty and never draws on the other side's torpedoes.
@@ -451,6 +453,7 @@ function makeUnit(S, spec, side, idx){
     st:{fired:0, hits:0, pen:0, recv:0, recvPen:0, secFired:0, secHits:0, torpFired:0, torpHits:0, torpRecv:0},
     gl:loadingOf(d, small, s), foreignGun:isForeign(G, d), foreignRadar:d.radar.some(r => isForeign(byV(RADARS, r), d))};
   if (spec.aaK) u.aaK = spec.aaK; // scenario: guns or directors out of order
+  if (spec.torpK) u.torpK = spec.torpK; // scenario: times the water a torpedo lets in
   if (planes && S.set.rules >= R_PLANES) u.planes.list = planeList(d, turrets, planes, S.set.rules);
   const D = u.dmg, norm = s.normal / LT;
   D.hp0 = small ? small.hp : 0.0008 * norm * (A.scheme === 'aon' ? 1.1 : 1); D.hp = [D.hp0 * 0.3, D.hp0 * 0.4, D.hp0 * 0.3];
@@ -739,7 +742,7 @@ function move(S, u, dt){
 // Planes beyond the list are stowed in a hangar or below.
 const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1944':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1945':['quarter', [[-111, 10.1], [-111, -10.1], [-125.2, 0.6]]], 'montana 1941d':['quarter', [[-122.7, 9.6], [-122.7, -9.6], [-110.2, 0]]], 'montana 1945':['quarter', [[-122.7, 9.6], [-122.7, -9.6], [-119.7, 0]]], 
   'texas 1927':['turret', [2]], 'texas 1944d':['turret', [2]], 'texas 1945':['turret', [2]], 'warspite 1937':['amid', [[-21.5, -1.9]]],
-  'bismarck 1941b':['amid', [[-9.9, 0.4]]], 'bismarck 1941':['amid', []], 'h39 1944':['quarter', [[-104.1, -8.5]]], 'kgv 1940':['amid', [[-12, 2.4]]], 'pow 1941':['amid', [[-12, 2.4]]],
+  'bismarck 1941b':['amid', [[-9.9, 0.4]]], 'bismarck 1941':['amid', []], 'h39 1944':['quarter', [[-104.1, -8.5]]], 'kgv 1940':['amid', [[-12, 2.4]]], 'pow 1941':['amid', [[-12, 2.4]]], 'repulse 1941':['amid', [[-27.6, -1.4]]],
   'scharnhorst 1939':['amid', [2, [-31, 0]]], 'scharnhorst 1943':['amid', []],
   'kongo 1937':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]], 'kongo 1944':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]],
   'massachusetts 1942':['quarter', [[-81, 10.2], [-92.8, -7.4]]],
@@ -1082,7 +1085,7 @@ function torpWound(S, T, u, own, q, xl, zl){
   if (c >= 2 && r[0] < (c === 3 ? 0.7 : 0.35)){ startSinking(S, T, 'torpedoed', 60 + r[1] * 180); logE(S, own ? T : u, `${own ? 'Friendly torpedo' : 'Torpedo'} hits ${T.name}`, 'boom'); return; }
   if (c >= 2){ D.engine = Math.min(D.engine, c === 3 ? 0.05 : 0.35); res.push('crippled'); }
   // a bigger ship has bigger compartments, but less than in proportion
-  let w = c ? 1800 * k * TORP_PROT(T) * TW.small * (0.6 + 0.9 * r[1]) : TW.water * k * Math.pow(norm / 30000, 0.15) * (kgv ? 0.95 : mod ? 0.8 : fus ? TW.fuso.water : T.d.hull.bulge > 0 ? 0.9 : 1) * (0.55 + 0.9 * r[1]);
+  let w = c ? 1800 * k * TORP_PROT(T) * TW.small * (0.6 + 0.9 * r[1]) : TW.water * k * Math.pow(norm / 30000, 0.15) * (kgv ? 0.95 : mod ? 0.8 : fus ? TW.fuso.water : T.d.hull.bulge > 0 ? 0.9 : 1) * (0.55 + 0.9 * r[1]) * (T.torpK || 1);
   const belt = !c && mod && q.W.kg < 200 && mid && r[2] < TW.belt, held = !belt && !c && mid && r[2] < (mod ? (kgv ? TW.hold.kgv : TW.hold.new) : fus ? TW.fuso.hold : T.d.hull.bulge > 0 ? TW.hold.bulge : 0) * Math.min(1, 280 / q.W.kg);
   if (belt){ w *= 0.04; res.push('spent on her belt'); } else if (held){ w *= TW.hold.held; res.push('her side protection holds'); } else res.push('heavy flooding');
   const hard = !belt && !held;
@@ -2056,8 +2059,6 @@ const RAIDS45 = (F, Y, C) => [
   {side:'B', type:'hellcatb', skill:'regular', name:'Yorktown and Langley, fighter-bombers', flights:[F(62, 6, 'Kasumi', -1, 100, 100, 'elite'), F(79, 6, 'Isokaze', 1, 110, 200, 'elite')]},
   {side:'B', type:'avenger', skill:'regular', name:'Intrepid and Langley, torpedoes', flights:[F(57, 5, Y, -1, 60, 130, 'elite'), F(57.3, 5, Y, -1, 85, 120, 'elite'), F(65, 4, Y, -1, 75, 110, 'veteran'), F(70, 5, C, 1, 80, 200, 'veteran')]},
   {side:'B', type:'avenger', skill:'elite', name:'Yorktown, torpedoes', flights:[F(90, 4, Y, 1, 80, 230), F(98, 5, Y, -1, 80, 120), F(98.3, 4, Y, 1, 95, 220)]}];
-const repulse41 = () => provShip('hood', '1941', {year:1941, buildYear:1916, hull:{L:242, B:27.5, T:9, F:6.2, cb:0.55, bulge:2.4}, mach:{shp:112000}, main:{turrets:[tur(0.2, 0, 1), tur(0.27, 1, 1), tur(0.8, 0, -1)]}, sec:{type:'none', count:0}, torp:0,
-  aa:{uk_a4:6, uk_pp8:3, uk_20:6}, armor:{belt:229, upper:152, deck:89, turret:229, barbette:178, ct:254}, radar:['uk284']}, {name:'HMS Repulse', cls:'Renown class'});
 const named = (d, name, extra) => { d.meta = Object.assign({}, d.meta, {name}, extra || {}); return d; };
 const tplShip = (id, snap, name) => { const d = TEMPLATES.find(t => t.id === id).make(snap); return named(d, name || d.meta.name); };
 // A line of ships in line ahead from a lead position, followers astern along the reverse course
@@ -2127,13 +2128,13 @@ const SCENARIOS = [
    build(){ const F = (t, n, sd, ang, brg) => ({t, n, sd, ang, brg, r:9000}); return {A:[], B:line([tplShip('bismarck', '1941')], 0, 0, 120, 21, 'B', 800, () => ({start:{speedCap:28}})), raids:[{side:'A', type:'swordfish', target:'Bismarck', skill:'regular', name:'810, 818 and 820 Squadrons, HMS Ark Royal', flights:[F(0, 3, -1, 90, 0), F(20, 1, -1, 85, 5), F(170, 2, 1, 90, 245), F(240, 1, -1, 45, 20), F(420, 4, -1, 80, 10), F(620, 2, 1, 50, 215), F(740, 2, 1, 90, 240)]}]}; }},
   {id:'forcez', name:'Prince of Wales and Repulse', date:'10 December 1941', start:'11:14', light:'noon', sea:1, wind:45, windV:4, limit:130 * 60, play:['A'], // times, courses, heights and groups: report in the London Gazette 38214, page 1239; wind, sea and visibility are estimates
    air:'59 bombers', blurb:'You command Force Z off Malaya, without a single fighter overhead. Bombers from Indochina come in waves: level bombers from 10,000 feet, then torpedo planes from both sides at once. Both ships were sunk in a little over two hours, the first capital ships lost at sea to aircraft alone.',
-   omitted:'The waves come at their real times, so use the fast clock between them. Repulse is a stand-in with approximate figures. Prince of Wales is her May 1941 version; her anti-aircraft fire is cut by a quarter for the broken radars and bad pom-pom ammunition of that day. The three destroyers are left out, and so is one bombing attack at 11:58.',
+   omitted:'The waves come at their real times, so use the fast clock between them. Torpedoes do Repulse more harm here than in other battles, so that about five sink her, as they did. Prince of Wales is her May 1941 version; her anti-aircraft fire is cut by a quarter for the broken radars and bad pom-pom ammunition of that day. The three destroyers are left out, and so is one bombing attack at 11:58.',
    vis:{A:28000, B:28000}, sides:{A:{name:'Royal Navy', nation:'UK'}, B:{name:'Imperial Japanese Navy', nation:'JP'}},
    build(){ const W = 'HMS Prince of Wales', E = 'HMS Repulse', F = (min, n, target, sd, ang, brg, skill) => ({t:min * 60, n, target, sd, ang, brg, r:16000, skill}); // skill: set by group so that each ship is hit about as often as she was
-     return {B:[], A:line([named(tplShip('pow', '1941'), W), named(repulse41(), E)], 0, 0, 95, 20, 'Z', 900, (d, i) => i ? {} : {aaK:0.75}), raids:[
+     return {B:[], A:line([named(tplShip('pow', '1941'), W), named(tplShip('repulse', '1941'), E)], 0, 0, 95, 20, 'Z', 900, (d, i) => i ? {torpK:1.8} : {aaK:0.75}), raids:[ // torpK: a game value for this battle only, fitted so that about five hits sink Repulse, as on the day; four of the five were to port, so most planes come from there
        {side:'B', type:'nellb', load:'jp250', skill:'regular', name:'Mihoro Air Group, bombs', flights:[F(0, 8, E, 1, 5, 60)]},
        {side:'B', type:'nell', skill:'green', name:'Genzan Air Group, torpedoes', flights:[F(24, 5, W, -1, 70, 20, 'veteran'), F(24.3, 4, W, -1, 85, 10, 'regular'), F(35, 4, E, 1, 65, 150, 'green'), F(35.3, 4, E, -1, 65, 30, 'green')]},
-       {side:'B', type:'betty', skill:'regular', name:'Kanoya Air Group, torpedoes', flights:[F(62, 3, W, 1, 70, 160, 'elite'), F(62.2, 3, W, 1, 85, 170, 'veteran'), F(64, 5, E, 1, 60, 150, 'green'), F(64.2, 5, E, -1, 60, 30, 'regular'), F(66, 5, E, -1, 80, 20, 'green'), F(66.2, 5, E, 1, 80, 170, 'green')]},
+       {side:'B', type:'betty', skill:'regular', name:'Kanoya Air Group, torpedoes', flights:[F(62, 3, W, 1, 70, 160, 'elite'), F(62.2, 3, W, 1, 85, 170, 'veteran'), F(63, 5, E, 1, 60, 150, 'green'), F(64.5, 5, E, -1, 60, 30, 'green'), F(66.5, 5, E, -1, 80, 20, 'green'), F(69, 5, E, -1, 90, 20, 'green')]},
        {side:'B', type:'nellb', load:'jp500', skill:'regular', name:'Mihoro Air Group, second bombing', flights:[F(87, 8, W, -1, 10, 60)]}]}; }},
   {id:'yamato45', name:'Yamato\'s last voyage', date:'7 April 1945', start:'12:32', light:'overcast', sea:2, wind:270, windV:4, limit:150 * 60, cloud:914, play:['A'], // cloud, planes by group and losses: Task Force 58's report of 18 June 1945; wind and ring: interrogation of Cdr Miyamoto, USSBS No. 133; hits and times: NHHC H-Gram 044-3; sea and visibility are estimates
    air:'240 planes', goal:{ship:'Yamato', last:{min:111, planes:10, rest:4, of:8}},
