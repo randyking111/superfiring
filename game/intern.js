@@ -49,7 +49,7 @@ window.__BSD_INTERN = api => {
   // ---------- the ships ----------
   // real: template and dated version. shape: drawn below. L, B: length and beam of a shape, for her wake
   const REAL = {Texas:['texas', '1918'], 'New York':['newyork', '1918'], Seydlitz:['seydlitz', '1918'], Moltke:['moltke', '1918'], Hindenburg:['hindenburg', '1918'], Derfflinger:['derfflinger', '1918'], 'Von der Tann':['vondertann', '1918'],
-    'Kronprinz Wilhelm':['konig', '1918'], Bayern:['bayern', '1916'], Markgraf:['konig', '1918'], 'Grosser Kurfürst':['konig', '1918'], 'Queen Elizabeth':['valiant', '1916']}; // König for three sisters, Valiant for her sister Queen Elizabeth
+    'Kronprinz Wilhelm':['konig', '1918'], Bayern:['bayern', '1916'], Markgraf:['konig', '1918'], 'Grosser Kurfürst':['konig', '1918'], 'Queen Elizabeth':TEMPLATES.some(q => q.id === 'queenelizabeth') ? ['queenelizabeth', '1918'] : ['valiant', '1916']}; // König for three sisters. Until Queen Elizabeth is in the game, Valiant for her
   const NINE = ['Friedrich der Grosse', 'König Albert', 'Kaiser', 'Kronprinz Wilhelm', 'Kaiserin', 'Bayern', 'Markgraf', 'Prinzregent Luitpold', 'Grosser Kurfürst'], KAISERS = NINE.filter(n => !REAL[n]); // places 7 to 14 rest on one weak list
   const SHAPES = {Cardiff:[137, 13.3], ...Object.fromEntries(KAISERS.map(n => [n, [172.4, 29]])), Hills:[60, 10], Flags:[10, 4], Lamps:[10, 4]}, FIXED = ['Hills', 'Flags', 'Lamps'];
   const CLEAR = 2.6; // the haze is drawn this much thinner than its distance says, or the ships at three miles could not be told apart on a screen
