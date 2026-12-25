@@ -63,6 +63,8 @@ with sync_playwright() as p:
             if i < n - 1: press('[data-t=next]')
         g.evaluate("()=>{__bsd.ST.d.aa.a40q=6;__bsd.renderAll();__bsd.ST.d.aa.a40q=10;__bsd.renderAll()}"); ok('Christensen' not in tell(), f'{at}: an undo brings the story back too early'); g.evaluate("()=>__bsd.TOUR.close()")
         press('#tourBtn'); late = tell(); ok(all(w in late for w in told), f'{at}: the ordinary tour lost {[w for w in told if w not in late]}'); g.evaluate("()=>__bsd.TOUR.close()")
+        load('texas', '1927'); press('#tourBtn'); g.evaluate("()=>{const B=__bsd;B.ST.d=B.TEMPLATES.find(x=>x.id==='texas').make('1941');B.renderAll()}"); ok(not g.locator('#tourBtn').is_visible() and not g.evaluate("()=>__bsd.TOUR.on"), f'{at}: June 1941 has no cards, but the tour shows')
+        load('texas', '1927'); ok(g.locator('#tourBtn').is_visible(), f'{at}: the button did not come back after June 1941')
         load('warspite', '1915'); ok(not g.locator('#tourBtn').is_visible(), f'{at}: Tour button on a ship without a tour')
         c.close()
     b.close()
