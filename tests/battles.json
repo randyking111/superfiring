@@ -347,41 +347,46 @@
   "sunk": []
  },
  "forcez simple seed 11": {
-  "end": "5684c4c",
-  "minutes": 79,
+  "end": "8ed0ae5",
+  "minutes": 76.3,
   "sunk": [
    "HMS Prince of Wales",
    "HMS Repulse"
   ]
  },
  "forcez simple seed 12": {
-  "end": "782d9bf2",
-  "minutes": 96,
+  "end": "6482b51b",
+  "minutes": 79,
   "sunk": [
-   "HMS Prince of Wales"
+   "HMS Prince of Wales",
+   "HMS Repulse"
   ]
  },
  "forcez standard seed 11": {
-  "end": "fdb0999f",
-  "minutes": 96,
-  "sunk": []
+  "end": "4f4e7bff",
+  "minutes": 96.2,
+  "sunk": [
+   "HMS Repulse"
+  ]
  },
  "forcez standard seed 12": {
-  "end": "783093c",
-  "minutes": 90.3,
+  "end": "db2d7667",
+  "minutes": 81.7,
   "sunk": [
    "HMS Prince of Wales",
    "HMS Repulse"
   ]
  },
  "forcez full seed 11": {
-  "end": "deca6446",
-  "minutes": 96.2,
-  "sunk": []
+  "end": "5d3efdbe",
+  "minutes": 96,
+  "sunk": [
+   "HMS Repulse"
+  ]
  },
  "forcez full seed 12": {
-  "end": "54be53e1",
-  "minutes": 96.3,
+  "end": "b8804cf7",
+  "minutes": 96.2,
   "sunk": [
    "HMS Prince of Wales"
   ]
