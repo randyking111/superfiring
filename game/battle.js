@@ -1583,7 +1583,7 @@ function fortTick(S, u, dt){
   for (const t of u.turrets){ if (t.slowT > 0) t.slowT -= dt; if (t.jamT > 0){ t.jamT -= dt; if (t.jamT <= 0 && t.ok === 'jam'){ t.ok = 'ok'; t.load = Math.max(t.load, 15); logE(S, u, `Gun ${t.i + 1} of ${u.name} is firing again`); } } if (t.load > 0) t.load -= dt * (t.slowT > 0 ? 0.35 : 1); }
   const can = e => u.turrets.some(t => t.ok !== 'out' && bearsOn(t, brgOf(u, e)));
   if ((u.aiT -= dt) <= 0){ u.aiT = 10; let best = null, bs = 0; // the big ships that fire at it draw its fire; let them fall silent or hide, and it turns on the others
-    for (const e of S.ships){ if (e.side === u.side || !fighting(e) || !knows(u, e) || !can(e)) continue; const r = distOf(u, e); if (r > 21000) continue; const sc = (clsOf(e) === 0 ? S.t - (e.firedT ?? -999) < 420 ? 3 : 1.1 : 1.3) * (1.6 - r / 20000) * (e.id === F.tgt ? 1.4 : 1) * (e.idx === 0 ? 1.12 : 1); if (sc > bs){ bs = sc; best = e; } }
+    for (const e of S.ships){ if (e.side === u.side || !fighting(e) || !knows(u, e) || !can(e)) continue; const r = distOf(u, e); if (r > FORT_REACH) continue; const sc = (clsOf(e) === 0 ? S.t - (e.firedT ?? -999) < 420 ? 3 : 1.1 : 1.3) * (1.6 - r / 20000) * (e.id === F.tgt ? 1.4 : 1) * (e.idx === 0 ? 1.12 : 1); if (sc > bs){ bs = sc; best = e; } }
     if ((best ? best.id : -1) !== F.tgt){ F.tgt = best ? best.id : -1; F.q = 0.05; F.straddled = false; F.onTarget = false; F.miss = 99; if (best && S.t >= K.open && K.said !== best.id){ K.said = best.id; logE(S, u, `${u.name} shifts its fire to ${best.name}`); } } }
   const T = F.tgt >= 0 ? S.ships[F.tgt] : null, on = T && alive(T) && knows(u, T), b = T ? brgOf(u, T) : 0, r = T ? distOf(u, T) : 0, fd = on ? atRange(u.tab, r) : null;
   if (on){ F.q *= Math.exp(-dt * (0.15 * Math.max(0, Math.abs(T.turn) - 0.1) * 0.7 + 0.35 * Math.abs(T.accel))); }
@@ -1623,12 +1623,16 @@ function shoreCaptain(S, u){
 }
 // ---- the mission ----
 // Keep the battery busy, bring the big ships home. S.goal counts, from the time the battery may open fire, the share of the guns that are silent
-// or firing at a battleship; the rest are free to fire at the destroyers.
+// or firing at a battleship; the rest are free to fire at the destroyers. Sending the destroyers away is no way round it: a battleship under fire
+// counts only while at least half of those fit to fight are within the battery's reach.
+const FORT_REACH = 21000; // m, the farthest the battery fires at a ship
+const screenNear = S => { const l = S.ships.filter(u => u.side !== S.fort.side && clsOf(u) > 0 && fighting(u) && !u.brokeOff); return !l.length || l.filter(u => distOf(u, S.fort) <= FORT_REACH).length * 2 >= l.length; };
 function goalTick(S, dt){
-  const T = S.fort, G = S.goal || (S.goal = {t:0, busy:0, quiet:0}); if (S.t < T.fort.open) return; const t = S.ships[T.fcm.tgt], big = t && clsOf(t) === 0 && S.t - T.firedT < 180 ? 1 : 0; let q = 0, m = 0;
+  const T = S.fort, G = S.goal || (S.goal = {t:0, busy:0, quiet:0}); if (S.t < T.fort.open) return; const t = S.ships[T.fcm.tgt], big = t && clsOf(t) === 0 && S.t - T.firedT < 180 && screenNear(S) ? 1 : 0; let q = 0, m = 0;
+  if (G.t > 0 && !screenNear(S) && !(S.t - (G.farT ?? -9999) < 1200)){ G.farT = S.t; logE(S, S.ships.find(u => u.side !== T.side), 'Most destroyers are out of the battery\'s reach. Until they come back, only silent guns count as busy', 'bad'); }
   for (const g of T.turrets){ if (g.ok !== 'ok' || S.set.supply !== 'off' && g.ap <= 0) m++; else q += big; } G.t += dt; G.busy += dt * (q + m) / T.turrets.length; G.quiet += dt * m / T.turrets.length;
 }
-const GOAL = {busy:0.8, full:0.95}; // share of the time that wins, and that earns every point: game values. With no orders from the player, captains reach 80% in about four battles of five
+const GOAL = {busy:0.9, full:0.95}; // share of the time that wins, and that earns every point: game values. With no orders from the player, captains reach 90% in about one battle of three
 function goalScore(S){
   const G = S.goal || {t:0, busy:0}, T = S.fort, own = S.ships.filter(u => u.side !== T.side), big = own.filter(u => clsOf(u) === 0), dd = own.filter(u => clsOf(u) > 0), up = big.every(fighting), span = Math.max(1, S.end - T.fort.open), share = G.busy / span; // time after leaving early counts as free
   const out = T.turrets.filter(t => t.ok === 'out').length, hits = dd.reduce((a, u) => a + Math.min(3, u.st.recv), 0), lost = dd.filter(u => !fighting(u)).length;
@@ -1760,7 +1764,7 @@ const SCENARIOS = [
      return {A:[...line([tplShip('washington', '1942')], wx, wy, 290, 26, 'W', 800), ...line([sd], sx, sy, 292, 26, 'SD', 800)], B:line([kir], 0, 0, 130, 18, 'K', 800, () => ({apShare:0.23}))}; }},
   {id:'cherbourg', name:'Cherbourg: Texas and Arkansas against Battery Hamburg', date:'25 June 1944', start:'12:25', light:'noon', sea:0, wind:135, windV:4.1, limit:155 * 60, apShare:0.25, coast:'cherbourg', play:['A'], // wind: Quincy's log; share of armor-piercing shells: not found, an estimate
 
-   blurb:'Keep the four 24 cm guns of Battery Hamburg busy until 15:00, so that they leave the smaller ships alone, and bring both old battleships home. Close and steady, you shoot better, and so do they. Turning, smoke and distance keep you alive. Destroying a gun is a bonus.',
+   blurb:'Keep the four 24 cm guns of Battery Hamburg busy until 15:00, so that they leave the smaller ships alone, and bring both old battleships home. Close and steady, you shoot better, and so do they. Turning, smoke and distance keep you alive. The destroyers must stay within the battery\'s reach. Destroying a gun is a bonus.',
    omitted:'The five minesweepers and the mines are not in this battle yet, nor are the smaller batteries near by. Fletcher-class destroyers stand in for the Sumner-class Barton, O\'Brien and Laffey and the Gleaves-class Hobson and Plunkett. No track chart was found, so the starting places are worked out from ranges and bearings. Who put the first gun out of action is disputed: most accounts say Texas, some a destroyer.',
    vis:{A:25000, B:25000}, sides:{A:{name:'Bombardment Group 2', nation:'US'}, B:{name:'Battery Hamburg', nation:'DE'}},
    build(){ const standIn = (name, cls) => { const d = smallShip('us_fletcher', name); d.meta.cls = `Fletcher, for ${cls} class`; return d; };
@@ -1941,7 +1945,7 @@ function plotLand(S, g, V, big){
   for (const m of S.coast.moles || []){ g.beginPath(); for (let i = 0; i < m.length; i += 2) i ? g.lineTo(X(m[i]), Y(m[i + 1])) : g.moveTo(X(m[0]), Y(m[1])); g.lineWidth = 2; g.stroke(); g.lineWidth = 1; }
   if (!Q.wall || Q.wallAt !== S.coast.wall){ Q.wallAt = S.coast.wall; const seg = Q.wall = [], st = 400, W = S.coast.wall; for (let y = Q.y0; y < Q.y1 + W + st; y += st) for (let x = Q.x0 - W - st; x < Q.x1 + W + st; x += st){ const c = [[x, y], [x + st, y], [x + st, y + st], [x, y + st]], d = c.map(p => Q.dist(...p) - W), p = []; for (let i = 0; i < 4; i++){ const j = (i + 1) % 4; if (d[i] > 0 !== d[j] > 0){ const k = d[i] / (d[i] - d[j]); p.push([c[i][0] + (c[j][0] - c[i][0]) * k, c[i][1] + (c[j][1] - c[i][1]) * k]); } } if (p.length >= 2) seg.push(p[0], p[1]); } }
   g.strokeStyle = 'rgba(160,205,235,0.5)'; g.setLineDash([3, 4]); g.beginPath(); for (let i = 0; i < Q.wall.length; i += 2){ const a = Q.wall[i], b = Q.wall[i + 1]; g.moveTo(X(a[0]), Y(a[1])); g.lineTo(X(b[0]), Y(b[1])); } g.stroke(); g.setLineDash([]);
-  const f = S.fort; if (f && !f.dmg.out){ const far = 21000 * sc, a = t => (t - 90) * Math.PI / 180, seen = new Set(); for (const t of f.turrets){ const key = t.mid + '|' + t.half; if (t.ok === 'out' || seen.has(key)) continue; seen.add(key); const x = X(f.x + t.zl), y = Y(f.y + t.xl); g.beginPath(); g.moveTo(x, y); g.arc(x, y, far, a(t.mid - t.half), a(t.mid + t.half)); g.closePath(); g.fillStyle = 'rgba(255,107,107,0.05)'; g.fill(); g.strokeStyle = 'rgba(255,130,120,0.35)'; g.stroke(); } }
+  const f = S.fort; if (f && !f.dmg.out){ const far = FORT_REACH * sc, a = t => (t - 90) * Math.PI / 180, seen = new Set(); for (const t of f.turrets){ const key = t.mid + '|' + t.half; if (t.ok === 'out' || seen.has(key)) continue; seen.add(key); const x = X(f.x + t.zl), y = Y(f.y + t.xl); g.beginPath(); g.moveTo(x, y); g.arc(x, y, far, a(t.mid - t.half), a(t.mid + t.half)); g.closePath(); g.fillStyle = 'rgba(255,107,107,0.05)'; g.fill(); g.strokeStyle = 'rgba(255,130,120,0.35)'; g.stroke(); } }
   if (big){ g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = '400 13px Barlow, sans-serif'; g.textAlign = 'center'; g.fillText(`Coast: ${S.coast.credit}`, w / 2, h - 12); g.textAlign = 'left'; }
 }
 function plotFort(S, g, V, u, big, picked){
