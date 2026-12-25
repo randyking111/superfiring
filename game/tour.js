@@ -61,11 +61,11 @@ window.__BSD_TOURS = (() => {
       {part:'aa20', v:E, title:'The 20 mm guns', what:'She has 44 of these small guns. Six are up here on Turret 2.', why:'They were for aircraft that got close.', change:'The first 14 came in spring 1942. The ones on Turrets 2 and 4 came in June 1943.', know:'The numbers come from lists of her guns by date. Many of the places on the main deck are estimates.', src:['txGuns', 'txProfile', 'oerlikon'], est:true},
       {part:'ct', v:OLD, title:'The conning tower', what:'This is a small armored room with sides 12 inches thick.', why:'The captain was meant to command from here in battle, behind the armor.', change:'The view through its narrow openings was poor. At Cherbourg in 1944 her captain stayed on the bridge.', know:'The shape is drawn from a photo of March 1914.', src:['phTx14', 'txAsme', 'txCherbourg']},
       {part:'ct', v:C, title:'The conning tower', what:'This is a small armored room with sides 12 inches thick.', why:'The captain was meant to command from here in battle, behind the armor.', change:'The view through its narrow openings was poor. At Cherbourg in 1944 her captain stayed on the bridge.', know:'The shape is drawn from a photo of January 1928, entering Havana.', src:['phTx28', 'txAsme', 'txCherbourg']},
-      {part:'ct', v:WAR, title:'The conning tower', what:'This armored room, with sides 12 inches thick, was meant for the captain in battle.', why:'The armor kept him safe, but he could see little from inside.', change:'On 25 June 1944 a German shell hit the top of it and wrecked the pilot house above. The helmsman, Christen Christensen, died.', know:'Sources agree on the hit but not on the shell: some say 240 mm, some 280 mm.', src:['txCherbourg', 'museum', 'txAsme']},
+      {part:'ct', v:WAR, title:'The conning tower', what:'This armored room, with sides 12 inches thick, was meant for the captain in battle.', why:'The armor kept him safe, but he could see little from inside.', change:'On 25 June 1944 a German shell hit the top of it and wrecked the pilot house above. The helmsman, Christen Christensen, died.', know:'Sources agree on the hit but not on the shell: some say 240 mm, some 280 mm.', src:['txCherbourg', 'museum', 'txAsme'], before:{change:'It has been part of her since 1914.', know:'The thickness of the armor comes from an engineers\u2019 booklet about the ship.', src:['txAsme', 'phTx14']}},
       {part:'bridge', v:A, title:'The bridge', what:'It is an open platform with a canvas screen and an awning.', why:'Officers steered the ship and kept watch from here.', change:'A closed pilot house came only in autumn 1918.', know:'She is drawn from a photo of March 1914. The small house underneath is an estimate.', src:['phTx14', 'txProfile14'], est:true},
       {part:'bridge', v:B, title:'The bridge', what:'The closed pilot house is brand new.', why:'It gave cover to the men steering the ship.', change:'It replaced an open bridge, in dry dock near Newcastle, England, from 20 October to 4 November 1918.', know:'A photo of 21 November 1918 shows it. No source gives the reason; "cover" is our own reading.', src:['phTx18', 'txProfile14'], est:true},
       {part:'bridge', v:C, title:'The bridge', what:'The top level is the flag bridge, a place for an admiral.', why:'Texas became flagship of the U.S. Fleet on 1 September 1927.', change:'It was added above the navigation bridge that summer.', know:'A photo of 4 June 1927 shows her without it. One of January 1928 shows it in place. Widths are right to about half a meter.', src:['phTx27', 'phTx28', 'txRefit']},
-      {part:'bridge', v:WAR, title:'The bridge', what:'The pilot house is on the navigation bridge. The admiral\u2019s flag bridge is above it.', why:'From here the captain could see shells land and turn the ship away, as he did at Cherbourg on 25 June 1944.', change:'A shell wrecked the pilot house that day. She was repaired in England by 4 July.', know:'Heights come from the 1944 plan. The size of each level is partly an estimate.', src:['txOP', 'txCherbourg', 'museum'], est:true},
+      {part:'bridge', v:WAR, title:'The bridge', what:'The pilot house is on the navigation bridge. The admiral\u2019s flag bridge is above it.', why:'From here the captain could see shells land and turn the ship away, as he did at Cherbourg on 25 June 1944.', change:'A shell wrecked the pilot house that day. She was repaired in England by 4 July.', know:'Heights come from the 1944 plan. The size of each level is partly an estimate.', src:['txOP', 'txCherbourg', 'museum'], est:true, before:{why:'From here the captain can see shells land and turn the ship away.', change:'She had no closed pilot house until autumn 1918.', src:['txOP', 'txProfile14', 'museum']}},
       {part:'clock', v:B, title:'The range clock', what:'This dial looks like a clock, but it shows distance, not time.', why:'It told the ships ahead and behind how far away the enemy was, so they could fire even if they could not see it.', change:'The Royal Navy invented it in the war. Texas had none on this mast in October 1917.', know:'It shows in a photo of 21 November 1918.', src:['phTx18', 'rangeClock', 'txProfile14']},
       {part:'clock', v:C, title:'The range clock', what:'This dial looks like a clock, but it shows distance, not time.', why:'It told the ships ahead and behind how far away the enemy was, so they could fire even if they could not see it.', change:'In 1918 it hung much lower on the mast. Here it is just below the fire-control station.', know:'The change shows when photos of November 1918 and January 1928 are compared.', src:['phTx18', 'phTx28', 'rangeClock']},
       {part:'foremast', v:A, title:'The foremast', what:'This tall "cage" mast is woven from thin steel tubes, with a lookout post on top.', why:'From up there men could see where the shells fell. The open weave was light and could take hits.', change:'Cage masts shook as engines and guns grew more powerful. A three-legged mast replaced this one in 1925 to 1926.', know:'She is drawn from photos of October 1913 and March 1914.', src:['phTx13', 'phTx14', 'cageMast']},
@@ -93,7 +93,7 @@ window.__BSD_TOURS = (() => {
       {part:'radar', v:E, title:'The radar mast', what:'The big frame is SK radar, which looked for aircraft. The small antenna above it is SG radar, which looked for ships.', why:'SK could find a bomber about 100 miles away.', change:'Both came in summer 1943. The small one moved above the big one in autumn 1944.', know:'Her radar is listed by date, and a photo of February 1945 shows both.', src:['phTx45', 'txRadar', 'radarBook']},
       {part:'side', v:OLD, title:'The armor belt', what:'A belt of steel up to 12 inches thick runs along the waterline.', why:'It was there to stop shells.', change:'She has no extra outer hull against torpedoes yet. That came in 1925 to 1926.', know:'The thickness is documented. The height of the belt is an estimate.', src:['txAsme', 'txRefit'], est:true},
       {part:'side', v:C, title:'The torpedo blister', what:'A second, outer hull runs along each side.', why:'Torpedoes had become more dangerous, and this gave extra protection.', change:'It was added in the refit of 1925 to 1926 and made her almost 11 feet wider.', know:'The shape forward comes from an aerial photo of 4 June 1927.', src:['phTx27', 'txRefit', 'navyClass']},
-      {part:'side', v:WAR, title:'The torpedo blister', what:'A second, outer hull runs along each side.', why:'It gave extra protection against torpedoes.', change:'It dates from 1925 to 1926. In June 1944 her crew flooded the one on the right side to tilt the ship two degrees, so her guns could reach farther inland.', know:'The shape forward comes from a photo of February 1945.', src:['phTx45', 'txRefit', 'txNormandy']}
+      {part:'side', v:WAR, title:'The torpedo blister', what:'A second, outer hull runs along each side.', why:'It gave extra protection against torpedoes.', change:'It dates from 1925 to 1926. In June 1944 her crew flooded the one on the right side to tilt the ship two degrees, so her guns could reach farther inland.', know:'The shape forward comes from a photo of February 1945.', src:['phTx45', 'txRefit', 'txNormandy'], before:{change:'It dates from 1925 to 1926. This month her crew will find another use for it.', src:['phTx45', 'txRefit']}}
     ]
   };
   return {texas};
@@ -101,7 +101,7 @@ window.__BSD_TOURS = (() => {
 
 window.__BSD_TOUR = api => {
   const {$, ST, SC, CAM, DF, LN, BT, M4, SRC, TEMPLATES, rayHit, modelOf, esc, dNarrow, pLand, dOn, cwOn} = api, TOURS = window.__BSD_TOURS;
-  const S = {on:false, ver:null, stops:[], i:0, know:false, cam:null, was:'', pins:[]};
+  const S = {on:false, before:false, ver:null, stops:[], i:0, know:false, cam:null, was:'', pins:[]};
 
   // ----- which dated version is this? null if the design no longer matches one. Name, year, paint and weathering don't count -----
   const PARTS = ['hull', 'mach', 'main', 'sec', 'aa', 'torp', 'armor', 'fc', 'radar', 'air', 'deck'], none = x => x === undefined || x === null || x === 0 || x === false || x === '' || (typeof x === 'object' && !Object.keys(x).length);
@@ -112,7 +112,8 @@ window.__BSD_TOUR = api => {
     const id = tourId(); if (!id) return null; const d = ST.d, snaps = TEMPLATES.find(t => t.id === id).snaps.map(s => s.s), own = d.meta.snap, fit = modelOf(d);
     return (snaps.includes(own) ? [own, ...snaps.filter(s => s !== own)] : snaps).find(s => fit && fit.key === id + s && PARTS.every(k => same(d[k], refOf(id, s)[k]))) || null;
   }
-  const stopsOf = (id, v) => TOURS[id].cards.filter(c => c.v.includes(v)).map(c => ({...c, ...TOURS[id].places[c.part].find(p => p.v.includes(v))}));
+  // before: a story is about to tell what happened in June 1944, so cards that give it away show their other lines
+  const stopsOf = (id, v, before) => TOURS[id].cards.filter(c => c.v.includes(v)).map(c => ({...c, ...(before && v === '1944' ? c.before : null), ...TOURS[id].places[c.part].find(p => p.v.includes(v))}));
 
   // ----- the button and the card -----
   const css = document.createElement('style'); css.textContent = `
@@ -147,13 +148,13 @@ body.pland #tour{left:auto;right:max(8px,env(safe-area-inset-right,0px));top:8px
   function go(i, focus){
     S.i = i; S.know = false; const s = S.stops[i], p = spot(s); look({yaw:s.cam[0], pitch:s.cam[1], dist:s.cam[2], tx:p[0], ty:p[1], tz:p[2]});
     card(focus); S.pins.forEach((e, k) => e.classList.toggle('on', k === i)); }
-  function open(){
+  function open(o){
     if (S.on || !tourId() || BT.active || LN.on) return; if (ST.view.cut) cwOn(false); // the tour shows the whole ship
-    S.on = true; S.ver = versionOf(); S.stops = S.ver ? stopsOf(tourId(), S.ver) : []; const c = CAM.goal || CAM; S.cam = {yaw:c.yaw, pitch:c.pitch, dist:c.dist, tx:c.tx, ty:c.ty, tz:c.tz};
+    S.on = true; S.before = !!(o && o.before === true); S.ver = versionOf(); S.stops = S.ver ? stopsOf(tourId(), S.ver, S.before) : []; const c = CAM.goal || CAM; S.cam = {yaw:c.yaw, pitch:c.pitch, dist:c.dist, tx:c.tx, ty:c.ty, tz:c.tz};
     document.body.classList.add('tour'); box.hidden = false; pins.hidden = false; pins.innerHTML = S.stops.map((s, k) => `<i>${k + 1}</i>`).join(''); S.pins = [...pins.children];
     if (S.stops.length) go(0, 'h2'); else card('h2'); requestAnimationFrame(place); }
   function close(back){ if (!S.on) return; S.on = false; S.stops = []; document.body.classList.remove('tour'); box.hidden = pins.hidden = true; $('#dTip').classList.remove('on'); if (back){ look(S.cam); if (!btn.hidden) btn.focus({preventScroll:true}); } }
-  btn.addEventListener('click', open);
+  btn.addEventListener('click', () => open());
   box.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t;
     if (t === 'close') close(true); else if (t === 'back') go(S.i - 1, S.i > 1 ? '[data-t=back]' : '[data-t=next]'); else if (t === 'next'){ if (S.i === S.stops.length - 1) close(true); else go(S.i + 1, '[data-t=next]'); }
     else { S.know = !S.know; card('[data-t=know]'); if (S.know) box.querySelector('.hk').scrollIntoView({block:'nearest'}); } });
@@ -187,7 +188,7 @@ body.pland #tour{left:auto;right:max(8px,env(safe-area-inset-right,0px));top:8px
   return {
     get on(){ return S.on; }, open, close, versionOf, stopsOf, stopAt, state:S,
     // called whenever the designer redraws: shows or hides the button, and follows an undo made during the tour
-    sync(){ btn.hidden = !dOn() || !tourId() || !!LN.on; if (!S.on) return; if (!tourId()) return close(false); const v = versionOf(); if (v === S.ver) return; const part = S.stops.length ? S.stops[S.i].part : ''; close(false); open(); const k = S.stops.findIndex(s => s.part === part); if (k > 0) go(k); },
+    sync(){ btn.hidden = !dOn() || !tourId() || !!LN.on; if (!S.on) return; if (!tourId()) return close(false); const v = versionOf(); if (v === S.ver) return; const part = S.stops.length ? S.stops[S.i].part : ''; close(false); open({before:S.before}); const k = S.stops.findIndex(s => s.part === part); if (k > 0) go(k); },
     // how far the ship moves out from under the card: share of the screen, across and up
     shift(){ const w = innerWidth, h = innerHeight; return pLand() ? [(Math.min(350, w * 0.44) + 12) / w, 0] : dNarrow() ? [0, 0.42] : [380 / w, 0]; }
   };
