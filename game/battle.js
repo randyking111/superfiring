@@ -223,7 +223,8 @@ const TRAINING = [{v:'green', label:'Green', k:0.8}, {v:'regular', label:'Regula
 // British ships before the post-Jutland changes were the most vulnerable; Germany had learned at Dogger Bank (1915).
 const flashRisk = d => d.nation === 'UK' ? (d.year <= 1916 ? 3.0 : 1.0) : d.nation === 'DE' ? (d.year >= 1915 ? 0.5 : 0.8) : d.year >= 1930 ? 0.7 : 1.0;
 // Surface detection range of each radar against a battleship (m) and whether it can range and spot fall of shot
-const RADAR_SURF = {ag_sps6:[15000, false], ag_sx:[20000, false], ag_mk25:[22000, true], // Mississippi AG-128, 1955: ESTIMATES. SPS-6 as SPS-12, SX between SP and SG, her Mk 25 as Type 284
+const RADAR_SURF = {uk286:[10000, false], // Type 286P, a small-ship warning set carried by Repulse: ESTIMATE
+  ag_sps6:[15000, false], ag_sx:[20000, false], ag_mk25:[22000, true], // Mississippi AG-128, 1955: ESTIMATES. SPS-6 as SPS-12, SX between SP and SG, her Mk 25 as Type 284
   sf:[16000, false], sa2:[15000, false], // Richelieu, 1943: ranges are estimates, SA-2 as SC
   jb_dem:[12000, false], jb_v20:[15000, false], jb_v11:[24000, true], jb_v30:[20000, false], jb_c10:[30000, true], // Jean Bart: ESTIMATES. DEM as Type 79, DRBV 20 as SPS-12, DRBV 11 as SPS-10, DRBC 10A as Mk 13
   sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
@@ -739,7 +740,7 @@ function move(S, u, dt){
 // Planes beyond the list are stowed in a hangar or below.
 const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1944':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1945':['quarter', [[-111, 10.1], [-111, -10.1], [-125.2, 0.6]]], 'montana 1941d':['quarter', [[-122.7, 9.6], [-122.7, -9.6], [-110.2, 0]]], 'montana 1945':['quarter', [[-122.7, 9.6], [-122.7, -9.6], [-119.7, 0]]], 
   'texas 1927':['turret', [2]], 'texas 1944d':['turret', [2]], 'texas 1945':['turret', [2]], 'warspite 1937':['amid', [[-21.5, -1.9]]],
-  'bismarck 1941b':['amid', [[-9.9, 0.4]]], 'bismarck 1941':['amid', []], 'h39 1944':['quarter', [[-104.1, -8.5]]], 'kgv 1940':['amid', [[-12, 2.4]]], 'pow 1941':['amid', [[-12, 2.4]]],
+  'bismarck 1941b':['amid', [[-9.9, 0.4]]], 'bismarck 1941':['amid', []], 'h39 1944':['quarter', [[-104.1, -8.5]]], 'kgv 1940':['amid', [[-12, 2.4]]], 'pow 1941':['amid', [[-12, 2.4]]], 'repulse 1941':['amid', [[-27.6, -1.4]]],
   'scharnhorst 1939':['amid', [2, [-31, 0]]], 'scharnhorst 1943':['amid', []],
   'kongo 1937':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]], 'kongo 1944':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]],
   'massachusetts 1942':['quarter', [[-81, 10.2], [-92.8, -7.4]]],
