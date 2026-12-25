@@ -2,7 +2,7 @@
 
   python3 tests/check_texas.py
 
-Checks the tags, that every card fits the screen, that the player's own design is never touched, that the chapter picks up where it was left,
+Checks the two warnings where history stops and starts again, that every card fits the screen, that the player's own design is never touched, that the chapter picks up where it was left,
 that it works when saving fails, and that nothing about Christen Christensen or the missing Omaha mission shows.
 Set CHROME to a browser path if Playwright's own is not installed.
 """
@@ -15,8 +15,8 @@ bad = []
 def ok(c, m):
     if not c: bad.append(m)
 
-FIT = """()=>{const q=s=>document.querySelector(s),c=q('#txCard').getBoundingClientRect(),t=q('#txTag'),r=t.getBoundingClientRect(),o=q('#txOut').getBoundingClientRect(),b=q('#txBody'),f=[...document.querySelectorAll('#txCard footer button')].map(e=>e.getBoundingClientRect());
-  return {in:c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight,over:f.some(e=>e.right>c.right+1||e.bottom>c.bottom+1),tag:t.hidden?'':t.textContent,clash:!t.hidden&&(r.bottom>c.top||r.right>o.left),scroll:b.scrollHeight-b.clientHeight,small:f.some(e=>e.height<44),text:b.innerText,wide:document.documentElement.scrollWidth>innerWidth}}"""
+FIT = """()=>{const q=s=>document.querySelector(s),c=q('#txCard').getBoundingClientRect(),o=q('#txOut').getBoundingClientRect(),b=q('#txBody'),f=[...document.querySelectorAll('#txCard footer button')].map(e=>e.getBoundingClientRect());
+  return {in:c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight,over:f.some(e=>e.right>c.right+1||e.bottom>c.bottom+1),clash:o.bottom>c.top&&o.right>c.left,warn:(q('#txBody strong')||{}).innerText||'',scroll:b.scrollHeight-b.clientHeight,small:f.some(e=>e.height<44),text:b.innerText,wide:document.documentElement.scrollWidth>innerWidth}}"""
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
@@ -35,20 +35,19 @@ with sync_playwright() as p:
         def walk(stop):
             while True:
                 i = ev(f"()=>{T}.state.id"); g.wait_for_function("!document.querySelector('#txVeil').classList.contains('on')"); draw(); r = ev(FIT); seen.append(i); words.append(r['text'])
-                want = '' if i == '7' else 'YOUR BATTLE' if i in ('5.4', '6.1') else 'HISTORY'
-                ok(r['tag'] == want, f'{at} {i}: tag {r["tag"]!r}'); ok(r['in'] and not r['over'] and not r['wide'], f'{at} {i}: card off the screen'); ok(not r['clash'], f'{at} {i}: tag and card overlap'); ok(not r['small'], f'{at} {i}: a button under 44 px')
+                want = {'5.4': 'This is now your battle, not history.', '8.1': 'This is the real day.'}.get(i, '')
+                ok(r['warn'] == want, f'{at} {i}: warning {r["warn"]!r}'); ok(r['in'] and not r['over'] and not r['wide'], f'{at} {i}: card off the screen'); ok(not r['clash'], f'{at} {i}: Chapters button over the card'); ok(not r['small'], f'{at} {i}: a button under 44 px')
                 ok(r['scroll'] <= 1 or i == '7' or H < 400, f'{at} {i}: text needs scrolling ({r["scroll"]} px)'); ok(ev("()=>localStorage.getItem('bsd.current')") == mine, f'{at} {i}: the player\'s design was changed')
                 if ev("()=>!!document.querySelector('#txCard .q')"): press('#txCard .q'); words.append(ev("()=>document.querySelector('#txMore').innerText")); q = ev(FIT); ok(q['in'], f'{at} {i}: the note runs off the screen')
                 if i == stop: return
                 if i == '3.1':
-                    press('[data-x=tour]'); ok(ev("()=>__bsd.TOUR.on&&__bsd.TOUR.state.before&&__bsd.TOUR.state.stops.length") == 11, f'{at}: the tour did not open'); draw(2); ok(ev("()=>{const t=document.querySelector('#txTag').getBoundingClientRect(),c=document.querySelector('#tour').getBoundingClientRect();return t.right<=c.left||t.bottom<=c.top||t.left>=c.right}"), f'{at}: tag under the tour card')
+                    press('[data-x=tour]'); ok(ev("()=>__bsd.TOUR.on&&__bsd.TOUR.state.before&&__bsd.TOUR.state.stops.length") == 11, f'{at}: the tour did not open'); draw(2);
                     ok(ev("()=>['.bar','.tools','#strip','.guns','.tabs'].every(s=>{const e=document.querySelector(s);return !e||!e.getClientRects().length})"), f'{at}: designer controls show in the tour')
                     press('#tour [data-t=close]'); g.wait_for_function(f"{T}.state.id==='3.2'"); continue
                 press('#txCard [data-x=next]')
         words = []; walk('5.4'); ok(seen == ['1.1', '1.2', '2.1', '2.2', '3.1', '3.2', '4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '5.1', '5.2', '5.3', '5.4'], f'{at}: order {seen}')
         press('[data-x=more]'); ok('minesweepers' in ev("()=>document.querySelector('#txMore').innerText"), f'{at}: what is left out'); press('[data-x=more]')
-        press('#txCard [data-x=fight]'); draw(12); ok(ev(f"()=>{T}.state.id==='battle'&&__bsd.BT.S.sc.id==='cherbourg'&&document.querySelector('#txTag').textContent") == 'YOUR BATTLE', f'{at}: battle or its tag')
-        ok(ev("()=>{const t=document.querySelector('#txTag').getBoundingClientRect();return ['#hxMe','#hxTar','#hxMap','#hxTime','#hxBar','#hxPad','#hxGun','#hxGo'].filter(s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return false;const r=e.getBoundingClientRect();return r.width&&t.left<r.right&&t.right>r.left&&t.top<r.bottom&&t.bottom>r.top})}") == [], f'{at}: tag covers a battle control')
+        press('#txCard [data-x=fight]'); draw(12); ok(ev(f"()=>{T}.state.id==='battle'&&__bsd.BT.S.sc.id==='cherbourg'"), f'{at}: battle did not start')
         hud = ev("()=>['#hxMe','#hxMap','#hxBar'].filter(s=>{const e=document.querySelector(s);return e&&e.getClientRects().length&&getComputedStyle(e).visibility==='visible'})"); ok(len(hud) == 3, f'{at}: battle controls missing, only {hud}')
         ev("()=>{const h=document.querySelector('[data-hx=hint]');if(h&&h.getClientRects().length)h.click()}"); ok(ev("()=>[...document.querySelectorAll('#bSetup,#bbody [data-hx=leave]')].every(e=>getComputedStyle(e).display==='none')"), f'{at}: a way out of the battle that skips the chapter')
         # fight it out without drawing, then let the chapter notice

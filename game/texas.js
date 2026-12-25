@@ -40,7 +40,7 @@ window.__BSD_TEXAS = api => {
     {id:'4.2', part:NORM, pic:'cliffSmoke', text:'She fires 255 main-gun shells in 34 minutes. Then she must stop shelling the cliff. The landings are about to begin.'},
     {id:'4.3', part:NORM, pic:'cliffBoats', text:'About 225 Army Rangers land there 45 minutes later. They are behind time. Texas has no signal from them. Her captain later wrote that she could have kept firing, had he known.'},
     {id:'4.4', part:NORM, pic:'pits', text:'The Rangers climb the cliff. The gun positions are smashed, and empty. The guns had been moved. Rangers find five in a lane inland and wreck them.'},
-    // PLACE FOR THE OMAHA MISSION (claude/fire-support-design.md): a card of kind 'omaha' goes here. Its tag is YOUR BATTLE on the way in and HISTORY on
+    // PLACE FOR THE OMAHA MISSION (claude/fire-support-design.md): a card of kind 'omaha' goes here. Its card must warn that history stops, and the card after it that history is back. On
     // the way out, and card 4.5 then tells what really happened. Until it is built nothing here may show the player that something is missing.
     {id:'4.5', part:NORM, pic:'omaha', text:'12:23. At Omaha Beach, Texas moves in to 3,000 yards (2.7 km) from the water’s edge. Her guns point almost level. She fires at the way off the beach near Vierville, to help open it.'},
     {id:'4.6', part:NORM, pic:'alongside', text:'7 June. About 90 Rangers can still fight. Two landing craft take them food and ammunition, and bring 34 wounded men back to Texas. One of them dies aboard.'},
@@ -49,10 +49,10 @@ window.__BSD_TEXAS = api => {
     {id:'5.1', part:HAND, pic:'port', text:'The Army needs a port. By 25 June it is fighting its way into Cherbourg. Texas and other ships are sent to help from the sea.'},
     {id:'5.2', part:HAND, pic:'reach', text:'Battery Hamburg stands six miles (10 km) east of the city. It has four big guns. They reach about 29,000 yards (26.6 km). Yours reach 23,000.', more:'Sources give the battery’s reach as anything from 25 km to 40,000 yards (36.6 km). We use the figure for the 24 cm gun it had.'},
     {id:'5.3', part:HAND, pic:'arkansas', text:'Until noon the ships could fire only if fired on. At 12:08 the old battleship Arkansas opens fire. The battery does not answer.'},
-    {id:'5.4', part:HAND, pic:'command', text:'12:25. You take Captain Baker’s place. Keep the battery busy until 15:00, so it leaves the smaller ships alone. Bring both battleships home. This is now your battle, not history.', kind:'command', yours:true},
-    {id:'6.1', part:'Your battle', pic:'after', kind:'ending', yours:true},
-    {id:'7', part:'Your battle and the real one', pic:'after', kind:'table', yours:true},
-    {id:'8.1', part:REAL, pic:'between', text:'This is the real day. The battery opened fire at 12:29. Texas fought it for more than two hours. One gun was destroyed. The other three kept firing.', more:'Most accounts say Texas destroyed the gun. Some say a destroyer may have.', photo:1},
+    {id:'5.4', part:HAND, pic:'command', text:'12:25. You take Captain Baker’s place. Keep the battery busy until 15:00, so it leaves the smaller ships alone. Bring both battleships home. <strong>This is now your battle, not history.</strong>', kind:'command'},
+    {id:'6.1', part:'Your battle', pic:'after', kind:'ending'},
+    {id:'7', part:'Your battle and the real one', pic:'after', kind:'table'},
+    {id:'8.1', part:REAL, pic:'between', text:'<strong>This is the real day.</strong> The battery opened fire at 12:29. Texas fought it for more than two hours. One gun was destroyed. The other three kept firing.', more:'Most accounts say Texas destroyed the gun. Some say a destroyer may have.', photo:1},
     {id:'8.2', part:REAL, pic:'tower', text:'At 13:16, just after a turn, a shell hit the top of her conning tower and burst under the bridge. Captain Baker was thrown down, but not hurt. The ship was steered from the conning tower, and her guns kept firing.', more:'Some sources say the shell was 240 mm, some 280 mm. The one that did not explode was 240 mm.'},
     {id:'8.3', part:REAL, pic:'smoke', text:'Another shell came through her side and did not explode. The destroyer O’Brien was hit, and 13 of her men died. At 15:00 the ships withdrew. Within days the Army held the port and the battery.'},
     {id:'9.1', nine:1, pic:'windows', text:'Christen Christensen was at the helm. He was a quartermaster third class from Brooklyn, 21 years old.'},
@@ -70,7 +70,7 @@ window.__BSD_TEXAS = api => {
   function tableHTML(r){
     const rows = [['Main-gun shells from Texas', r.texas, '206 or 208'], ['Main-gun shells from Arkansas', r.arkansas, '58'], r.simple ? null : ['Texas straddled: shells on both sides of her', r.straddles, 'about 30 to 65'],
       ['Shells that hit Texas', r.duds ? `${r.hits}, ${r.duds} did not explode` : r.hits, '2, 1 did not explode', 'One history also counts a smaller shell that burst in the water against her side.'], ['Destroyers hit', r.dd, '3'], ['Battery guns destroyed', `${r.guns} of 4`, '1 of 4'], ['Battleships lost', r.lost.length || 'none', 'none']].filter(Boolean);
-    return `<table><thead><tr><td></td><th scope="col"><span class="txtag yours">YOUR BATTLE</span></th><th scope="col"><span class="txtag">HISTORY</span><br>25 June 1944</th></tr></thead><tbody>${rows.map(([l, a, b, q]) => `<tr><th scope="row">${l}${q ? ' <button class="txq" data-x="hits" aria-expanded="false" aria-label="More about the hits">?</button>' : ''}</th><td>${a}</td><td>${b}</td></tr>${q ? `<tr class="txqn" hidden><td colspan="3">${q}</td></tr>` : ''}`).join('')}</tbody></table><p>Sources differ, so some numbers are a range. We don’t count the dead in your battle. The next cards are about real men.</p>`;
+    return `<table><thead><tr><td></td><th scope="col">Your battle</th><th scope="col">25 June 1944</th></tr></thead><tbody>${rows.map(([l, a, b, q]) => `<tr><th scope="row">${l}${q ? ' <button class="txq" data-x="hits" aria-expanded="false" aria-label="More about the hits">?</button>' : ''}</th><td>${a}</td><td>${b}</td></tr>${q ? `<tr class="txqn" hidden><td colspan="3">${q}</td></tr>` : ''}`).join('')}</tbody></table><p>Sources differ, so some numbers are a range. We don’t count the dead in your battle. The next cards are about real men.</p>`;
   }
 
   // ---------- state ----------
@@ -88,9 +88,8 @@ body.txon{overflow:hidden}body.txon :is(.bar,.tabs,.tabbody,.plan,.strip,.lcard,
 body.txon:not(.txfight) .sea{position:fixed;inset:0;height:auto;z-index:6}body.txon:not(.txfight) .sea>:not(#view):not(.fallback):not(#fpsBox):not(#tour):not(#tourPins):not(#dTip){display:none!important}
 body.txon:not(.txfight) :is(.hx,.bcams,.blabels,.balert,.bglassm,.bplotbig,#bbody){display:none!important}
 body.txon #bSetup,body.txon #bbody [data-hx=leave]{display:none!important}
-body.txon.txfight #tx{pointer-events:none}body.txon.txfight #tx>:not(#txTag){display:none}body.txon.tour #tx{pointer-events:none}body.txon.tour #tx>:not(#txTag){display:none}
-.txtag{display:inline-block;padding:2px 10px;border-radius:4px;background:#f0e8d2;color:#26241d;font:600 15px/22px var(--cond);white-space:nowrap}.txtag.yours{background:#f0a13a;color:#231500}
-#txTag[hidden]{display:none}#txTag{position:absolute;left:24px;top:24px;font-size:20px;line-height:28px;padding:4px 14px;transition:background-color .5s var(--ease)}
+body.txon.txfight #tx{display:none}body.txon.tour #tx{display:none}
+#txBody p strong{font-weight:700;color:#ffc46b}
 #txOut{position:absolute;right:24px;top:24px;min-height:44px;background:var(--glass);border-color:transparent;color:#f4f1e8}@media(hover:hover){#txOut:hover{background:#101820}}
 #txCard{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(760px,calc(100% - 48px));max-height:calc(100% - 100px);display:flex;flex-direction:column;border-radius:12px;background:rgba(17,20,23,.9)}
 #txBody{padding:18px 24px 6px;overflow-y:auto;overscroll-behavior:contain}#txBody:focus{outline:none}
@@ -100,23 +99,21 @@ body.txon.txfight #tx{pointer-events:none}body.txon.txfight #tx>:not(#txTag){dis
 #txLv{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}#txLv span{margin-right:6px;color:#c3bfb1}
 #txCard table{width:100%;margin:0 0 12px;border-collapse:collapse;font-variant-numeric:tabular-nums}#txCard th,#txCard td{padding:7px 12px 7px 0;border:0;border-bottom:1px solid rgba(255,255,255,.14);text-align:left;font-weight:400;font-size:17px;line-height:24px;color:inherit;vertical-align:middle}#txCard thead th{font-size:15px;color:#c3bfb1}#txCard thead th{vertical-align:top}#txCard th[scope=row]{width:44%}#txCard tbody td{white-space:nowrap}#txCard .txqn td{white-space:normal;font-size:16px;color:#ddd8c9}
 .txq{width:32px;height:32px;margin:-4px 0;border:0;border-radius:50%;background:rgba(255,255,255,.14);font-weight:600}
-#txChart{position:absolute;inset:0;background:#123d66}#txChart[hidden]{display:none}#txChart svg{position:absolute;left:0;top:0;width:100%;height:100%}#txChart p{position:absolute;left:24px;top:64px;margin:0;font-size:13px;line-height:18px;color:#c4d8ea}body.pland #txChart p{left:12px;top:42px;max-width:22vw}#txChart text{font:500 15px var(--cond);fill:#e6f1fb}
+#txChart{position:absolute;inset:0;background:#123d66}#txChart[hidden]{display:none}#txChart svg{position:absolute;left:0;top:0;width:100%;height:100%}#txChart p{position:absolute;left:24px;top:24px;margin:0;font-size:13px;line-height:18px;color:#c4d8ea}body.pland #txChart p{left:12px;top:12px;max-width:22vw}#txChart text{font:500 15px var(--cond);fill:#e6f1fb}
 #txRead{position:absolute;left:50%;top:24px;transform:translateX(-50%);padding:6px 18px;border-radius:8px;background:var(--glass);font:500 18px/26px var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}#txRead b{display:inline-block;min-width:44px;font-size:24px;text-align:right}#txRead[hidden]{display:none}
-#txVeil{position:absolute;inset:0;background:#0c1116;opacity:0;pointer-events:none;transition:opacity .35s}#txVeil.on{opacity:1;transition:none}@media(prefers-reduced-motion:reduce){#txVeil,#txTag{transition:none}}
-body.txon.txfight #txTag{left:50%;top:12px;transform:translateX(-50%);font-size:16px;line-height:24px;padding:2px 12px}body.txon.txfight.bglass #txTag,body.txon.txfight.bbridge #txTag{top:64px}
+#txVeil{position:absolute;inset:0;background:#0c1116;opacity:0;pointer-events:none;transition:opacity .35s}#txVeil.on{opacity:1;transition:none}@media(prefers-reduced-motion:reduce){#txVeil{transition:none}}
 #txDlg{width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:12px;background:#14181b;color:#f4f1e8;overflow-y:auto;font-size:16px;line-height:24px}#txDlg::backdrop{background:rgba(8,16,24,.6)}
 #txDlg header{display:flex;align-items:start;gap:16px;padding:24px 16px 12px 28px}#txDlg header div{flex:1}#txDlg h2{margin:0 0 4px;font:600 32px/36px var(--cond)}#txDlg p{margin:0;color:#c9c5b8}#txDlg .btn{min-height:44px;background:rgba(255,255,255,.1);border-color:transparent;color:inherit}#txDlg .btn.pri{background:#f0e8d2;color:#26241d;font-weight:600}
 #txDlg ol{margin:0;padding:0 0 12px;list-style:none}#txDlg li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:12px 28px;color:#a7a498}#txDlg li.open{margin:4px 12px;padding:16px;border-radius:8px;background:#28323a;color:#f4f1e8}
 #txDlg li>b{font:600 24px/28px var(--cond)}#txDlg li strong{display:block;font:600 20px/24px var(--cond)}#txDlg li span{font-size:15px;line-height:20px}#txDlg li .row{grid-column:2/4;margin:8px 0 0;gap:8px}
-@media(max-width:700px){#txTag{left:12px;top:12px;font-size:17px;line-height:24px}#txOut{right:12px;top:8px}#txCard{bottom:12px;width:calc(100% - 24px)}#txBody{padding:14px 16px 4px}#txBody p{font-size:17px;line-height:25px}#txCard footer{padding:6px 16px 14px;flex-wrap:wrap}#txRead{top:64px}#txDlg header{padding-left:20px}#txDlg li{padding-inline:20px}#txCard th,#txCard td{font-size:15px;line-height:20px;padding-right:8px}#txCard tbody td{white-space:normal}#txCard thead .txtag{margin:0 0 2px;display:table}}
-body.pland #txTag{left:max(12px,env(safe-area-inset-left,0px));top:8px;font-size:16px;line-height:24px;padding:2px 12px}body.pland #txOut{right:max(12px,env(safe-area-inset-right,0px));top:8px}body.pland #txRead{top:8px;font-size:16px}body.pland #txRead b{font-size:20px}
+@media(max-width:700px){#txOut{right:12px;top:8px}#txCard{bottom:12px;width:calc(100% - 24px)}#txBody{padding:14px 16px 4px}#txBody p{font-size:17px;line-height:25px}#txCard footer{padding:6px 16px 14px;flex-wrap:wrap}#txRead{top:64px}#txDlg header{padding-left:20px}#txDlg li{padding-inline:20px}#txCard th,#txCard td{font-size:15px;line-height:20px;padding-right:8px}#txCard tbody td{white-space:normal}}
+body.pland #txOut{right:max(12px,env(safe-area-inset-right,0px));top:8px}body.pland #txRead{top:8px;font-size:16px}body.pland #txRead b{font-size:20px}
 body.pland #txCard{bottom:8px;width:min(720px,calc(100% - 24px));max-height:calc(100% - 60px)}body.pland #txBody{padding:10px 18px 0}body.pland #txBody small{margin:0;font-size:14px}body.pland #txBody p{font-size:17px;line-height:24px;margin-bottom:6px}body.pland #txBody p.sm,body.pland #txBody .n p{font-size:15px;line-height:21px}body.pland #txCard footer{padding:4px 18px 10px}
-body.pland #txCard th,body.pland #txCard td{padding-block:4px;font-size:15px;line-height:20px}body.pland.txon.txfight #txTag,body.pland.txon.txfight.bglass #txTag{left:50%;top:60px}
+body.pland #txCard th,body.pland #txCard td{padding-block:4px;font-size:15px;line-height:20px}
 body.pland #txDlg header{padding:12px 12px 4px 24px}body.pland #txDlg h2{font-size:26px;line-height:30px}body.pland #txDlg li{padding-block:5px}body.pland #txDlg li.open{padding-block:10px;margin-block:2px}
-@media(max-width:700px) and (max-aspect-ratio:5/4){body.txon.txfight #txTag{top:244px}body.txon.txfight.bglass #txTag,body.txon.txfight.bbridge #txTag{top:296px}}
 body.pland .hr:has([data-h=texas]) :is(a,button){min-height:50px;padding-block:2px}`;
   document.head.appendChild(css);
-  const box = document.createElement('div'); box.id = 'tx'; box.innerHTML = `<div id="txChart" hidden></div><div id="txVeil"></div><span class="txtag" id="txTag"></span><button class="btn" id="txOut">Chapters</button><div id="txRead" role="status" hidden></div>
+  const box = document.createElement('div'); box.id = 'tx'; box.innerHTML = `<div id="txChart" hidden></div><div id="txVeil"></div><button class="btn" id="txOut">Chapters</button><div id="txRead" role="status" hidden></div>
     <section id="txCard" aria-label="Story"><div id="txBody" tabindex="-1" aria-live="polite"></div><footer></footer></section>`;
   const dlg = document.createElement('dialog'); dlg.id = 'txDlg'; dlg.setAttribute('aria-labelledby', 'txT'); document.body.append(box, dlg);
   const entry = document.createElement('li'); entry.innerHTML = '<button data-h="texas"><b>USS Texas</b><small>The story of one battleship</small></button>'; // NEW
@@ -250,7 +247,7 @@ body.pland .hr:has([data-h=texas]) :is(a,button){min-height:50px;padding-block:2
 
   // ---------- the battle ----------
   function fight(){
-    giveBack(); hush(); BT.lift = 0; $('#txChart').hidden = $('#txRead').hidden = true; if (!BT.active) BAT.enterBattle(); BT.labels = M.labels; M.id = 'battle'; M.sc = null; M.over = 0; M.res = null; M.stage = 'fight'; document.body.classList.add('txfight'); tag(true); P.at = '5.4'; save();
+    giveBack(); hush(); BT.lift = 0; $('#txChart').hidden = $('#txRead').hidden = true; if (!BT.active) BAT.enterBattle(); BT.labels = M.labels; M.id = 'battle'; M.sc = null; M.over = 0; M.res = null; M.stage = 'fight'; document.body.classList.add('txfight'); P.at = '5.4'; save();
     BAT.startBattle(BAT.scenarioSpec('cherbourg', 'A'), Object.assign({preset:P.level}, BAT.LEVELS[P.level]), (Math.random() * 4294967296) >>> 0); BT.aarDone = true; M.S = BT.S; // the ordinary report stays away: the ending cards take its place
     const tx = shipBy('USS Texas'); if (tx) BT.sel = tx.id; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   }
@@ -271,7 +268,6 @@ body.pland .hr:has([data-h=texas]) :is(a,button){min-height:50px;padding-block:2
   function cher([x0, y0, x1, y1], h, t){ const L = BAT.MAPS.cherbourg.line; let d = ''; for (let i = 0; i < L.length; i += 2) d += `${i ? 'L' : 'M'}${L[i]} ${-L[i + 1]}`; return `<svg viewBox="${x0} ${-y1} ${x1 - x0} ${(y1 - y0) * (big() > 1 ? 1.62 : 1.42)}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="${t}"><path d="${d}L13319 60000L-28488 60000z" fill="#22598c" stroke="#dcebf8" stroke-width="150" stroke-linejoin="round"/>${h}</svg>`; }
 
   // ---------- showing a card ----------
-  const tag = yours => { const e = $('#txTag'); e.textContent = yours ? 'YOUR BATTLE' : 'HISTORY'; e.classList.toggle('yours', !!yours); e.hidden = false; };
   const unit = t => t.replace(/(\d) (?=(?:km|mm|cm|yards|miles|June)\b)/g, '$1\u00a0'); // a number and its unit stay on one line
   const btn = (x, t, c = '', a = '') => `<button class="btn ${c}" data-x="${x}" ${a}>${t}</button>`;
   function picture(c){
@@ -280,8 +276,7 @@ body.pland .hr:has([data-h=texas]) :is(a,button){min-height:50px;padding-block:2
     if (k === 'after') afterStage(); else if (q.at) stageSet(k); else setShip(k); if (q){ M.sc = q; if (q.enter) q.enter(); }
   }
   function show(id){
-    const c = cardOf(id); if (!c || !M.on) return; const same = M.id && cardOf(M.id) && cardOf(M.id).pic === c.pic && M.id !== 'tour', veil = $('#txVeil'); M.id = id; P.at = id; save(); tag(c.yours); $('#txTag').hidden = c.kind === 'table'; // there the two columns carry one tag each
-   
+    const c = cardOf(id); if (!c || !M.on) return; const same = M.id && cardOf(M.id) && cardOf(M.id).pic === c.pic && M.id !== 'tour', veil = $('#txVeil'); M.id = id; P.at = id; save();
     const L = cards(), i = L.indexOf(c), last = i === L.length - 1, body = $('#txBody'), f = $('#txCard footer');
     if (!same){ veil.classList.add('on'); try { picture(c); } catch(e){ console.error(e); } setTimeout(() => veil.classList.remove('on'), 120); }
     let h = c.part ? `<small>${c.part}</small>` : '', q = '';
