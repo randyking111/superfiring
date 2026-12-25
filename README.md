@@ -10,7 +10,8 @@
 | `game/tour.js` | Guided ship tours. Publish it together with the page |
 | `tests/check_ships.py` | Builds every dated ship and reports any that changed |
 | `tests/check_phone.py` | Plays with two thumbs on an emulated phone. Run it after a change to the battle controls or the layout |
-| `tests/check_battles.py` | Fights and replays 68 fixed battles and reports any that end differently |
+| `tests/check_battles.py` | Fights and replays 74 fixed battles and reports any that end differently |
+| `tests/check_range.py` | Plays the call-for-fire practice range (gunnery lesson G11) on computer and phone sizes. Run it after a change to the lesson, Texas of 1944 or the Cherbourg map |
 | `tests/check_tour.py` | Walks the guided tour of USS Texas on computer and phone sizes. Run it after a change to her models or the tour |
 | `tests/war_college.py` | Fights the war college's 5,200 stored battles again (about half an hour; needed when `RULES` goes up) |
 

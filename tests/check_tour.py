@@ -54,6 +54,17 @@ with sync_playwright() as p:
         g.evaluate("()=>{__bsd.ST.d.aa.a40q=10;__bsd.renderAll()}"); ok(g.evaluate("()=>__bsd.TOUR.state.stops.length") == 12, f'{at}: tour not back after the change is undone'); g.keyboard.press('Escape'); ok(not g.evaluate("()=>__bsd.TOUR.on"), f'{at}: Escape')
         g.evaluate("()=>{Object.assign(__bsd.ST.d.look,{camo:'std'});__bsd.ST.d.meta.name='My Texas';__bsd.renderAll()}"); ok(g.evaluate("()=>__bsd.TOUR.versionOf()") == '1945', f'{at}: paint or name took the tour away')
         if not touch: load('texas', '1945'); g.evaluate("()=>__bsd.cwOn(true)"); press('#tourBtn'); ok(not g.evaluate("()=>__bsd.ST.view.cut"), f'{at}: cutaway still on during the tour'); g.evaluate("()=>__bsd.TOUR.close()")
+        # before the Cherbourg battle no June 1944 card may give the story away; the ordinary tour still tells it
+        load('texas', '1944'); tell = lambda: g.evaluate("()=>{const T=__bsd.TOUR,o=[];for(const s of T.state.stops)o.push([s.what,s.why,s.change,s.know,...s.src].join(' '));return o.join(' ')}"); told = ['Christensen', 'Cherbourg', '25 June', 'flooded', 'wrecked']
+        g.evaluate("()=>__bsd.TOUR.open({before:true})"); early = tell(); n = g.evaluate("()=>__bsd.TOUR.state.stops.length"); ok(not [w for w in told if w in early], f'{at}: the tour before the battle gives away {[w for w in told if w in early]}')
+        for i in range(n):
+            settle(); press('[data-t=know]'); r = g.evaluate("()=>{const S=__bsd.TOUR.state,b=document.querySelector('#tour').getBoundingClientRect();return {l:document.querySelectorAll('#tour .hk a').length,n:S.stops[S.i].src.length,in:b.top>=0&&b.bottom<=innerHeight,t:document.querySelector('#tour').innerText}}")
+            ok(r['l'] == r['n'] > 0, f'{at} before, stop {i+1}: a source is missing'); ok(r['in'], f'{at} before, stop {i+1}: card off the screen'); ok(not [w for w in told if w in r['t']], f'{at} before, stop {i+1}: gives the story away')
+            if i < n - 1: press('[data-t=next]')
+        g.evaluate("()=>{__bsd.ST.d.aa.a40q=6;__bsd.renderAll();__bsd.ST.d.aa.a40q=10;__bsd.renderAll()}"); ok('Christensen' not in tell(), f'{at}: an undo brings the story back too early'); g.evaluate("()=>__bsd.TOUR.close()")
+        press('#tourBtn'); late = tell(); ok(all(w in late for w in told), f'{at}: the ordinary tour lost {[w for w in told if w not in late]}'); g.evaluate("()=>__bsd.TOUR.close()")
+        load('texas', '1927'); press('#tourBtn'); g.evaluate("()=>{const B=__bsd;B.ST.d=B.TEMPLATES.find(x=>x.id==='texas').make('1941');B.renderAll()}"); ok(not g.locator('#tourBtn').is_visible() and not g.evaluate("()=>__bsd.TOUR.on"), f'{at}: June 1941 has no cards, but the tour shows')
+        load('texas', '1927'); ok(g.locator('#tourBtn').is_visible(), f'{at}: the button did not come back after June 1941')
         load('warspite', '1915'); ok(not g.locator('#tourBtn').is_visible(), f'{at}: Tour button on a ship without a tour')
         c.close()
     b.close()
