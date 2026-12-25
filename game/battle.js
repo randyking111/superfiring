@@ -9,12 +9,12 @@ const deckOf = (u, f, h) => withStyle(u.hs || (u.hs = styleOf(u.d)), () => deckA
 // NavWeaps and Wikipedia gun pages; sources, conflicts and the figures still unconfirmed: claude/battle-data-check.md.
 // Keys without a MAIN_GUNS entry are other shells for the same gun, chosen by a design's main.shell.
 const SHELLS = {
-  us12_45:[394.6, 823], us12_50:[394.6, 869], us14_45:[635, 792], us14_50:[635, 823], us16_45:[957, 792], us16_45b:[1225, 701], us16_50:[1225, 762],
+  us12_45:[394.6, 823], us12_50:[394.6, 869], us14_45:[635, 792], us14_50:[635, 823], us16_45:[957, 792], us16_45b:[1225, 701], us16_50:[1225, 762], lx16_50:[957, 853], // lx16_50: Mark 2, 2,110-lb shell at 2,800 ft/s (NavWeaps)
   us14_45m:[680, 792], us16_45m5:[1016, 768], // modernized 14"/45 (1930s) and 16"/45 Mk 5 with heavier shells
-  uk12_45:[386, 831], uk12_50:[389.8, 869], uk135:[567, 787], uk135h:[635, 759], uk15_42:[871, 747], uk16_45:[929, 788], uk14_45:[721, 757],
+  uk12_45:[386, 831], uk12_50:[389.8, 869], uk135:[567, 787], uk135h:[635, 759], uk15_42:[871, 747], uk16_45:[929, 788], uk18_45:[1323, 808], uk14_45:[721, 757],
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
   fr12_45:[432, 783], fr134:[555, 794], fr13_50:[560, 870], fr15_45:[884, 830],
-  de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820],
+  de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820], de16_52:[1030, 810],
   ru12_52:[470.9, 762], ru12_52m:[470.9, 762], // 305 mm/52 Pattern 1907, shell of 1911 (NavWeaps); m: the same shell, served faster after the 1931-34 rebuild
   it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850]
 };
@@ -25,13 +25,16 @@ const SHELLS = {
 const ANY = [-10, 90];
 const LOADING = {
   us14_45:[38.6, 0, 0, 4], us14_45m:[31.9, 0, 0, 4], us14_50:[21, 0, 0, 3], us16_45:[37.8, 1, 1, 8], us16_50:[29.2, 5, 5, 12],
+  lx16_50:[28.8, 5, 5, 8], // 2 rounds a minute, loading at 5 degrees (NavWeaps); elevating speed not found: that of the 16"/45 Mark 1
   uk12_45:[40, ...ANY, 3], uk135:[34.3, ...ANY, 3], uk15_42:[36, ...ANY, 5], uk16_45:[38.6, 3, 3, 10], uk14_45:[28.8, 5, 5, 8],
   jp14_45:[30, -5, 20, 5], jp16_45:[30, -5, 20, 5], jp18_45:[30, 3, 3, 8],
   fr13_50:[34.3, -5, 15, 6], fr15_45:[36.4, ...ANY, 5.5],
   de12_50:[21.5, 5, 5, 4], de15_45:[17.5, 2.5, 2.5, 5], de11_54:[15.1, 2, 2, 8], de15_52:[25.5, 2.5, 2.5, 6],
   it12_46:[30, ...ANY, 5], it15_50:[43.5, 15, 15, 6],
   ru12_52:[33.3, -5, 15, 3.5], ru12_52m:[20, -3, 15, 3.5], // 1.8 rounds a minute as built (NavWeaps); 3 after the rebuild, 2 above 15 degrees (alternathistory.ru)
+  de16_52:[25.5, 2.5, 2.5, 6], // H-39: cycle published (about 2 rounds a minute); loading angle and elevating speed taken from the 38 cm, an estimate
   // ESTIMATES, from the nearest gun of the same navy or general reference
+  uk18_45:[38.6, 3, 3, 10], // never built: 1.5 rounds a minute, the lower figure expected in 1921
   us12_45:[25, 0, 0, 4], us12_50:[25, 0, 0, 4], us16_45b:[29.2, 5, 5, 12], uk12_50:[40, ...ANY, 3], jp12_45:[40, ...ANY, 3], jp12_50:[40, ...ANY, 3],
   fr12_45:[40, ...ANY, 4], fr134:[34.3, ...ANY, 4], de11_45:[17.5, 5, 5, 4], de11_50:[17.5, 5, 5, 4], it126:[28, 5, 5, 5]
 };
@@ -303,6 +306,7 @@ const TUBES = {
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
   nelson1927:{t:'uk_245', carry:12, at:both(10)}, // tubes 10 degrees off the bow; number aboard is an estimate
+  g31927:{t:'uk_245', carry:12, at:both(90)}, n31928:{t:'uk_245', carry:12, at:both(90)}, // never built: one broadside tube each side in the designs; number aboard as Nelson's
   kongo1913:{t:'jp_43', carry:20, at:both(90, 90, 90, 90)},
   cavour1915:{t:'it_450', carry:9, at:[...both(90), 180]},
   bayern1916:{t:'de_h8', carry:20, at:[0, ...both(70, 70)]},
@@ -661,14 +665,16 @@ function move(S, u, dt){
 // Where the planes stand, in meters forward of amidships and to starboard (rules 9). Dated ships: read off their models on 23 Dec 2026 and
 // kept here as part of the rules, so a later change to a model does not change old battles. A number alone is a turret's roof.
 // Planes beyond the list are stowed in a hangar or below.
-const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1944':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1945':['quarter', [[-111, 10.1], [-111, -10.1], [-125.2, 0.6]]], 
+const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1944':['quarter', [[-111, 10.1], [-111, -10.1], [-93, 3.5]]], 'newjersey 1945':['quarter', [[-111, 10.1], [-111, -10.1], [-125.2, 0.6]]], 'montana 1941d':['quarter', [[-122.7, 9.6], [-122.7, -9.6], [-110.2, 0]]], 'montana 1945':['quarter', [[-122.7, 9.6], [-122.7, -9.6], [-119.7, 0]]], 
   'texas 1927':['turret', [2]], 'texas 1944d':['turret', [2]], 'texas 1945':['turret', [2]], 'warspite 1937':['amid', [[-21.5, -1.9]]],
-  'bismarck 1941b':['amid', [[-9.9, 0.4]]], 'bismarck 1941':['amid', []], 'kgv 1940':['amid', [[-12, 2.4]]], 'pow 1941':['amid', [[-12, 2.4]]],
+  'bismarck 1941b':['amid', [[-9.9, 0.4]]], 'bismarck 1941':['amid', []], 'h39 1944':['quarter', [[-104.1, -8.5]]], 'kgv 1940':['amid', [[-12, 2.4]]], 'pow 1941':['amid', [[-12, 2.4]]],
   'scharnhorst 1939':['amid', [2, [-31, 0]]], 'scharnhorst 1943':['amid', []],
   'kongo 1937':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]], 'kongo 1944':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]],
+  'massachusetts 1942':['quarter', [[-81, 10.2], [-92.8, -7.4]]],
   'southdakota 1942':['quarter', [[-90.4, -8.8], [-80, 11.6], [-92.7, 1.7]]], 'washington 1942':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]],
   'tennessee 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'california 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'westvirginia 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'maryland 1944':['quarter', [[-73.4, 0], [-84.2, 0]]],
   'mississippi 1944':['quarter', [[-73.8, 0], [-84.6, 0]]], 'pennsylvania 1944':['quarter', [[-71.2, 0], [-82.4, 0]]], 'yamashiro 1944':['quarter', [[-86.0, -6.1], [-72.9, 6.1]]],
+  'littorio 1940':['quarter', [[-102.6, 0], [-87.7, 5.3], [-87.7, -5.3]]], 'littorio 1943':['quarter', [[-102.6, 0], [-87.7, 5.3], [-87.7, -5.3]]],
   'yamato 1941':['quarter', [[-94.5, 9.6], [-94.5, -9.6], [-113.4, -10.5]]], 'yamato 1945':['quarter', [[-92.4, 6.9]]],
   'dunkerque 1940':['quarter', [[-94.8, 0]]], 'dunkerque 1937':['quarter', []]
 };
