@@ -15,7 +15,7 @@ const SHELLS = {
   uk12_45:[386, 831], uk12_50:[389.8, 869], uk135:[567, 787], uk135h:[635, 759], uk15_42:[871, 747], uk16_45:[929, 788], uk18_45:[1323, 808], uk14_45:[721, 757],
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
   fr12_45:[432, 783], fr134:[555, 794], fr13_50:[560, 870], fr15_45:[884, 830],
-  de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820], de16_52:[1030, 810],
+  de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], pz11_52:[300, 910, 1.17], de15_52:[800, 820], de16_52:[1030, 810],
   ru12_52:[470.9, 762], ru12_52m:[470.9, 762], // 305 mm/52 Pattern 1907, shell of 1911 (NavWeaps); m: the same shell, served faster after the 1931-34 rebuild
   it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850],
   ag6_47:[59, 762] // 6"/47 dual-purpose, Mississippi AG-128: 130-lb armor-piercing shell at 2,500 ft/s (NavWeaps)
@@ -31,7 +31,7 @@ const LOADING = {
   uk12_45:[40, ...ANY, 3], uk135:[34.3, ...ANY, 3], uk15_42:[36, ...ANY, 5], uk16_45:[38.6, 3, 3, 10], uk14_45:[28.8, 5, 5, 8],
   jp14_45:[30, -5, 20, 5], jp16_45:[30, -5, 20, 5], jp18_45:[30, 3, 3, 8],
   fr13_50:[34.3, -5, 15, 6], fr15_45:[36.4, ...ANY, 5.5],
-  de12_50:[21.5, 5, 5, 4], de15_45:[17.5, 2.5, 2.5, 5], de11_54:[15.1, 2, 2, 8], de15_52:[25.5, 2.5, 2.5, 6],
+  de12_50:[21.5, 5, 5, 4], de15_45:[17.5, 2.5, 2.5, 5], de11_54:[15.1, 2, 2, 8], pz11_52:[21.5, 2, 2, 8], de15_52:[25.5, 2.5, 2.5, 6],
   it12_46:[30, ...ANY, 5], it15_50:[43.5, 15, 15, 6],
   ru12_52:[33.3, -5, 15, 3.5], ru12_52m:[20, -3, 15, 3.5], // 1.8 rounds a minute as built (NavWeaps); 3 after the rebuild, 2 above 15 degrees (alternathistory.ru)
   de16_52:[25.5, 2.5, 2.5, 6], // H-39: cycle published (about 2 rounds a minute); loading angle and elevating speed taken from the 38 cm, an estimate
@@ -58,7 +58,7 @@ const cdAt = M => { for (let i = 1; i < CD_M.length; i++) if (M <= CD_M[i][0]){ 
 const formFactor = year => year < 1917 ? 1.55 : year < 1925 ? 1.25 : 1.0;
 function gunShell(gunV, shell){
   const G = byV(MAIN_GUNS, gunV), s = SHELLS[shell] || SHELLS[gunV];
-  return {cal:G.cal, mm:G.cal * 25.4, kg:s ? s[0] : 635 * Math.pow(G.cal / 14, 3), mv:s ? s[1] : 790, i:formFactor(G.year), year:G.year, label:G.label};
+  return {cal:G.cal, mm:G.cal * 25.4, kg:s ? s[0] : 635 * Math.pow(G.cal / 14, 3), mv:s ? s[1] : 790, i:s && s[2] || formFactor(G.year), year:G.year, label:G.label}; // s[2]: drag factor of a shell whose published range table the usual one misses
 }
 function secShell(S){ const mm = (S.cal || 5) * 25.4; return {cal:S.cal || 5, mm, kg:1.27e-5 * mm * mm * mm, mv:S.kind === 'casemate' ? 850 : 800, i:formFactor(S.year) * 1.05, year:S.year, label:S.label}; }
 // Point-mass trajectory with drag and an exponential atmosphere. Returns [range, time of flight, angle of fall (deg), striking velocity, apex].
@@ -225,7 +225,8 @@ const RADAR_SURF = {ag_sps6:[15000, false], ag_sx:[20000, false], ag_mk25:[22000
   sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
   jp22:[20000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
   // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family and Type 960 from Type 79, FuMO 27 from FuMO 23
-  uk960:[12000, false], uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true]};
+  uk960:[12000, false], uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true],
+  pz_fmg:[16000, true]}; // Graf Spee's FuMG 38: ESTIMATE, below FuMO 23
 const RADAR_NEW = ['uk274', 'uk277', 'uk279', 'uk279b', 'uk279m', 'de27']; // did nothing under rules 1
 
 // How far (m) each set can direct main guns at a target nobody on board can see. Game values: Mk 8 and Mk 3 fitted to when each
@@ -329,11 +330,16 @@ const TORPS = {
 const TUBE_ARC = 45, TUBE_LOAD = 80; // degrees; seconds to load a tube again (Hood took 60 to 82 s in 1923)
 const both = (...a) => a.flatMap(x => [x, -x]);
 const LION_T = {t:'uk_mk2', carry:14, at:both(90)}, SEYD_T = {t:'de_g7', carry:11, at:[0, 180, ...both(70)]};
+const PZ_T = {t:'de_g7a', carry:8, at:both(90, 90, 90, 90), deck:60, salvo:4, x:-0.382, once:true};
 const TUBES = {
   texas1914:{t:'us_mk3', carry:12, at:both(90, 90)}, texas1918:{t:'us_mk9', carry:12, at:both(90, 90)},
   warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)}, barham1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, valiant1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, malaya1916:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
+  // Deutschland class: two quadruple mounts on the quarterdeck, one a side (builder's plans of Graf Spee); 53.3 cm from 1934 at the latest. x: where they stand, in lengths forward of amidships; salvo: one mount;
+  // once: no spares, so a tube that has fired stays empty and never draws on the other side's torpedoes.
+  // ESTIMATES: no spare torpedoes found in a source, so 8 aboard; arc 30 to 150 degrees a side, as for Scharnhorst's mounts
+  gspee1939:PZ_T, scheer1936:PZ_T, scheer1941:PZ_T, deutschland1934:PZ_T, deutschland1942:PZ_T,
   h391944:{t:'de_g7a', carry:20, at:both(10, 10, 10)}, // six bow tubes 10 degrees off the bow; 20 torpedoes aboard is a guess
   nelson1927:{t:'uk_245', carry:12, at:both(10)}, // tubes 10 degrees off the bow; number aboard is an estimate
   g31927:{t:'uk_245', carry:12, at:both(90)}, n31928:{t:'uk_245', carry:12, at:both(90)}, // never built: one broadside tube each side in the designs; number aboard as Nelson's
@@ -353,7 +359,7 @@ function tubePlan(d){
   const n = Math.round(d.torp || 0); if (n < 1) return null;
   const m = d.meta || {}, P = TUBES[(m.template || '') + (m.snap || '')] || TUBES[m.name];
   const p = P && P.at.length === n ? P : {t:navyTorp(d.nation, d.year), carry:Math.min(20, n * 4), at:[...Array(n - n % 2).keys()].map(i => i % 2 ? -90 : 90).concat(n % 2 ? [d.nation === 'DE' ? 0 : 180] : [])};
-  return {type:p.t, T:TORPS[p.t], c:0, p:0, s:0, tubes:p.at.map(a => ({a, arc:p.deck || TUBE_ARC, load:0})), left:p.carry, deck:!!p.deck, salvo:p.deck ? 3 : 4, from:0, state:'', t0:-999, tgt:-1, hold:false};
+  return {type:p.t, T:TORPS[p.t], c:0, p:0, s:0, tubes:p.at.map(a => ({a, arc:p.deck || TUBE_ARC, load:0})), left:p.carry, deck:!!p.deck, x:p.x || 0, once:!!p.once, salvo:p.salvo || (p.deck ? 3 : 4), from:0, state:'', t0:-999, tgt:-1, hold:false};
 }
 const tubesOn = (u, rel) => u.torp.tubes.filter(t => t.load <= 0 && Math.abs(n180(rel - t.a)) <= t.arc);
 const NO_PLANES = {plane:'none', count:0, cat:'none', catTurret:2};
@@ -713,7 +719,8 @@ const PLANE_AT10 = {'texas 1944d':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'te
 // From rules 11: read off her model after the detail pass of 23 Dec 2026, two planes on the port catapult and one on the starboard one
 const PLANE_AT11 = {'southdakota 1942':['quarter', [[-90.4, -8.8], [-78.1, -12.1], [-91.2, 8.5]]]};
 // From rules 14: read off the models when the ships were built, 24 Dec 2026
-const PLANE_AT14 = {'nagato 1936':['amid', [[-47.0, -6.0]]], 'nagato 1944':['amid', [[-47.0, -6.0]]], 'pennsylvania 1931':['quarter', [[-78.8, 0], {t:2, x:3.8}]],
+const PLANE_AT14 = {'gspee 1939':['amid', [[-12.0, 0]]], 'scheer 1936':['amid', [[-11.1, 0]]], 'scheer 1941':['amid', [[-12.0, 0]]], 'deutschland 1942':['amid', [[15.6, 0]]],
+  'nagato 1936':['amid', [[-47.0, -6.0]]], 'nagato 1944':['amid', [[-47.0, -6.0]]], 'pennsylvania 1931':['quarter', [[-78.8, 0], {t:2, x:3.8}]],
   'nevada 1941':['quarter', [[-66.9, 0], {t:2, x:-2.2}, {t:2, x:7.4}]], 'nevada 1944':['quarter', [[-66.9, 0], [-77.8, 0]]], 'colorado 1944':['quarter', [[-74.9, -5.8]]],
   'northcarolina 1941':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]], 'northcarolina 1945':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]]};
 function planeList(d, turrets, n, rules = RULES){
@@ -938,7 +945,7 @@ function meet(x, y, T, h, w, v){
 }
 // The fastest setting that reaches the target with `share` of its range or less, and whether the tubes bear
 function torpSolution(u, T, share){
-  for (const [kn, rng] of u.torp.T.set){ const m = meet(u.x, u.y, T, T.hdg, T.v, kn * KN); if (m && m.run <= rng * share){ const rel = n180(m.brg - u.hdg), side = rel >= 0 ? 's' : 'p'; if (u.torp.tubes) return Object.assign(m, {kn, rng, rel, side, bears:u.torp.tubes.some(t => Math.abs(n180(rel - t.a)) <= t.arc), n:Math.min(u.torp.left, tubesOn(u, rel).length)}); return Object.assign(m, {kn, rng, rel, side, bears:Math.abs(rel) > 35 && Math.abs(rel) < 145, n:u.torp.c || u.torp[side]}); } }
+  for (const [kn, rng] of u.torp.T.set){ const m = meet(u.x, u.y, T, T.hdg, T.v, kn * KN); if (m && m.run <= rng * share){ const rel = n180(m.brg - u.hdg), side = rel >= 0 ? 's' : 'p'; if (u.torp.tubes) return Object.assign(m, {kn, rng, rel, side, bears:u.torp.tubes.some(t => t.load < 1e8 && Math.abs(n180(rel - t.a)) <= t.arc), n:Math.min(u.torp.left, tubesOn(u, rel).length)}); return Object.assign(m, {kn, rng, rel, side, bears:Math.abs(rel) > 35 && Math.abs(rel) < 145, n:u.torp.c || u.torp[side]}); } }
   return null;
 }
 // Error in the estimate of the target's course (deg) and speed (kn): plotting by radar, by eye at night, by eye in daylight
@@ -955,9 +962,9 @@ function fireTorps(S, u, T, share){
   // ships of one division attacking within two minutes count as one attack for the enemy's lookouts
   let A = W.tubes ? null : S.attacks.find(a => a.div === u.div && a.side === u.side && S.t - a.t < 120);
   if (!A){ A = {id:S.attacks.length, div:u.div, side:u.side, t:S.t, seen:false}; S.attacks.push(A); }
-  for (let i = 0; i < n; i++){ const c = m.brg + (i - (n - 1) / 2) * 1.2 + gauss(S) * 0.7, h = c * Math.PI / 180, end = W.tubes && Math.abs(Math.cos(tubesOn(u, q.rel)[i].a * Math.PI / 180)) > 0.99 ? (Math.abs(q.rel) < 90 ? 1 : -1) : 0, [x, y] = toWorld(u, end * u.L * 0.52, end ? 0 : (q.side === 's' ? 1 : -1) * u.B * 0.6);
+  for (let i = 0; i < n; i++){ const c = m.brg + (i - (n - 1) / 2) * 1.2 + gauss(S) * 0.7, h = c * Math.PI / 180, end = W.tubes && Math.abs(Math.cos(tubesOn(u, q.rel)[i].a * Math.PI / 180)) > 0.99 ? (Math.abs(q.rel) < 90 ? 1 : -1) : 0, [x, y] = toWorld(u, end ? end * u.L * 0.52 : (W.x || 0) * u.L, end ? 0 : (q.side === 's' ? 1 : -1) * u.B * 0.6);
     S.torps.push({id:S.torpN++, atk:A.id, from:u.id, side:u.side, x, y, x0:x, y0:y, h, v:q.kn * KN, run:0, max:q.rng, W:W.T}); }
-  if (W.tubes){ W.left -= n; tubesOn(u, q.rel).slice(0, n).forEach(t => { t.load = TUBE_LOAD; }); W.t0 = S.t; } else if (W.c) W.c -= n; else W[q.side] -= n;
+  if (W.tubes){ W.left -= n; tubesOn(u, q.rel).slice(0, n).forEach(t => { t.load = W.once ? 1e9 : TUBE_LOAD; }); W.t0 = S.t; } else if (W.c) W.c -= n; else W[q.side] -= n;
   u.st.torpFired += n;
   if (u.side === S.player) logE(S, u, `${u.name} fires ${n === 1 ? 'a torpedo' : n + ' torpedoes'} at ${T.name}, ${(distOf(u, T) / 1000).toFixed(1)} km`);
   // a battleship's tubes give nothing away when they fire: lookouts see only the tracks, and only when they are close
