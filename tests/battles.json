@@ -260,63 +260,103 @@
   "sunk": []
  },
  "victorious simple seed 11": {
-  "end": "5adebfd8",
+  "end": "5acc43d2",
   "minutes": 17,
   "sunk": []
  },
  "victorious simple seed 12": {
-  "end": "72de10a3",
+  "end": "14ce7645",
   "minutes": 16.2,
   "sunk": []
  },
  "victorious standard seed 11": {
-  "end": "ca21b547",
+  "end": "79185029",
   "minutes": 17,
   "sunk": []
  },
  "victorious standard seed 12": {
-  "end": "7ffacde5",
+  "end": "f09be64b",
   "minutes": 16.2,
   "sunk": []
  },
  "victorious full seed 11": {
-  "end": "ea561217",
+  "end": "f481e635",
   "minutes": 18.7,
   "sunk": []
  },
  "victorious full seed 12": {
-  "end": "ebbc21ec",
+  "end": "67b2fa72",
   "minutes": 16.2,
   "sunk": []
  },
  "arkroyal simple seed 11": {
-  "end": "1c74078e",
+  "end": "ade09fcc",
   "minutes": 22,
   "sunk": []
  },
  "arkroyal simple seed 12": {
-  "end": "b54adb53",
+  "end": "ebcd071",
   "minutes": 23.3,
   "sunk": []
  },
  "arkroyal standard seed 11": {
-  "end": "e0213872",
+  "end": "ca803bec",
   "minutes": 22.2,
   "sunk": []
  },
  "arkroyal standard seed 12": {
-  "end": "c86f461a",
+  "end": "7df89ac",
   "minutes": 23.5,
   "sunk": []
  },
  "arkroyal full seed 11": {
-  "end": "8f662b9f",
+  "end": "b1b40391",
   "minutes": 22,
   "sunk": []
  },
  "arkroyal full seed 12": {
-  "end": "b0ee1953",
+  "end": "c45d2551",
   "minutes": 24,
   "sunk": []
+ },
+ "forcez simple seed 11": {
+  "end": "5684c4c",
+  "minutes": 79,
+  "sunk": [
+   "HMS Prince of Wales",
+   "HMS Repulse"
+  ]
+ },
+ "forcez simple seed 12": {
+  "end": "782d9bf2",
+  "minutes": 96,
+  "sunk": [
+   "HMS Prince of Wales"
+  ]
+ },
+ "forcez standard seed 11": {
+  "end": "fdb0999f",
+  "minutes": 96,
+  "sunk": []
+ },
+ "forcez standard seed 12": {
+  "end": "783093c",
+  "minutes": 90.3,
+  "sunk": [
+   "HMS Prince of Wales",
+   "HMS Repulse"
+  ]
+ },
+ "forcez full seed 11": {
+  "end": "deca6446",
+  "minutes": 96.2,
+  "sunk": []
+ },
+ "forcez full seed 12": {
+  "end": "54be53e1",
+  "minutes": 96.3,
+  "sunk": [
+   "HMS Prince of Wales"
+  ]
  }
 }

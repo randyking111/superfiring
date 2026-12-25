@@ -147,7 +147,7 @@ const SIM_DT = 0.5, KN = 0.5144;
 //  12: a jammed rudder is repaired after a while, a few never are; captains keep within sight in custom battles, and custom battles can have weather that changes (sc.change, claude/weather-design.md)
 //  13: battleships fire the torpedo tubes their designs carry (claude/torpedo-tubes.md)
 //  15: torpedoes let in far more water, can cut power and shafts, and can capsize a ship (claude/torpedo-damage.md)
-//  18: aircraft attack ships with torpedoes, and ships shoot back and dodge (claude/air-attack.md). 16 and 17 are kept for coasts and mines. Without a raid nothing changes
+//  18: aircraft attack ships with torpedoes and bombs, and ships shoot back and dodge (claude/air-attack.md). 16 and 17 are kept for coasts and mines. Without a raid nothing changes
 const RULES = 18, R_AIR = 18, R_TORP = 15, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
 const recordSet = rec => Object.assign({rules:1}, rec.set);
 const LEVELS = {
@@ -164,7 +164,7 @@ const SYS = [
   ['foreign', 'Foreign equipment effects', [['off', 'Off'], ['on', 'Slower repair of foreign guns and radar']]],
   ['screens', 'Cruisers and destroyers', [['on', 'On: included in the scenarios that have them'], ['off', 'Off: battleships and battlecruisers only']]],
   ['torpedoes', 'Torpedoes', [['on', 'On: tracks, warnings, turning away, duds, flooding'], ['off', 'Off']]],
-  ['raids', 'Air attack', [['on', 'On: torpedo planes, anti-aircraft fire, dodging'], ['off', 'Off, except in battles against aircraft alone']]],
+  ['raids', 'Air attack', [['on', 'On: torpedo planes, bombers, anti-aircraft fire, dodging'], ['off', 'Off, except in battles against aircraft alone']]],
   ['weather', 'Sea, wind and rain', [['simple', 'Simple: rough seas slow ships and spoil their aim'], ['standard', 'Standard: also wet forward turrets, washed-out casemates and your own smoke across your aim'], ['full', 'Full: also faster flooding, and wind that pushes shells until fire control learns to correct'], ['off', 'Off: the sea has no effect, there are no squalls and the weather does not change']]]
 ];
 // ---- sea and wind ----
@@ -421,6 +421,7 @@ function makeUnit(S, spec, side, idx){
     fuel:d.mach.fuel * (fd.fuel ?? 0.7), slick:0,
     st:{fired:0, hits:0, pen:0, recv:0, recvPen:0, secFired:0, secHits:0, torpFired:0, torpHits:0, torpRecv:0},
     gl:loadingOf(d, small, s), foreignGun:isForeign(G, d), foreignRadar:d.radar.some(r => isForeign(byV(RADARS, r), d))};
+  if (spec.aaK) u.aaK = spec.aaK; // scenario: guns or directors out of order
   if (planes && S.set.rules >= R_PLANES) u.planes.list = planeList(d, turrets, planes, S.set.rules);
   const D = u.dmg, norm = s.normal / LT;
   D.hp0 = small ? small.hp : 0.0008 * norm * (A.scheme === 'aon' ? 1.1 : 1); D.hp = [D.hp0 * 0.3, D.hp0 * 0.4, D.hp0 * 0.3];
@@ -1231,7 +1232,7 @@ function applyHit(S, T, u, sh, H){
     const [x, y] = toWorld(T, H.xl, H.zl); S.fx.push({k:'splash', x, y, kg:sh.sh.kg, main:sh.main}); return; }
   const set = S.set, D = T.dmg, A = T.d.armor, kg = sh.sh.kg, HE = sh.type === 'HE';
   // penetration
-  let P = penNormal(sh.sh, sh.v) * (HE ? 0.22 : 1), eff = H.armor, ob = 0;
+  let P = sh.bomb ? sh.bomb.pen : penNormal(sh.sh, sh.v) * (HE ? 0.22 : 1), eff = H.armor, ob = 0;
   if (set.gunnery === 'full'){
     if (!H.vert) eff = effDeck(H.armor, sh.fall) / DECK_K;
     else { const sideN = H.zl >= 0 ? T.hdg + 90 : T.hdg - 90, asp = n180(brgOf(T, {x:sh.x0, y:sh.y0}) - sideN); ob = beltObliq(sh.fall, H.loc === 'turret' || H.loc === 'barbette' ? Math.abs(asp) * 0.5 : Math.abs(asp), H.loc === 'belt' ? A.angle : 0); eff = effVert(H.armor, ob); }
@@ -1240,7 +1241,7 @@ function applyHit(S, T, u, sh, H){
   let ricochet = set.gunnery === 'full' && !HE && ((H.vert && ob > 62) || (!H.vert && sh.fall < 9 && H.loc !== 'super'));
   if (ricochet && pen && S.rnd() < 0.7) pen = false; else ricochet = false;
   const over = pen && !HE && eff < P * 0.08 && (['super', 'side', 'ends', 'deckEnds'].includes(H.loc) || T.small && H.armor < 20) && S.rnd() < 0.55;
-  const sevK = Math.pow(kg / 871, 0.9) * (pen ? (over ? 0.3 : 1) : 0.2) * (HE ? (pen ? 0.85 : 0.5) : 1);
+  const sevK = Math.pow(kg / 871, 0.9) * (pen ? (over ? 0.3 : 1) : 0.2) * (HE ? (pen ? 0.85 : 0.5) : 1) * (sh.bomb ? 1.6 : 1); // a bomb carries far more explosive than a shell of her weight
   const locK = {super:0.6, ends:0.8, side:0.6, deckEnds:0.8, belt:1.2, deck:1.2, upper:1, turret:0.8, turretRoof:0.8, barbette:1, ct:0.6, under:1.3}[H.loc] || 1;
   const dmg = sevK * locK;
   const sec = H.f < 0.33 ? 0 : H.f > 0.67 ? 2 : 1;
@@ -1297,7 +1298,7 @@ function applyHit(S, T, u, sh, H){
   // a destroyer's boilers and engines have no protection at all
   if (clsOf(T) === 3 && pen && sh.sh.mm >= 87){ const x = S.rnd(); if (x < 0.05){ D.engine = 0.02; res.push('stopped'); } else if (x < 0.17){ D.engine *= 0.5; res.push('speed halved'); } }
   const range = sh.r;
-  const entry = {t:S.t, from:u.id, to:T.id, gun:sh.sh.label, cal:sh.sh.cal, main:sh.main, type:sh.type, loc:LOC_NAME[H.loc] || H.loc, pen:pen && !over, over, ricochet, armor:Math.round(H.armor), eff:Math.round(eff), P:Math.round(P), range:Math.round(range), res};
+  const entry = {t:S.t, from:u.id ?? -1, to:T.id, gun:sh.sh.label, cal:sh.sh.cal, main:sh.main, type:sh.type, loc:LOC_NAME[H.loc] || H.loc, pen:pen && !over, over, ricochet, armor:Math.round(H.armor), eff:Math.round(eff), P:Math.round(P), range:Math.round(range), res};
   if (sh.main || pen) S.hits.push(entry);
   if (sh.main){ const txt = `${u.name} hits ${T.name}: ${entry.loc}, ${ricochet ? 'ricochets' : over ? 'passes through' : pen ? 'penetrates' : 'does not penetrate'}${res.length ? ' (' + res.join(', ') + ')' : ''}`; logE(S, u, txt, res.includes('MAGAZINE EXPLOSION') ? 'boom' : pen ? 'hit' : ''); }
   noteMark(S, T, sh, H, pen ? over ? 1 : 2 : 0, res.includes('funnel holed'));
@@ -1305,6 +1306,7 @@ function applyHit(S, T, u, sh, H){
   if (set.damage === 'simple'){ const tot = D.hp[0] + D.hp[1] + D.hp[2]; if (tot <= 0 || D.hp[1] <= -D.hp0 * 0.05){ startSinking(S, T, 'sunk by gunfire', 180); }
     T.turrets.forEach(t => { const s2 = t.f < 0.33 ? 0 : t.f > 0.67 ? 2 : 1; if (D.hp[s2] <= 0 && t.ok !== 'out') t.ok = 'out'; }); }
   else if (!T.target && !D.out && D.hp[0] + D.hp[1] + D.hp[2] <= 0){ D.out = true; logE(S, T, `${T.name} is a wreck, out of action`, 'bad'); }
+  return entry;
 }
 function explode(S, T, by, xl){ if (T.target) return;
   if (T.exploded) return; T.exploded = true;
@@ -1388,8 +1390,18 @@ function damageTick(S, u, dt){
 const AIRCRAFT = {
   swordfish:{label:'Swordfish', full:'Fairey Swordfish', nation:'UK', kn:[90, 80], turn:7, run0:6300, drop:900, alt:[1500, 18], span:13.9, W:{label:'18-inch Mk XII', kn:40, max:1370, kg:176, ok:0.9}},
   kate:{label:'B5N', full:'Nakajima B5N', nation:'JP', kn:[140, 150], turn:4.5, run0:8000, drop:950, alt:[2000, 60], span:15.5, W:{label:'45 cm Type 91', kn:42, max:2000, kg:240, ok:0.9}},
-  avenger:{label:'Avenger', full:'Grumman Avenger, 1944', nation:'US', kn:[145, 180], turn:4.5, run0:9000, drop:1200, alt:[2500, 150], span:16.5, W:{label:'22.4-inch Mk 13', kn:33.5, max:3660, kg:270, ok:0.85}}
+  avenger:{label:'Avenger', full:'Grumman Avenger, 1944', nation:'US', kn:[145, 180], turn:4.5, run0:9000, drop:1200, alt:[2500, 150], span:16.5, W:{label:'22.4-inch Mk 13', kn:33.5, max:3660, kg:270, ok:0.85}},
+  nell:{label:'G3M', full:'Mitsubishi G3M, torpedoes', nation:'JP', kn:[145, 150], turn:3.5, run0:8000, drop:1000, alt:[2000, 40], frail:1.7, span:25, W:{label:'45 cm Type 91', kn:42, max:2000, kg:205, ok:0.9}},
+  betty:{label:'G4M', full:'Mitsubishi G4M, torpedoes', nation:'JP', kn:[160, 165], turn:3.5, run0:8000, drop:850, alt:[2000, 35], frail:1.7, span:25, W:{label:'45 cm Type 91', kn:42, max:2000, kg:205, ok:0.9}},
+  // frail: these big bombers had no protected fuel tanks and burned easily; times the losses. Game value
+  // bombers: alt is cruising and release height, gap the distance between planes in formation, err the usual miss (m) along and across at regular skill
+  val:{kind:'dive', label:'D3A', full:'Aichi D3A, dive bombing', nation:'JP', kn:[130, 150], turn:5, run0:2400, alt:[3500, 450], gap:60, err:[47, 47], span:14.4, load:'jp250'},
+  sbd:{kind:'dive', label:'Dauntless', full:'Douglas Dauntless, dive bombing', nation:'US', kn:[125, 145], turn:5, run0:2400, alt:[3700, 500], gap:60, err:[47, 47], span:12.7, load:'us1000'},
+  nellb:{kind:'level', label:'G3M', full:'Mitsubishi G3M, level bombing', nation:'JP', kn:[145, 145], turn:3, run0:5600, alt:[3050, 3050], gap:36, err:[85, 75], frail:1.7, span:25, load:'jp500'}
 };
+// Bombs. pen: deck steel (mm) one goes through at the game's usual measure. Weights are the real ones; pen, and mm for the size of the hole, are game values
+const BOMBS = {jp250:{label:'250 kg bomb', kg:250, mm:300, pen:50, type:'HE'}, jp500:{label:'500 kg armor-piercing bomb', kg:500, mm:360, pen:95, type:'AP'}, us1000:{label:'1,000 lb bomb', kg:454, mm:460, pen:60, type:'HE'}};
+const DIVE_V = 110, CLOUD_MIN = {dive:900, level:700}; // m/s downward; lowest cloud base (m) under which each kind can still attack
 const AIR_RUDDER = 0.6; // chance that a hit right aft jams the rudder: these torpedoes run shallow. Game value
 const AIR_AWAY = 125; // a captain left to himself turns away unless that means turning more than this (degrees). Most captains preferred away; it bares the rudders
 const AIR_SKILL = {green:1.3, regular:1, veteran:0.85, elite:0.75}; // times the dropping range and the aiming error
@@ -1400,7 +1412,7 @@ const RADAR_AIR = ['cxam', 'sk', 'sk2', 'sp', 'sps12', 'sa2', 'uk79', 'uk279', '
 const AA_PLANE = 274, AA_BELT = [{r:9000, t:240, name:'heavy guns'}, {r:3000, t:90, name:'medium guns'}, {r:1200, t:32, name:'light guns'}], AA_HURT = 6;
 const airOn = S => !!S.flights;
 const liveIn = f => f.planes.filter(p => !p.down), armedIn = f => f.planes.filter(p => !p.down && p.arm), flying = f => f.state !== 'wait' && f.state !== 'gone';
-const many = (n, w) => `${n} ${w}${n === 1 || /fish$/.test(w) ? '' : 's'}`;
+const many = (n, w) => `${n} ${w}${n === 1 || /fish$/.test(w) ? '' : /s$/.test(w) ? 'es' : 's'}`;
 function aaBelts(u){
   if (u.belts) return u.belts; const b = [0, 0, 0], d = u.d;
   if (u.small) b[0] = 0.55, b[1] = 0.3, b[2] = 0.15;
@@ -1410,24 +1422,25 @@ function aaBelts(u){
 }
 // What is left of her anti-aircraft fire just now, 0 to 1 and a little more for a trained crew
 function aaPower(S, u){
-  if (!fighting(u) || u.target) return 0; const D = u.dmg; let k = u.sec.ok * u.crewK * (1 - Math.min(0.5, D.fires.length * 0.05));
+  if (!fighting(u) || u.target) return 0; const D = u.dmg; let k = (u.aaK || 1) * u.sec.ok * u.crewK * (1 - Math.min(0.5, D.fires.length * 0.05));
   if (Math.abs(D.list) > 10) k *= 0.6; if (D.power > 0 && S.set.damage === 'full') k *= 0.5; if (Math.abs(u.turn) > 0.35) k *= 0.8;
   if (S.night) k *= u.radarRanging && u.radarOK ? 0.75 : 0.4; if (u.d.nation === 'JP') k *= 0.5; // poor directors: a game value
   if (u.wx) k *= 1 - 0.35 * Math.min(1, u.wx.err / 0.05); return k;
 }
 function makeRaids(S, sc){
   S.flights = null; if (S.set.rules < R_AIR || !(sc.raids || []).length || S.set.raids === 'off' && !sc.airOnly) return;
-  S.flights = []; S.raids = sc.raids.map((r, i) => { const T = AIRCRAFT[r.type], q = {i, side:r.side, name:r.name || `${T.full} raid`, type:r.type, T, target:r.target || null, st:{torpFired:0, torpHits:0}, sent:0, down:0, hurt:0, back:0, said:false};
-    for (const f of r.flights){ q.sent += f.n; S.flights.push({id:S.flights.length, rd:i, side:r.side, T, n:f.n, t:f.t, brg:f.brg, r:f.r || 20000, sd:f.sd, ang:f.ang ?? 70, k:AIR_SKILL[f.skill || r.skill] || 1, state:'wait', x:0, y:0, z:T.alt[0], h:0, v:0, tgt:-1, seen:false, age:0, pres:0, atk:-1,
-      planes:Array.from({length:f.n}, (_, j) => ({j, ox:(j - (f.n - 1) / 2) * 140, oy:-Math.abs(j - (f.n - 1) / 2) * 45, arm:true, down:false, hurt:0, dr:0})) }); }
+  S.flights = []; S.bombs = []; S.raids = sc.raids.map((r, i) => { const T = AIRCRAFT[r.type], q = {i, side:r.side, name:r.name || `${T.full} raid`, type:r.type, T, target:r.target || null, st:{torpFired:0, torpHits:0, bombs:0, bombHits:0, hits:0, pen:0, secHits:0}, bomb:T.kind ? BOMBS[r.load || T.load] : null, sent:0, down:0, hurt:0, back:0, said:false};
+    for (const f of r.flights){ q.sent += f.n; S.flights.push({id:S.flights.length, rd:i, side:r.side, T, n:f.n, t:f.t, brg:f.brg, r:f.r || 20000, sd:f.sd, ang:f.ang ?? 70, target:f.target || null, k:AIR_SKILL[f.skill || r.skill] || 1, state:'wait', x:0, y:0, z:T.alt[0], h:0, v:0, tgt:-1, seen:false, age:0, pres:0, atk:-1,
+      planes:Array.from({length:f.n}, (_, j) => ({j, ox:(j - (f.n - 1) / 2) * (T.gap || 140), oy:T.kind === 'level' ? 0 : -Math.abs(j - (f.n - 1) / 2) * (T.gap ? 20 : 45), arm:true, down:false, hurt:0, dr:0})) }); }
     return q; });
 }
-const planeAt = (f, p) => { const h = f.h * Math.PI / 180; return [f.x + p.ox * Math.cos(h) + p.oy * Math.sin(h), f.y - p.ox * Math.sin(h) + p.oy * Math.cos(h)]; };
+const planeZ = (f, p) => p.z ?? f.z, slant = (u, f) => Math.hypot(u.x - f.x, u.y - f.y, f.z);
+const planeAt = (f, p) => { if (p.x !== undefined) return [p.x, p.y]; const h = f.h * Math.PI / 180; return [f.x + p.ox * Math.cos(h) + p.oy * Math.sin(h), f.y - p.ox * Math.sin(h) + p.oy * Math.cos(h)]; };
 // Two flights to a ship, starting with the biggest; a raid sent against one ship goes for her while she floats
 function airTarget(S, f){
   const cur = S.ships[f.tgt]; if (cur && fighting(cur)) return cur;
   const l = S.ships.filter(e => e.side !== f.side && alive(e) && !e.sinking && !e.target); if (!l.length) return null;
-  const own = l.find(e => e.name === S.raids[f.rd].target); if (own){ f.tgt = own.id; return own; }
+  const own = l.find(e => e.name === (f.target || S.raids[f.rd].target)); if (own){ f.tgt = own.id; return own; }
   const c = Math.min(...l.map(clsOf)), big = l.filter(e => clsOf(e) === c), k = S.flights.filter(o => o.rd === f.rd).indexOf(f), T = big[(k >> 1) % big.length]; f.tgt = T.id; return T;
 }
 const sideWord = (T, f) => { const a = n180(brgOf(T, f) - T.hdg), b = Math.abs(a), s = a >= 0 ? 'starboard' : 'port'; return b < 25 ? 'ahead' : b < 65 ? `the ${s} bow` : b < 115 ? s : b < 155 ? `the ${s} quarter` : 'astern'; };
@@ -1446,7 +1459,7 @@ function airReport(S, f, by){
 }
 // Does her captain dodge by himself? On the player's side only until the player takes the helm
 const airAuto = (S, u) => u.side !== S.player || !!leaderOf(S, u).discretion;
-function flightGone(S, f){ f.state = 'gone'; const q = S.raids[f.rd]; q.back += liveIn(f).length; if (!S.flights.some(o => o.rd === f.rd && o.state !== 'gone')){ const u = S.ships.find(x => x.side !== f.side && alive(x)); if (q.said) logE(S, u, `The last ${q.T.label} ${q.back ? 'turn for home' : 'is down'}. ${many(q.sent, 'plane')} came, ${q.down} shot down, ${many(q.st.torpFired, 'torpedo').replace('torpedos', 'torpedoes')} dropped, ${many(q.st.torpHits, 'hit')}`, 'end'); } }
+function flightGone(S, f){ f.state = 'gone'; const q = S.raids[f.rd]; q.back += liveIn(f).length; if (!S.flights.some(o => o.rd === f.rd && o.state !== 'gone')){ const u = S.ships.find(x => x.side !== f.side && alive(x)); if (q.said) logE(S, u, `The last ${q.T.label} ${q.back ? 'turn for home' : 'is down'}. ${many(q.sent, 'plane')} came, ${q.down} shot down, ${q.bomb ? many(q.st.bombs, 'bomb') : many(q.st.torpFired, 'torpedo').replace('torpedos', 'torpedoes')} dropped, ${many(q.st.torpHits + q.st.bombHits, 'hit')}`, 'end'); } }
 function dropTorp(S, f, p, T){
   const q = S.raids[f.rd], W = f.T.W, [x, y] = planeAt(f, p), sea = S.set.weather === 'off' ? 0 : seaIdx(S); p.arm = false; q.st.torpFired++; f.drops = (f.drops || 0) + 1; f.dropR = (f.dropR || 0) + distOf({x, y}, T);
   if (f.atk < 0){ f.atk = S.attacks.length; S.attacks.push({id:f.atk, div:'air', side:f.side, t:S.t, seen:false, seenT:S.t + 4 + 8 * S.rnd(), air:true}); }
@@ -1460,15 +1473,21 @@ function dropTorp(S, f, p, T){
 function flightTick(S, f, dt){
   if (f.state === 'wait'){ if (S.t < f.t) return; const T = airTarget(S, f); if (!T){ f.state = 'gone'; return; } const b = f.brg * Math.PI / 180; f.x = T.x + Math.sin(b) * f.r; f.y = T.y + Math.cos(b) * f.r; f.h = n360(f.brg + 180); f.v = f.T.kn[0] * KN; f.state = 'in'; f.p = {x:f.x, y:f.y, z:f.z, h:f.h}; }
   if (f.state === 'gone') return; f.p = {x:f.x, y:f.y, z:f.z, h:f.h}; f.age += dt; if (!liveIn(f).length) return flightGone(S, f);
-  const T = f.state === 'out' ? S.ships[f.tgt] : airTarget(S, f), A = f.T; let want = f.h, v = A.kn[0], z = f.low ? Math.min(A.alt[0], 150) : A.alt[0], run0 = f.low ? A.run0 * 0.55 : A.run0; if (!T){ f.state = 'out'; return; }
+  const T = f.state === 'out' ? S.ships[f.tgt] : airTarget(S, f), A = f.T; let want = f.h, v = A.kn[0], z = f.low ? Math.min(A.alt[0], 150) : A.alt[0], run0 = f.low ? A.run0 * 0.55 : A.run0; if (A.kind && S.sc.cloud) z = Math.min(z, S.sc.cloud - 60); if (!T){ f.state = 'out'; return; }
   const d = distOf(f, T), away = brgOf(T, f);
   if (f.state === 'in'){
     // make for a place off the target's bow or beam, going round her at a distance if she is in the way
     const a = (T.hdg + f.sd * f.ang) * Math.PI / 180, P = {x:T.x + Math.sin(a) * run0, y:T.y + Math.cos(a) * run0}, off = n180(brgOf(T, P) - away), to = brgOf(f, P), dp = distOf(f, P), pass = Math.abs(n180(to - brgOf(f, T)));
     want = pass < 90 && d * Math.sin(pass * Math.PI / 180) < run0 * 0.8 && dp > 0.7 * d ? n360(brgOf(f, T) + (off >= 0 ? -1 : 1) * (d > run0 ? Math.asin(run0 * 0.95 / d) * 180 / Math.PI : 95)) : to;
-    if ((dp < 900 || Math.abs(off) < 14 && d < run0 * 1.08 || f.age > 900 && d < run0 * 1.4) && !rainHides(S, f, T)){ f.state = 'run'; f.age = 0; for (const p of f.planes) p.dr = A.drop * f.k * clamp(1 + 0.22 * gauss(S), 0.6, 1.6);
-      if (f.seen) logE(S, T, `${many(liveIn(f).length, A.label)} run${liveIn(f).length === 1 ? 's' : ''} in on ${T.name} from ${sideWord(T, f)}`, T.side === S.player ? 'bad' : ''); }
+    if ((dp < 900 || Math.abs(off) < 14 && d < run0 * 1.08 || f.age > 900 && d < run0 * 1.4) && !rainHides(S, f, T)){ if (A.kind && S.sc.cloud && S.sc.cloud < CLOUD_MIN[A.kind]){ f.state = 'out'; f.hid = true; f.age = 0; return; } // the cloud hides her: they go home
+      f.state = 'run'; f.age = 0; if (A.kind) startRun(S, f); for (const p of f.planes) p.dr = A.drop * f.k * clamp(1 + 0.22 * gauss(S), 0.6, 1.6);
+      if (f.seen) logE(S, T, `${many(liveIn(f).length, A.label)} ${A.kind === 'dive' ? 'tip over to dive on' : A.kind ? 'start their bombing run on' : liveIn(f).length === 1 ? 'runs in on' : 'run in on'} ${T.name} from ${sideWord(T, f)}`, T.side === S.player ? 'bad' : ''); }
     else if (f.age > 1500) f.state = 'out';
+  } else if (f.state === 'run' && A.kind === 'dive'){ if (diveTick(S, f, T, dt)) return; f.state = 'out'; f.age = 0; saidBombs(S, f, T);
+  } else if (f.state === 'run' && A.kind){
+    // straight and level to the point from which the bombs will fall where she is going
+    const tof = Math.sqrt(2 * f.z / 9.81), hr = T.hdg * Math.PI / 180, Q = {x:T.x + T.v * Math.sin(hr) * tof, y:T.y + T.v * Math.cos(hr) * tof}, R = f.v * tof, dq = distOf(f, Q); want = dq > R + 400 ? brgOf(f, Q) : f.h; v = A.kn[1];
+    if (dq <= R + f.v * dt || f.age > 200){ if (f.age <= 200 && Math.abs(n180(brgOf(f, Q) - f.h)) < 12) dropStick(S, f, T, tof, R); for (const p of armedIn(f)) p.arm = false; f.state = 'out'; f.age = 0; saidBombs(S, f, T); }
   } else if (f.state === 'run'){
     const m = meet(f.x, f.y, T, T.hdg, T.v, A.W.kn * KN); want = m ? m.brg : brgOf(f, T); v = A.kn[1]; z = A.alt[1];
     const early = S.set.gunnery === 'full' ? 1 + 0.5 * Math.min(1, f.pres) : 1; // Full: heavy fire makes them let go sooner
@@ -1480,48 +1499,83 @@ function flightTick(S, f, dt){
     if (!armedIn(f).length || f.age > 400 || d < 350){ for (const p of armedIn(f)) p.arm = false; f.state = 'out'; f.age = 0;
       if (f.seen && f.drops) logE(S, T, `${many(f.drops, 'torpedo').replace('torpedos', 'torpedoes')} dropped ${Math.round(f.dropR / f.drops / 50) * 50} m from ${T.name}`, T.side === S.player ? 'bad' : ''); }
   } else { // away, low and weaving, then up into the cloud
-    want = n360(away + 25 * Math.sin(f.age * 0.25 + f.id)); v = A.kn[1] * 1.05; z = d > 5000 ? A.alt[0] : A.alt[1] * 0.8; if (d > 13000 || S.sc.cloud && f.z > S.sc.cloud && d > 6500) return flightGone(S, f); }
+    want = n360(away + 25 * Math.sin(f.age * 0.25 + f.id)); v = A.kn[1] * 1.05; z = A.kind === 'level' || f.hid ? A.alt[0] : d > 5000 ? A.alt[0] : A.kind ? 60 : A.alt[1] * 0.8; if (A.kind) rejoin(f, dt); if (d > 13000 || S.sc.cloud && f.z > S.sc.cloud && d > 6500) return flightGone(S, f); }
   const turn = clamp(n180(want - f.h), -A.turn * dt, A.turn * dt); f.bank = turn / (A.turn * dt); f.h = n360(f.h + turn); f.v += clamp(v * KN - f.v, -2 * dt, 2 * dt);
   f.z += clamp(z - f.z, -(f.state === 'run' ? Math.max(12, (A.alt[0] - A.alt[1]) / 35) : 12) * dt, 7 * dt); f.x += f.v * Math.sin(f.h * Math.PI / 180) * dt; f.y += f.v * Math.cos(f.h * Math.PI / 180) * dt;
   if (!f.seen && S.tick % 4 === 0){ const by = airSeen(S, f); if (by) airReport(S, f, by); }
 }
+// ---- bombs (step 2) ----
+function startRun(S, f){ for (const p of f.planes) if (!p.down && S.rnd() < 0.03 + 0.2 * Math.min(1, f.pres)){ p.arm = false; p.quit = true; } if (f.T.kind === 'dive') for (const p of f.planes){ const [x, y] = planeAt(f, p); p.x = x; p.y = y; p.z = f.z; p.h = f.h; } f.vz = clamp((f.z - f.T.alt[1]) / (f.T.run0 / 85), 20, DIVE_V); }
+// One after another they dive steeply, each following her until he lets go; then he pulls out low over the sea. True while any is still diving
+function diveTick(S, f, T, dt){
+  const A = f.T, hr = T.hdg * Math.PI / 180, vx = T.v * Math.sin(hr), vy = T.v * Math.cos(hr), tf = A.alt[1] / 150; f.p = {x:f.x, y:f.y, z:f.z, h:f.h}; let busy = false, n = 0, sx = 0, sy = 0, sz = 0;
+  f.planes.forEach((p, j) => { if (p.down) return; p.p = {x:p.x, y:p.y, z:p.z, h:p.h}; const wait = f.age < j * 3;
+    if (wait || p.off){ const a = p.h * Math.PI / 180, v = p.off ? 92 : 45; p.x += Math.sin(a) * v * dt; p.y += Math.cos(a) * v * dt; if (p.off) p.z += clamp(60 - p.z, -45 * dt, 8 * dt); else busy = true; }
+    else { busy = true; const tr = Math.max(dt, (p.z - A.alt[1]) / f.vz), gx = T.x + vx * (tr + tf) - p.x, gy = T.y + vy * (tr + tf) - p.y, g = Math.hypot(gx, gy) || 1, v = Math.min(95, Math.max(0, g - 45 * tf) / tr); p.h = g > 30 ? n360(Math.atan2(gx, gy) * 180 / Math.PI) : p.h; p.x += gx / g * v * dt; p.y += gy / g * v * dt; p.z -= f.vz * dt;
+      if (p.z <= A.alt[1]){ p.off = true; if (p.arm){ p.arm = false; const e = f.k * (1.6 - 0.6 * f.vz / DIVE_V) * (1 + 0.6 * Math.min(1, f.pres) + (p.hurt ? 0.3 : 0)) * (S.smoke.length && smokeBlocks(S, f, T) ? 1.5 : 1), slip = 16 * Math.abs(T.turn), far = Math.min(1, 80 * tf / g); dropBomb(S, f, p.x, p.y, p.z, p.x + gx * far + gauss(S) * Math.hypot(A.err[0] * e, slip), p.y + gy * far + gauss(S) * Math.hypot(A.err[1] * e, slip), tf); } } }
+    n++; sx += p.x; sy += p.y; sz += p.z; });
+  if (!n) return false; f.x = sx / n; f.y = sy / n; f.z = sz / n; const l = liveIn(f)[0]; f.h = l.h; return busy && f.age < 120;
+}
+// the planes that dived singly close up again on the way home
+function rejoin(f, dt){ for (const p of f.planes){ if (p.x === undefined || p.down) continue; const {x, y, z, h} = p; p.p = {x, y, z, h}; p.x = p.y = undefined; const [sx, sy] = planeAt(f, p), d = Math.hypot(sx - x, sy - y), v = f.v * 1.5 * dt; if (d < v * 1.5){ p.z = undefined; continue; } p.x = x + (sx - x) / d * v; p.y = y + (sy - y) / d * v; p.z = z + clamp(f.z - z, -20 * dt, 9 * dt); p.h = n360(h + clamp(n180(f.h - h), -20 * dt, 20 * dt)); } }
+function dropStick(S, f, T, tof, R){
+  const A = f.T, e = f.k * (1 + 0.6 * Math.min(1, f.pres)) * (S.smoke.length && smokeBlocks(S, f, T) ? 1.5 : 1), h = f.h * Math.PI / 180, a = gauss(S) * A.err[0] * e, b = gauss(S) * A.err[1] * e;
+  for (const p of armedIn(f)){ p.arm = false; const [x, y] = planeAt(f, p), r = R + a + gauss(S) * 25, c = b + gauss(S) * 15; dropBomb(S, f, x, y, f.z, x + Math.sin(h) * r + Math.cos(h) * c, y + Math.cos(h) * r - Math.sin(h) * c, tof); }
+}
+function dropBomb(S, f, x0, y0, z0, x, y, tof){ const q = S.raids[f.rd]; q.st.bombs++; f.drops = (f.drops || 0) + 1; S.bombs.push({rd:f.rd, x0, y0, z0, x, y, t0:S.t, t1:S.t + tof, dive:f.T.kind === 'dive'}); }
+function saidBombs(S, f, T){ if (f.seen && f.drops) logE(S, T, `${many(f.drops, 'bomb')} dropped at ${T.name}`, T.side === S.player ? 'bad' : ''); }
+function bombTick(S){
+  if (!S.bombs.length) return; const l = S.bombs; S.bombs = []; for (const b of l) if (S.t < b.t1) S.bombs.push(b); else bombLand(S, b);
+}
+function bombLand(S, b){
+  const q = S.raids[b.rd], W = q.bomb; let near = null, nd = 25;
+  for (const T of S.ships){ if (!alive(T) || T.gone) continue; const [xl, zl] = toLocal(T, b.x, b.y); if (Math.abs(xl) > T.L / 2 + 25 || Math.abs(zl) > T.B / 2 + 25) continue; const p = profileAt(T, xl, zl);
+    if (p){ const sh = {sh:{label:W.label, kg:W.kg, mm:W.mm, cal:W.mm / 25.4}, bomb:W, main:false, type:W.type, v:b.dive ? 150 : 220, fall:b.dive ? 70 : 78, x0:b.x0, y0:b.y0, x1:b.x, y1:b.y, r:Math.hypot(b.x - b.x0, b.y - b.y0, b.z0)};
+      const H = locate(S, sh, T, {top:true, xl, zl, h:p.top, kind:p.kind, t:p.t}); q.st.bombHits++; T.st.bombs = (T.st.bombs || 0) + 1; T.underFire = S.t; const e = applyHit(S, T, q, sh, H); T.sec.ok = Math.max(0, T.sec.ok - 0.07 * W.kg / 454);
+      for (let i = S.fx.length - 1; i >= 0; i--) if (S.fx[i].k === 'hit'){ S.fx[i].main = true; break; }
+      logE(S, q, `A ${W.label} hits ${T.name}${e ? `: ${e.loc}, ${e.pen ? 'goes through' : 'bursts on the outside'}${e.res.length ? ' (' + e.res.join(', ') + ')' : ''}` : ''}`, 'boom'); return; }
+    const d = Math.max(Math.abs(xl) - T.L / 2, Math.abs(zl) - T.B / 2); if (d < nd){ nd = Math.max(0, d); near = [T, xl, zl]; } }
+  S.fx.push({k:'splash', x:b.x, y:b.y, kg:W.kg * 3, main:true}); if (!near) return; const [T, xl, zl] = near, k = (1 - nd / 25) * W.kg / 454; T.underFire = S.t; // close alongside: splinters among the gun crews, and strained plates
+  T.sec.ok = Math.max(0, T.sec.ok - 0.03 * k); if (S.set.damage !== 'simple') T.dmg.holes.push({rate:(clsOf(T) >= 2 ? 40 : 14) * k, comp:clamp(Math.floor((0.5 + xl / T.L) * 10), 0, 9), sd:zl >= 0 ? 's' : 'p'});
+}
 function airGuns(S, dt){
   for (const f of S.flights) f.pres = 0;
-  for (const u of S.ships){ u.aaNow = null; if (!alive(u)) continue; const near = S.flights.filter(f => flying(f) && f.side !== u.side && f.seen && (!S.sc.cloud || f.z < S.sc.cloud) && distOf(u, f) < AA_BELT[0].r && !rainHides(S, u, f)); if (!near.length) continue;
+  for (const u of S.ships){ u.aaNow = null; if (!alive(u)) continue; const near = S.flights.filter(f => flying(f) && f.side !== u.side && f.seen && (!S.sc.cloud || f.z < S.sc.cloud) && slant(u, f) < AA_BELT[0].r && !rainHides(S, u, f)); if (!near.length) continue;
     const k = aaPower(S, u), B = aaBelts(u); if (k <= 0) continue; u.aaNow = [];
-    for (let i = 0; i < 3; i++){ const g = AA_BELT[i], l = near.filter(f => distOf(u, f) < g.r); if (!l.length || !(B[i] > 0)) continue; const e = B[i] * k / AA_PLANE; u.aaNow.push([i, l.map(f => f.id), e]); for (const f of l) f.pres += e;
-      const x = S.rnd() * g.t / dt / e; if (x > 1 + AA_HURT) continue; const pool = l.flatMap(f => liveIn(f).map(p => [f, p])), [f, p] = pool[Math.min(pool.length - 1, Math.floor(S.rnd() * pool.length))] || []; if (!p) continue;
+    for (let i = 0; i < 3; i++){ const g = AA_BELT[i], l = near.filter(f => slant(u, f) < g.r); if (!l.length || !(B[i] > 0)) continue; const e = B[i] * k / AA_PLANE; u.aaNow.push([i, l.map(f => f.id), e]); for (const f of l) f.pres += e;
+      const x = S.rnd() * g.t / dt / e / (l[0].T.frail || 1); if (x > 1 + AA_HURT) continue; const pool = l.flatMap(f => liveIn(f).map(p => [f, p])), [f, p] = pool[Math.min(pool.length - 1, Math.floor(S.rnd() * pool.length))] || []; if (!p) continue;
       const q = S.raids[f.rd]; if (x > 1){ if (!p.hurt) q.hurt++; p.hurt++; continue; }
-      p.down = true; p.arm = false; if (p.hurt) q.hurt--; q.down++; u.st.planes = (u.st.planes || 0) + 1; const [px, py] = planeAt(f, p); S.fx.push({k:'planeDown', x:px, y:py, z:f.z, h:f.h, v:f.v, T:f.T}); logE(S, u, `${u.name} shoots down ${/^[AEIOU]/.test(f.T.label) ? 'an' : 'a'} ${f.T.label}`, 'hit'); } }
+      p.down = true; p.arm = false; if (p.hurt) q.hurt--; q.down++; u.st.planes = (u.st.planes || 0) + 1; const [px, py] = planeAt(f, p); S.fx.push({k:'planeDown', x:px, y:py, z:planeZ(f, p), h:f.h, v:f.v, T:f.T}); logE(S, u, `${u.name} shoots down ${/^[AEIOU]/.test(f.T.label) ? 'an' : 'a'} ${f.T.label}`, 'hit'); } }
 }
 function airTick(S, dt){
-  for (const f of S.flights) flightTick(S, f, dt); airGuns(S, dt);
+  for (const f of S.flights) flightTick(S, f, dt); airGuns(S, dt); bombTick(S);
   for (const f of S.flights) if (f.atk >= 0){ const A = S.attacks[f.atk]; if (!A.seen && S.t > A.seenT) A.seen = true; }
 }
 // Which way to turn: along the tracks. 'toward' heads for the planes, 'away' shows them the stern, 'captain' takes the shorter turn. Torpedoes in the water come first
 function airSteer(S, u){
   const mode = u.airOrd || (airAuto(S, u) ? 'captain' : ''); if (!mode || mode === 'hold' || u.sinking || u.dmg.out || u.target){ u.airDodge = null; return false; }
-  let th = null, best = 1e9, key = -1;
+  let th = null, best = 1e9, key = -1, bombs = false;
   for (const q of S.torps){ if (q.air === undefined || q.side === u.side || !S.attacks[q.atk].seen) continue; const r = Math.hypot(q.x - u.x, q.y - u.y); if (r > 2500 || (u.x - q.x) * Math.sin(q.h) + (u.y - q.y) * Math.cos(q.h) < -u.L * 0.6) continue; if (r * 0.4 < best){ best = r * 0.4; th = q.h * 180 / Math.PI; key = 1000 + q.atk; } }
-  for (const f of S.flights){ if (f.state !== 'run' || f.side === u.side || !f.seen || !armedIn(f).length) continue; const r = distOf(f, u); if (f.tgt !== u.id && r > 2000 || r > (mode === 'captain' ? 1500 : 5000)) continue; if (r < best){ best = r; th = brgOf(f, u); key = f.id; } }
+  for (const f of S.flights){ if (f.state !== 'run' || f.side === u.side || !f.seen || !armedIn(f).length) continue; const r = distOf(f, u); if (f.tgt !== u.id && r > 2000 || r > (f.T.kind ? 4500 : mode === 'captain' ? f.T.kn[1] * 18.75 : 5000)) continue; if (r < best){ best = r; th = brgOf(f, u); key = f.id; bombs = !!f.T.kind; } }
+  if (th === null && S.bombs.some(b => Math.hypot(b.x - u.x, b.y - u.y) < 500 && S.raids[b.rd].side !== u.side)){ th = u.hdg; key = 1e6; bombs = true; }
   if (th === null){ if (u.airDodge){ if (S.t - u.airDodge.t < 6) return true; u.ordC = u.airDodge.c0; u.ordV = u.airDodge.v0; u.airDodge = null; u.aiT = 0; } return false; }
   const D = u.airDodge || (u.airDodge = {c0:u.ordC, v0:u.ordV, key:-1, s:0}); D.t = S.t; const off = n180(th - u.hdg);
   if (D.key !== key || D.mode !== mode){ D.key = key; D.mode = mode; D.s = mode === 'toward' ? -1 : mode === 'away' ? 1 : Math.abs(off) <= AIR_AWAY ? 1 : -1; D.c = off >= 0 ? 1 : -1; }
-  u.ordC = mode === 'circle' ? n360(u.hdg + D.c * 100) : n360(D.s > 0 ? th : th + 180); u.ordV = Math.max(u.ordV, Math.ceil(u.vmax0 / KN)); return true;
+  u.ordC = mode === 'circle' || bombs && mode === 'captain' ? n360(u.hdg + D.c * 100) : n360(D.s > 0 ? th : th + 180); u.ordV = Math.max(u.ordV, Math.ceil(u.vmax0 / KN)); return true;
 }
 // The attack is over when the last plane has gone and no torpedo is running
-const airDone = S => S.flights.every(f => f.state === 'gone') && !S.torps.some(q => q.air !== undefined);
+const airDone = S => S.flights.every(f => f.state === 'gone') && !S.bombs.length && !S.torps.some(q => q.air !== undefined);
 const airSoon = S => S.flights.some(f => f.state === 'in' || f.state === 'run' || f.state === 'wait' && f.t - S.t < 600) || S.torps.some(q => q.air !== undefined);
 function airEnd(S){ // battles against aircraft alone
   const l = S.ships.filter(alive), up = l.filter(u => !u.sinking), done = airDone(S); if (done && S.airOver === undefined) S.airOver = S.t;
   if (l.length && !(done && S.t - S.airOver > 180 && !(S.sc.goal && up.some(u => u.dmg.rudder === 'jam' && u.dmg.rudT > 0))) && S.t < S.end) return; // a jammed rudder: the battle waits to see whether it can be freed
-  const hits = S.raids.reduce((a, q) => a + q.st.torpHits, 0), G = S.sc.goal, u = G && S.ships.find(x => x.name === G.ship), kn = u ? u.vmax / KN : 0, h = many(hits, 'torpedo hit'); S.over = true;
+  const hits = S.raids.reduce((a, q) => a + q.st.torpHits, 0), G = S.sc.goal, u = G && S.ships.find(x => x.name === G.ship), kn = u ? u.vmax / KN : 0, bh = S.raids.reduce((a, q) => a + q.st.bombHits, 0), h = many(hits, 'torpedo hit') + (S.raids.some(q => q.bomb) ? ` and ${many(bh, 'bomb hit')}` : ''); S.over = true;
   finish(S, !up.length ? (S.ships.length > 1 ? 'Every ship is lost to air attack' : `${S.ships[0].name} is sunk by air attack`) : !u ? `The attack is over: ${h}, ${up.length} of ${S.ships.length} ships afloat` : u.sunk || u.sinking ? `${G.ship} is sunk by air attack` : u.dmg.rudder === 'jam' ? `${h}. ${G.jam}` : kn < G.kn ? `${h}. ${G.slow.replace('#', Math.round(kn))}` : `${h}. ${G.free}`);
 }
 // Custom battles: split a raid into flights of three to five. From six planes on, a trained leader attacks from both bows at once
 function raidSpec(o){
-  const n = clamp(Math.round(o.n), 1, 60), m = Math.max(1, Math.round(n / 4)), both = n >= 6 && o.skill !== 'green', T = AIRCRAFT[o.type], left = Array.from({length:m}, (_, i) => Math.floor(n / m) + (i < n % m ? 1 : 0));
-  return {side:o.side, type:o.type, skill:o.skill, name:`${n} ${T.full}${n === 1 || /fish$/.test(T.full) || /\d$/.test(T.full) ? '' : ' planes'}`, flights:left.map((q, i) => ({n:q, t:o.t + Math.floor(i / 4) * 150 + (i % 4) * 8, brg:n360(o.brg + (i % 4 - 1.5) * 9), r:o.r || 22000, sd:both ? (i % 2 ? -1 : 1) : 1, ang:[55, 55, 80, 80][i % 4]}))};
+  const T = AIRCRAFT[o.type], n = clamp(Math.round(o.n), 1, 60), m = Math.max(1, Math.round(n / (T.kind === 'level' ? 9 : T.kind ? 6 : 4))), both = n >= 6 && o.skill !== 'green', left = Array.from({length:m}, (_, i) => Math.floor(n / m) + (i < n % m ? 1 : 0));
+  return {side:o.side, type:o.type, skill:o.skill, name:`${n} ${T.full}`, flights:left.map((q, i) => ({n:q, t:o.t + Math.floor(i / 4) * 150 + (i % 4) * 8, brg:n360(o.brg + (i % 4 - 1.5) * 9), r:o.r || 22000, sd:both ? (i % 2 ? -1 : 1) : 1, ang:T.kind === 'level' ? 8 : [55, 55, 80, 80][i % 4]}))};
 }
 
 // ---- AI captains ----
@@ -1660,7 +1714,7 @@ function replayBattle(rec, ticks){
 const replayRecord = S => ({v:1, sc:S.scSrc || S.sc, set:S.set, seed:S.seed, orders:S.orders, ticks:S.tick});
 // Order-independent fingerprint of the state, for determinism checks
 function simHash(S){ let h = 2166136261; const add = x => { const s = typeof x === 'number' ? x.toFixed(4) : String(x); for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } };
-  add(S.t); S.ships.forEach(u => { add(u.x); add(u.y); add(u.hdg); add(u.v); add(u.dmg.flood); add(u.dmg.hp.join()); add(u.st.fired); add(u.st.hits); add(u.sinking); }); if (S.torpN){ add(S.torpN); S.torps.forEach(q => { add(q.x); add(q.y); }); } if (S.squalls) S.squalls.forEach(p => { add(p.x); add(p.y); add(p.r); }); if (S.wx){ add(S.vis.A); add(S.wind); add(S.windV); add(S.seaF); add(S.dark); } add(S.hits.length); if (S.flights) S.flights.forEach(f => { add(f.x); add(f.y); add(f.z); add(liveIn(f).length); add(armedIn(f).length); }); return (h >>> 0).toString(16); }
+  add(S.t); S.ships.forEach(u => { add(u.x); add(u.y); add(u.hdg); add(u.v); add(u.dmg.flood); add(u.dmg.hp.join()); add(u.st.fired); add(u.st.hits); add(u.sinking); }); if (S.torpN){ add(S.torpN); S.torps.forEach(q => { add(q.x); add(q.y); }); } if (S.squalls) S.squalls.forEach(p => { add(p.x); add(p.y); add(p.r); }); if (S.wx){ add(S.vis.A); add(S.wind); add(S.windV); add(S.seaF); add(S.dark); } add(S.hits.length); if (S.flights) S.flights.forEach(f => { add(f.x); add(f.y); add(f.z); add(liveIn(f).length); add(armedIn(f).length); add(S.raids[f.rd].st.bombHits); }); return (h >>> 0).toString(16); }
 
 // ---------- Battle: scenario ships and historical scenarios ----------
 // Provisional stand-ins: ships the historical scenarios need that are not yet sourced templates. Their figures are
@@ -1675,6 +1729,10 @@ function provShip(baseId, snap, patch, meta){
 const NO_AIR = {plane:'none', count:0, cat:'none', catTurret:2};
 const PROV = {
 };
+// Repulse as she was late in 1941, built from Hood's plan with her own main figures (Wikipedia, HMS Repulse (1916)). Bulged beam, turret places, fine hull figures
+// and the pom-pom and light gun numbers are estimates. Her triple 4-inch mounts are left out
+const repulse41 = () => provShip('hood', '1941', {year:1941, buildYear:1916, hull:{L:242, B:27.5, T:9, F:6.2, cb:0.55, bulge:2.4}, mach:{shp:112000}, main:{turrets:[tur(0.2, 0, 1), tur(0.27, 1, 1), tur(0.8, 0, -1)]}, sec:{type:'none', count:0}, torp:0,
+  aa:{uk_a4:6, uk_pp8:3, uk_20:6}, armor:{belt:229, upper:152, deck:89, turret:229, barbette:178, ct:254}, radar:['uk284']}, {name:'HMS Repulse', cls:'Renown class'});
 const named = (d, name, extra) => { d.meta = Object.assign({}, d.meta, {name}, extra || {}); return d; };
 const tplShip = (id, snap, name) => { const d = TEMPLATES.find(t => t.id === id).make(snap); return named(d, name || d.meta.name); };
 // A line of ships in line ahead from a lead position, followers astern along the reverse course
@@ -1720,6 +1778,16 @@ const SCENARIOS = [
    omitted:'The attack took 38 minutes; here the groups follow each other faster. The cruiser Sheffield, which showed the planes the way, is left out. Wind direction and Bismarck\'s course are estimates.',
    vis:{A:14000, B:14000}, sides:{A:{name:'Fleet Air Arm', nation:'UK'}, B:{name:'Kriegsmarine', nation:'DE'}},
    build(){ const F = (t, n, sd, ang, brg) => ({t, n, sd, ang, brg, r:9000}); return {A:[], B:line([tplShip('bismarck', '1941')], 0, 0, 120, 21, 'B', 800, () => ({start:{speedCap:28}})), raids:[{side:'A', type:'swordfish', target:'Bismarck', skill:'regular', name:'810, 818 and 820 Squadrons, HMS Ark Royal', flights:[F(0, 3, -1, 90, 0), F(20, 1, -1, 85, 5), F(170, 2, 1, 90, 245), F(240, 1, -1, 45, 20), F(420, 4, -1, 80, 10), F(620, 2, 1, 50, 215), F(740, 2, 1, 90, 240)]}]}; }},
+  {id:'forcez', name:'Prince of Wales and Repulse', date:'10 December 1941', start:'11:14', light:'noon', sea:1, wind:45, windV:4, limit:130 * 60, play:['A'], // times, courses, heights and groups: report in the London Gazette 38214, page 1239; wind, sea and visibility are estimates
+   air:'59 bombers', blurb:'You command Force Z off Malaya, without a single fighter overhead. Bombers from Indochina come in waves: level bombers from 10,000 feet, then torpedo planes from both sides at once. Both ships were sunk within two hours, the first capital ships lost at sea to aircraft alone.',
+   omitted:'The waves come at their real times, so use the fast clock between them. Repulse is a stand-in with approximate figures. Prince of Wales is her May 1941 version; her anti-aircraft fire is cut by a quarter for the broken radars and bad pom-pom ammunition of that day. The three destroyers are left out, and so is one bombing attack at 11:58.',
+   vis:{A:28000, B:28000}, sides:{A:{name:'Royal Navy', nation:'UK'}, B:{name:'Imperial Japanese Navy', nation:'JP'}},
+   build(){ const W = 'HMS Prince of Wales', E = 'HMS Repulse', F = (min, n, target, sd, ang, brg, skill) => ({t:min * 60, n, target, sd, ang, brg, r:16000, skill}); // skill: set by group so that each ship is hit about as often as she was
+     return {B:[], A:line([named(tplShip('pow', '1941'), W), named(repulse41(), E)], 0, 0, 95, 20, 'Z', 900, (d, i) => i ? {} : {aaK:0.75}), raids:[
+       {side:'B', type:'nellb', load:'jp250', skill:'regular', name:'Mihoro Air Group, bombs', flights:[F(0, 8, E, 1, 5, 60)]},
+       {side:'B', type:'nell', skill:'green', name:'Genzan Air Group, torpedoes', flights:[F(24, 5, W, -1, 70, 20, 'veteran'), F(24.3, 4, W, -1, 85, 10, 'regular'), F(35, 4, E, 1, 65, 150, 'green'), F(35.3, 4, E, -1, 65, 30, 'green')]},
+       {side:'B', type:'betty', skill:'regular', name:'Kanoya Air Group, torpedoes', flights:[F(62, 3, W, 1, 70, 160, 'elite'), F(62.2, 3, W, 1, 85, 170, 'veteran'), F(64, 5, E, 1, 60, 150, 'green'), F(64.2, 5, E, -1, 60, 30, 'regular'), F(66, 5, E, -1, 80, 20, 'green'), F(66.2, 5, E, 1, 80, 170, 'green')]},
+       {side:'B', type:'nellb', load:'jp500', skill:'regular', name:'Mihoro Air Group, second bombing', flights:[F(87, 8, W, -1, 10, 60)]}]}; }},
   {id:'surigao', name:'Surigao Strait', date:'25 October 1944', start:'03:52', light:'night', sea:0, wind:120, windV:3.1, limit:45 * 60, apShare:0.25, // West Virginia's action report
   
    blurb:'Six old American battleships, five of them Pearl Harbor veterans, cross the T of Yamashiro at night. Three have the new Mk 8 fire-control radar; Yamashiro is already damaged by torpedoes.',
@@ -1740,7 +1808,7 @@ const SCENARIOS = [
 ];
 function scenarioSpec(id, playerSide){
   const S0 = SCENARIOS.find(s => s.id === id), b = S0.build();
-  return {id, name:S0.name, date:S0.date, start:S0.start, light:S0.light, sea:S0.sea, wind:S0.wind, windV:S0.windV, limit:S0.limit, vis:clone(S0.vis), pace:S0.pace ? clone(S0.pace) : undefined, apShare:S0.apShare, allCount:S0.allCount, events:clone(S0.events || []), cloud:S0.cloud, raids:b.raids, airOnly:b.raids && !b.A.length || undefined, goal:S0.goal,
+  return {id, name:S0.name, date:S0.date, start:S0.start, light:S0.light, sea:S0.sea, wind:S0.wind, windV:S0.windV, limit:S0.limit, vis:clone(S0.vis), pace:S0.pace ? clone(S0.pace) : undefined, apShare:S0.apShare, allCount:S0.allCount, events:clone(S0.events || []), cloud:S0.cloud, raids:b.raids, airOnly:b.raids && !(b.A.length && b.B.length) || undefined, goal:S0.goal,
     player:S0.play && !S0.play.includes(playerSide) ? S0.play[0] : playerSide || 'A', sides:{A:Object.assign({}, S0.sides.A, {ships:b.A}), B:Object.assign({}, S0.sides.B, {ships:b.B})}};
 }
 // Custom battle: two lines at a set range and bearing
@@ -2351,14 +2419,23 @@ function planeModel(type){
     for (const s of [1, -1]){ g.tube([1.4, 0.7, 0.4 * s], [1.5, 1.8, 0.7 * s], 0.05, 0.05, 4, metal); g.tube([1.3, -0.6, 0.5 * s], [1.7, -1.85, 1.35 * s], 0.09, 0.09, 5, metal); g.tube([1.7, -1.85, 1.25 * s], [1.7, -1.85, 1.5 * s], 0.42, 0.42, 12, dark); disc(0.7, 2.13, 5.2 * s, 0.75, [0.12, 0.16, 0.38], 1); disc(0.7, 2.16, 5.2 * s, 0.32, [0.55, 0.12, 0.12], 1); }
     wing([-4.7, -5.9, 0, 0.45], [-5.0, -6.1, 2.2, 0.45], 0.1, up, low); fin(-4.6, -5.3, -6.5, -6.4, 0.4, 2.0, up);
     g.box(0.6, 0.72, 0, 0.9, 0.35, 0.7, glass); for (const x of [-0.5, -1.7]) g.box(x, 0.75, 0, 0.35, 0.45, 0.35, [0.3, 0.22, 0.15]); // pilot, observer and gunner sit in the open
+  } else if (AIRCRAFT[type].span > 20){ // twin-engined G3M and G4M
+    const fat = type === 'betty', up = [0.2, 0.28, 0.17], mud = [0.36, 0.27, 0.18], low = [0.62, 0.64, 0.6], r = fat ? 1.2 : 0.95, L = fat ? 20 : 16.45;
+    loft(g, [[L * 0.44, 0, 0.3, 0.3], [L * 0.41, 0, r * 0.75, r * 0.75], [L * 0.32, 0, r, r * 1.05], [-L * 0.12, 0.05, r * 0.95, r], [-L * 0.56, 0.45, 0.25, 0.35]], up, low, 12); g.box(L * 0.3, r * 0.9, 0, 2.2, 0.55, 1.2, glass, {tx:0.7});
+    wing([2.6, -1.9, 0, 0], [1.0, -0.7, 12.5, 0.75], 0.35, up, low);
+    const nac = s => g.with(M4.T(0, 0.25, 3.4 * s), () => { loft(g, [[4.3, 0, 0.6, 0.6], [4.0, 0, 0.75, 0.75], [1.5, 0, 0.7, 0.75], [-1.8, 0, 0.2, 0.3]], up, low); prop(4.5, 0, 1.7); }); nac(1); nac(-1);
+    wing([-L * 0.46, -L * 0.57, 0, 0.6], [-L * 0.48, -L * 0.56, 4, 0.65], 0.16, up, low); if (fat) fin(-L * 0.42, -L * 0.53, -L * 0.6, -L * 0.585, 0.6, 3.6, up); else for (const s of [1, -1]) g.with(M4.T(0, 0, 3.9 * s), () => fin(-L * 0.46, -L * 0.5, -L * 0.57, -L * 0.57, 0.1, 2.1, up));
+    for (const s of [1, -1]){ disc(0.3, 0.98, 9 * s, 1.1, [0.62, 0.07, 0.08], 1); } g.box(-1, r * 1.02, 0, 3, 0.12, r, mud);
   } else {
-    const K = type === 'kate', k = K ? 1 : 1.13, up = K ? [0.16, 0.25, 0.15] : [0.13, 0.2, 0.3], low = K ? [0.62, 0.64, 0.6] : [0.78, 0.8, 0.8], X = v => v * k, sp = AIRCRAFT[type].span / 2;
+    const K = type === 'kate' || type === 'val', k = K ? 1 : 1.13, up = K ? [0.16, 0.25, 0.15] : [0.13, 0.2, 0.3], low = K ? [0.62, 0.64, 0.6] : [0.78, 0.8, 0.8], X = v => v * k, sp = AIRCRAFT[type].span / 2;
     loft(g, [[X(4.5), 0, 0.55, 0.55], [X(4.2), 0, K ? 0.68 : 0.85, K ? 0.68 : 0.95], [X(2), 0, K ? 0.68 : 0.85, K ? 0.75 : 1.15], [X(-1.5), 0.05, 0.6, K ? 0.65 : 1.0], [X(-5.6), 0.25, 0.12, 0.25]], up, low); prop(X(4.75), 0, K ? 1.6 : 1.95);
     wing([X(2.3), X(-0.6), 0, -0.45], [X(1.4), X(0), sp, 0.15], 0.2, up, low); wing([X(-4.3), X(-5.5), 0, 0.3], [X(-4.6), X(-5.4), K ? 2.4 : 3.1, 0.35], 0.12, up, low); fin(X(-4), X(-5), X(-5.8), X(-5.7), 0.3, K ? 1.9 : 2.7, up);
+    if (type === 'val') for (const s of [1, -1]) g.with(M4.T(0, 0, 1.75 * s), () => { g.box(X(1.3), -1.5, 0, 1.3, 1.2, 0.35, up, {tx:0.8}); g.tube([X(1.3), -1.6, -0.12], [X(1.3), -1.6, 0.12], 0.4, 0.4, 10, dark); });
     loft(g, [[X(2.1), K ? 0.6 : 0.9, 0.1, 0.05], [X(1.4), K ? 0.75 : 1.05, 0.4, 0.55], [X(-1.8), K ? 0.7 : 1.0, 0.36, 0.5], [X(-2.4), 0.6, 0.1, 0.05]], glass, glass, 8);
     for (const s of [1, -1]){ disc(X(0.9), 0.32, sp * 0.68 * s, 0.85, K ? [0.62, 0.07, 0.08] : [0.1, 0.15, 0.32], 1); if (!K) disc(X(0.9), 0.35, sp * 0.68 * s, 0.45, [0.85, 0.86, 0.86], 1); }
   }
-  loft(torp, [[3, -1.25, 0.08, 0.08], [2.7, -1.25, 0.2, 0.2], [2.2, -1.25, 0.23, 0.23], [-1.6, -1.25, 0.23, 0.23], [-2.5, -1.25, 0.05, 0.05]], [0.3, 0.31, 0.32], [0.25, 0.25, 0.26], 8);
+  if (AIRCRAFT[type].kind) loft(torp, [[1.2, -1.15, 0.06, 0.06], [0.8, -1.15, 0.19, 0.19], [-0.2, -1.15, 0.19, 0.19], [-1, -1.15, 0.05, 0.05]], [0.24, 0.25, 0.24], [0.2, 0.2, 0.2], 8);
+  else loft(torp, [[3, -1.25, 0.08, 0.08], [2.7, -1.25, 0.2, 0.2], [2.2, -1.25, 0.23, 0.23], [-1.6, -1.25, 0.23, 0.23], [-2.5, -1.25, 0.05, 0.05]], [0.3, 0.31, 0.32], [0.25, 0.25, 0.26], 8);
   return {body:meshFromGeo(g), torp:meshFromGeo(torp)};
 }
 const airMesh = T => { const k = Object.keys(AIRCRAFT).find(q => AIRCRAFT[q] === T); R.airM = R.airM || {}; return R.airM[k] || (R.airM[k] = planeModel(k)); };
@@ -2368,7 +2445,9 @@ function airPose(f, a){ const p = f.p || f; return {x:p.x + (f.x - p.x) * a, y:p
 function drawAircraft(draw, a, t, eye){
   const S = BT.S, one = (T, x, y, z, h, bank, pitch, tp) => { const X = x - BT.F[0], Z = -(y - BT.F[1]); if (Math.hypot(X - eye[0], Z - eye[2]) > 16000) return; const m = airMesh(T), M = M4.mul(M4.T(X, z, Z), M4.mul(M4.Ry(Math.PI / 2 - h * Math.PI / 180), M4.mul(M4.Rx(bank), M4.Rz(pitch)))); draw(m.body, M, M4.I()); if (tp) draw(m.torp, M, M4.I()); };
   for (const f of S.flights){ if (!airKnown(S, f)) continue; const q = airPose(f, a), climb = clamp((f.z - (f.p || f).z) / Math.max(f.v * SIM_DT, 1), -0.5, 0.3);
-    for (const p of f.planes){ if (p.down) continue; const [x, y] = planeAt({x:q.x, y:q.y, h:q.h}, p), w = t * 0.6 + p.j * 2.1 + f.id; one(f.T, x, y, Math.max(6, q.z + Math.sin(w) * 2.5), q.h + Math.sin(w * 0.7) * 2, (f.bank || 0) * 0.7 + Math.sin(w * 1.3) * 0.05, climb, p.arm); } }
+    for (const p of f.planes){ if (p.down) continue; const own = p.x !== undefined && p.p, w0 = own ? p.p : null, [x, y] = own ? [w0.x + (p.x - w0.x) * a, w0.y + (p.y - w0.y) * a] : planeAt({x:q.x, y:q.y, h:q.h}, p), w = t * 0.6 + p.j * 2.1 + f.id; if (own){ const z = w0.z + (p.z - w0.z) * a; one(f.T, x, y, Math.max(8, z), p.h, 0, f.state === 'run' && !p.off && p.z < w0.z - 5 ? -1.15 : p.off && p.z < w0.z - 3 ? -0.3 : 0, p.arm); continue; }
+      one(f.T, x, y, Math.max(6, q.z + Math.sin(w) * 2.5), q.h + Math.sin(w * 0.7) * 2, (f.bank || 0) * 0.7 + Math.sin(w * 1.3) * 0.05, climb, p.arm); } }
+  for (const b of S.bombs){ const k = clamp((S.t - SIM_DT + a * SIM_DT - b.t0) / (b.t1 - b.t0), 0, 1), X = b.x0 + (b.x - b.x0) * k - BT.F[0], Z = -(b.y0 + (b.y - b.y0) * k - BT.F[1]), z = b.z0 * (1 - (b.dive ? k : k * k)); draw(airMesh(S.raids[b.rd].T).torp, M4.mul(M4.T(X, z, Z), M4.mul(M4.Ry(Math.PI / 2 - Math.atan2(b.x - b.x0, b.y - b.y0)), M4.Rz(b.dive ? -1.2 : -1.4 * k))), M4.I()); }
   for (const f of BT.falls || []) one(f.T, f.x, f.y, f.z, f.h, f.r, -Math.min(1.1, f.a * 0.5), false);
 }
 // shell bursts, tracers, and planes going down
@@ -2376,10 +2455,10 @@ function airEffects(dt, ents){
   const S = BT.S, P = BT.parts, q = R.q; if (BT.paused || !S.flights) return; const k = dt * Math.min(BT.speed, 5), run = dt * BT.speed;
   const emit = (key, rate, fn) => { BT[key] = Math.min(8, (BT[key] || 0) + rate * k); while (BT[key] > 1){ BT[key] -= 1; fn(); } }, near = (x, y, r) => Math.hypot(x - BT.camAbs[0], -y - BT.camAbs[2]) < r;
   if (!S.over) for (const e of ents){ const u = e.u; if (!u.aaNow || !near(u.x, u.y, 14000)) continue;
-    for (const [i, ids, w] of u.aaNow){ const f = S.flights[ids[Math.floor(Math.random() * ids.length)]]; if (!f || !flying(f)) continue; const l = liveIn(f), p = l[Math.floor(Math.random() * l.length)]; if (!p) continue; const [x, y] = planeAt(f, p), r = Math.max(60, distOf(u, f)), brg = brgOf(u, f) * Math.PI / 180;
-      if (i === 0){ emit('fk' + u.id, 1 + Math.min(5, w * 9), () => { const s = 40 + r * 0.03, b = [x + (Math.random() - 0.5) * 2 * s, Math.max(8, f.z + (Math.random() - 0.4) * s), -(y + (Math.random() - 0.5) * 2 * s)]; P.push({k:5, p:b, v:[0, 0, 0], age:0, life:3 + Math.random() * 3, drag:0.5, wind:0.6}); BT.flashes.push({p:b, age:0, life:0.16, s:0.35}); });
+    for (const [i, ids, w] of u.aaNow){ const f = S.flights[ids[Math.floor(Math.random() * ids.length)]]; if (!f || !flying(f)) continue; const l = liveIn(f), p = l[Math.floor(Math.random() * l.length)]; if (!p) continue; const [x, y] = planeAt(f, p), pz = planeZ(f, p), r = Math.max(60, slant(u, f)), brg = brgOf(u, f) * Math.PI / 180;
+      if (i === 0){ emit('fk' + u.id, 1 + Math.min(5, w * 9), () => { const s = 40 + r * 0.03, b = [x + (Math.random() - 0.5) * 2 * s, Math.max(8, pz + (Math.random() - 0.4) * s), -(y + (Math.random() - 0.5) * 2 * s)]; P.push({k:5, p:b, v:[0, 0, 0], age:0, life:3 + Math.random() * 3, drag:0.5, wind:0.6}); BT.flashes.push({p:b, age:0, life:0.16, s:0.35}); });
         emit('fs_' + u.id, 1.6, () => { if (SND.K && SND.q.length < 300) SND.q.push({kind:'sec', x:u.x, y:u.y, o:{mm:105, n:2}, max:7000, t:SND.clk}); BT.flashes.push({p:absPt(e.M, [(Math.random() - 0.5) * u.L * 0.35, u.s.freeboard + 6, Math.sign(Math.sin(brg - u.hdg * Math.PI / 180)) * u.B * 0.35]), age:0, life:0.12, s:0.35}); }); }
-      else emit('tr' + i + '_' + u.id, (i === 1 ? 7 : 12) * Math.min(1.8, 0.6 + w * 4), () => { const o = absPt(e.M, [(Math.random() - 0.5) * u.L * 0.5, u.s.freeboard + 7 + Math.random() * 5, Math.sign(Math.sin(brg - u.hdg * Math.PI / 180)) * u.B * 0.35]), s = r * 0.02, to = [x + (Math.random() - 0.5) * s * 3, Math.max(2, f.z + (Math.random() - 0.5) * s), -(y + (Math.random() - 0.5) * s * 3)], d = to.map((v, j) => v - o[j]), n = Math.hypot(...d) || 1; if ((BT.aaTr = BT.aaTr || []).length < 260) BT.aaTr.push({p:o, v:d.map(v => v / n * 750), age:0, life:Math.min(2.6, n / 750 * 1.15)});
+      else emit('tr' + i + '_' + u.id, (i === 1 ? 7 : 12) * Math.min(1.8, 0.6 + w * 4), () => { const o = absPt(e.M, [(Math.random() - 0.5) * u.L * 0.5, u.s.freeboard + 7 + Math.random() * 5, Math.sign(Math.sin(brg - u.hdg * Math.PI / 180)) * u.B * 0.35]), s = r * 0.02, to = [x + (Math.random() - 0.5) * s * 3, Math.max(2, pz + (Math.random() - 0.5) * s), -(y + (Math.random() - 0.5) * s * 3)], d = to.map((v, j) => v - o[j]), n = Math.hypot(...d) || 1; if ((BT.aaTr = BT.aaTr || []).length < 260) BT.aaTr.push({p:o, v:d.map(v => v / n * 750), age:0, life:Math.min(2.6, n / 750 * 1.15)});
         if (Math.random() < 0.06 && SND.K && SND.q.length < 300) SND.q.push({kind:'sec', x:u.x, y:u.y, o:{mm:i === 1 ? 45 : 28, n:6}, max:3500, t:SND.clk}); }); } }
   BT.aaTr = (BT.aaTr || []).filter(b => (b.age += run) < b.life);
   BT.falls = (BT.falls || []).filter(f => { f.a += run; f.vz -= 6 * run; f.r += f.spin * run; f.x += Math.sin(f.h * Math.PI / 180) * f.v * run; f.y += Math.cos(f.h * Math.PI / 180) * f.v * run; f.z += f.vz * run; const b = [f.x, Math.max(f.z, 1), -f.y];
@@ -2410,16 +2489,17 @@ function airRowsHTML(S, u){
 }
 function airBoxHTML(S, u){
   if (!S.flights || !u) return ''; const l = S.flights.filter(f => f.side !== S.player && airKnown(S, f)), f = airNear(S, u), left = S.flights.some(q => q.side !== S.player && q.state !== 'gone'); if (!f) return left && S.sc.airOnly ? `<div class="hxn"><b>Aircraft</b><span></span></div><div class="hxs"><span>None in sight</span><span></span></div>` : '';
-  return `<div class="hxn"><b>${esc(many(l.reduce((a, q) => a + liveIn(q).length, 0), f.T.label))}</b><span>${(distOf(u, f) / 1000).toFixed(1)} km</span></div><div class="hxs"><span>${f.state === 'run' ? 'Running in from ' + sideWord(u, f) : f.state === 'out' ? 'Leaving' : 'Circling for position'}</span><span>${(u.aaNow || []).length ? 'Under fire' : 'Out of reach'}</span></div>`;
+  return `<div class="hxn"><b>${esc(many(l.reduce((a, q) => a + liveIn(q).length, 0), f.T.label))}</b><span>${(distOf(u, f) / 1000).toFixed(1)} km</span></div><div class="hxs"><span>${f.state === 'run' ? (f.T.kind === 'dive' ? 'Diving from ' : f.T.kind ? 'Bombing run from ' : 'Running in from ') + sideWord(u, f) : f.state === 'out' ? 'Leaving' : 'Circling for position'}</span><span>${(u.aaNow || []).length ? 'Under fire' : 'Out of reach'}</span></div>`;
 }
-const airReportHTML = S => !S.flights ? '' : `<h3>Air attack</h3><table><thead><tr><th>Raid</th><th class="n">Planes</th><th class="n">Shot down</th><th class="n">Dropped</th><th class="n">Hits</th></tr></thead><tbody>${S.raids.map(q => `<tr><td>${esc(q.name)}</td><td class="n">${q.sent}</td><td class="n">${q.down}${q.hurt ? ` (${q.hurt} damaged)` : ''}</td><td class="n">${q.st.torpFired}</td><td class="n">${q.st.torpHits}</td></tr>`).join('')}</tbody></table>`;
+const AIR_HINT = f => f.T.kind ? (f.T.kind === 'dive' ? 'Dive bombers' : 'Level bombers') + ': turning hard spoils their aim, and your gunners’ too.' : 'Toward: hits strike forward. Away: fewer hits, but aft, by the rudder.';
+const airReportHTML = S => !S.flights ? '' : `<h3>Air attack</h3><table><thead><tr><th>Raid</th><th class="n">Planes</th><th class="n">Shot down</th><th class="n">Dropped</th><th class="n">Hits</th></tr></thead><tbody>${S.raids.map(q => `<tr><td>${esc(q.name)}</td><td class="n">${q.sent}</td><td class="n">${q.down}${q.hurt ? ` (${q.hurt} damaged)` : ''}</td><td class="n">${q.bomb ? many(q.st.bombs, 'bomb') : q.st.torpFired}</td><td class="n">${q.st.torpHits + q.st.bombHits}</td></tr>`).join('')}</tbody></table>`;
 // the warning: which way to turn. It goes when the attack is over or an order is given
 function airAlertBox(el){
   const S = BT.S, A = S && S.airAlert; if (!A || !BT.airOn || BT.ui !== 'run' || S.over || !airActive(S)){ if (el.dataset.air){ el.hidden = true; el.dataset.n = el.dataset.air = ''; } if (!A || !airActive(S)) BT.airOn = false; return; }
   const u = S.ships[A.id], f = airNear(S, u); if (!f) return; const auto = airAuto(S, u), key = 'a' + A.n + (BT.paused ? 'p' : 'r') + (auto ? 1 : 0) + liveIn(f).length + f.id; if (el.dataset.n === key) return; el.dataset.n = key; el.dataset.air = '1'; el.hidden = false;
   const low = innerHeight < 500; // a phone on its side: one row of choices, no key names, no note
   el.innerHTML = `<b>Aircraft, bearing ${String(Math.round(brgOf(u, f)) % 360).padStart(3, '0')}°</b>${esc(many(liveIn(f).length, f.T.label))}, ${(distOf(u, f) / 1000).toFixed(1)} km from ${esc(shortName(u.name))}. ${BT.replay ? '' : auto ? 'The captain will dodge as he sees fit. Carry on, or tell him how.' : 'You have the helm.'}`
-    + (BT.replay ? '' : `<div class="row" style="flex-wrap:wrap">${AIR_ORDERS.slice(0, 4).map(([v, l, t]) => `<button class="btn sm" data-bal="${v}" title="${t}" style="flex:1 1 ${low ? 20 : 40}%${low ? ';padding:0 6px' : ''}">${l}${v === 'away' && !low && FULL() ? ` (${keyLabel(HX.keys.s5)})` : ''}</button>`).join('')}<button class="btn sm pri" data-bal="ok" style="flex:1 1 100%">Carry on${!low && FULL() ? ` (${keyLabel(HX.keys.pause)})` : ''}</button></div>${low ? '' : '<div class="note">Toward: hits strike forward. Away: fewer hits, but aft, by the rudder.</div>'}`);
+    + (BT.replay ? '' : `<div class="row" style="flex-wrap:wrap">${AIR_ORDERS.slice(0, 4).map(([v, l, t]) => `<button class="btn sm" data-bal="${v}" title="${t}" style="flex:1 1 ${low ? 20 : 40}%${low ? ';padding:0 6px' : ''}">${l}${v === 'away' && !low && FULL() ? ` (${keyLabel(HX.keys.s5)})` : ''}</button>`).join('')}<button class="btn sm pri" data-bal="ok" style="flex:1 1 100%">Carry on${!low && FULL() ? ` (${keyLabel(HX.keys.pause)})` : ''}</button></div>${low ? '' : `<div class="note">${AIR_HINT(f)}</div>`}`);
 }
 
 // ---- looking around from the bridge ----
@@ -3232,9 +3312,9 @@ const torpPauseHTML = () => `<label class="chk"><input type="checkbox" id="bTP" 
 const airAlone = c => +c.air === 1 && !!c.airOnly;
 function airSetupHTML(c, sl){
   const pick = (k, l, o, str) => `<div class="f"><label for="bc_${k}">${l}</label><select id="bc_${k}" data-bc="${k}" ${str ? 'data-t="str"' : ''}>${o.map(([v, t]) => `<option value="${v}" ${String(c[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
-  let h = '<h3>Air attack</h3>' + pick('air', 'Torpedo planes attack', [[0, 'Nobody'], [1, 'Your ships'], [2, 'The enemy']]); if (!+c.air) return h;
+  let h = '<h3>Air attack</h3>' + pick('air', 'Planes attack', [[0, 'Nobody'], [1, 'Your ships'], [2, 'The enemy']]); if (!+c.air) return h;
   h += pick('airType', 'Planes', Object.keys(AIRCRAFT).map(k => [k, AIRCRAFT[k].full]), true) + sl('airN', 'Number of planes', 1, 60, 1, v => v) + sl('airT', 'They arrive after', 0, 60, 1, v => v + ' min') + sl('airBrg', 'They come from', 0, 345, 15, windText) + pick('airSkill', 'Crews', TRAINING.map(t => [t.v, t.label]), true)
-    + pick('cloud', 'Cloud base', [[0, 'Clear sky'], [1200, '1,200 m'], [500, '500 m'], [200, '200 m']]) + '<div class="note">Planes above the cloud are seen only by radar. From six planes on, trained crews attack from both bows at once.</div>';
+    + pick('cloud', 'Cloud base', [[0, 'Clear sky'], [1200, '1,200 m'], [500, '500 m'], [200, '200 m']]) + '<div class="note">Planes above the cloud are seen only by radar. Dive bombers need a cloud base of 900 m or more, level bombers 700 m. From six planes on, trained crews attack from both bows at once.</div>';
   return h + (+c.air === 1 ? `<label class="chk"><input type="checkbox" id="bAirOnly" ${c.airOnly ? 'checked' : ''}> Aircraft only: no enemy ships</label>` : '');
 }
 function setupHTML(){
@@ -3968,5 +4048,5 @@ function wireBattle(){
     const sp = {'1':1, '2':2, '3':5, '4':10, '5':30}[e.key]; if (sp){ BT.speed = sp; BT.paused = false; updateBattlePanel(true); } });
 }
 
-return {AIRCRAFT, aaBelts, raidSpec, airSteer, TW, TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
+return {AIRCRAFT, BOMBS, aaBelts, raidSpec, airSteer, TW, TUBES, HX, hxDo, pickShip, curTarget, attack, fireGuns, markAhead, gunView, gunState, lookBy, tubePlan, weatherAt, lightNow, skyBehind, seaNow, itemsOf, planeList, RULES, SND, sticksOf, battleModel, damageOf, geoParts, instParts, LOADING, loadingOf, cycleTime, atRange, BT, renderBattle, wireBattle, IZ_REFS, immuneZone, gunShell, rangeTable, targetShip, practiceSpec, LEVELS, SCENARIOS, PROV, makeBattle, simStep, replayBattle, replayRecord, simHash, TORPS, SMALL, smallShip, scenarioSpec, customSpec, startBattle, enterBattle, leaveBattle, renderBattlePanel, applyOrder, command, stepShip};
 };
