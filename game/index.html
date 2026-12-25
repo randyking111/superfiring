@@ -16917,7 +16917,7 @@ function renderTab(){
     h += `<h3>Start from a real ship</h3>`;
     TEMPLATES.forEach(T => { const srcs = [...new Set(T.snaps.flatMap(sn => sn.src || []))].map(k => SRC[k]).filter(Boolean);
       h += `<div class="card"><div class="t">${esc(T.name)}</div><div class="note">${esc(T.cls)}</div>${T.snaps.map(sn => `<div class="snap ${d.meta.template === T.id && ST.timeline[ST.tlCur] && ST.timeline[ST.tlCur].label === sn.label ? 'now' : ''}"><span class="grow">${esc(sn.label)}${miniOf(T, sn.s)}</span><span class="row"><button class="btn sm" data-tpl="${T.id}" data-snap="${sn.s}" data-tm="free" aria-label="Open ${esc(T.name)}, ${esc(sn.label)}">Open</button><button class="btn sm" data-tpl="${T.id}" data-snap="${sn.s}" data-tm="refit" aria-label="Refit from ${esc(T.name)}, ${esc(sn.label)}">Refit</button></span></div>`).join('')}<details><summary>Sources</summary><div class="note">${srcs.map(x => `<a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a> (${esc(x.s)})`).join(' · ')}</div></details></div>`; });
-    h += `<div class="note">More ships arrive in later batches: Iron Duke, Vanguard, König, Nevada, Pennsylvania, North Carolina, South Dakota, Iowa, Fusō, Nagato, Yamato, Dunkerque, Richelieu, Littorio and Gangut.</div>`;
+    h += `<div class="note">More ships are on the way, among them Littorio, Massachusetts, and designs that were never built.</div>`;
     h += `<h3>New construction</h3><div class="row"><select id="newNation" class="fld grow" aria-label="Navy for the new ship" style="width:auto">${NATIONS.map(n => `<option value="${n.v}" ${n.v === ST.newNation ? 'selected' : ''}>${n.label}</option>`).join('')}</select><button class="btn" id="newBtn">Blank hull</button></div>`;
   }
   if (ST.tab === 'hull'){
