@@ -81,7 +81,8 @@ with sync_playwright() as p:
             if g.locator('#turnNo').is_visible(): tap('#turnNo')
             # a design of the player's own: changed, with something to undo
             ev("()=>{const B=__bsd;B.ST.d.meta.name='My own ship';B.ST.d.hull.B=31.5;B.ST.tab='learn';B.renderAll();B.rebuild();B.LN.view='list';B.DF.open=true;}"); g.wait_for_timeout(700)
-            OWN = "()=>{const B=__bsd,c=B.CAM;return JSON.stringify([B.snapshot(),localStorage.getItem('bsd.current'),localStorage.getItem('bsd.saved'),localStorage.getItem('bsd.academy'),B.ST.view,B.ST.tab,[c.yaw,c.pitch,c.dist,c.tx,c.ty,c.tz,c.fov].map(x=>x==null?x:+x.toFixed(3)),B.ST.undo,B.ST.redo,B.SC.manual,document.querySelector('#view').style.cssText,B.SC.mesh.count])}"
+            # the game lowers its own drawing quality on a slow machine at any time, so that one setting is not compared
+            OWN = "()=>{const B=__bsd,c=B.CAM;return JSON.stringify([B.snapshot(),localStorage.getItem('bsd.current'),localStorage.getItem('bsd.saved'),localStorage.getItem('bsd.academy'),{...B.ST.view,quality:0},B.ST.tab,[c.yaw,c.pitch,c.dist,c.tx,c.ty,c.tz,c.fov].map(x=>x==null?x:+x.toFixed(3)),B.ST.undo,B.ST.redo,B.SC.manual,document.querySelector('#view').style.cssText,B.SC.mesh.count])}"
             ev("__bsd.renderAll()"); g.wait_for_timeout(300); own = ev(OWN); g.locator('[data-lookout]').scroll_into_view_if_needed(); pic('lessons'); tap('[data-lookout]'); ok('opens from the lesson list', ev("__bsd.LOOK.on()")); pic('menu')
             BIG = "()=>[...document.querySelectorAll('#lookout button, #lookout label')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()).filter(r=>r.width<44||r.height<44).length"
             FIT = "()=>{const e=document.querySelector('#lookout'),l=[...e.querySelectorAll('.lkpage,.lkcol')];return document.documentElement.scrollWidth<=innerWidth&&l.every(x=>x.scrollWidth<=x.clientWidth+1)}"
