@@ -725,7 +725,7 @@ const PLANE_AT10 = {'texas 1944d':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'te
 // From rules 11: read off her model after the detail pass of 23 Dec 2026, two planes on the port catapult and one on the starboard one
 const PLANE_AT11 = {'southdakota 1942':['quarter', [[-90.4, -8.8], [-78.1, -12.1], [-91.2, 8.5]]]};
 // From rules 14: read off the models when the ships were built, 24 Dec 2026
-const PLANE_AT14 = {'newyork 1939':['turret', [{t:2, x:4.3}, {t:2, x:-6.2}]], 'gspee 1939':['amid', [[-12.0, 0]]], 'scheer 1936':['amid', [[-11.1, 0]]], 'scheer 1941':['amid', [[-12.0, 0]]], 'deutschland 1942':['amid', [[15.6, 0]]],
+const PLANE_AT14 = {'newyork 1939':['turret', [{t:2, x:4.3}, {t:2, x:-6.2}]], 'newyork 1945':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'newyork 1946':['turret', [{t:2, x:0}, [-13.8, -9], [-13.8, 9]]], 'gspee 1939':['amid', [[-12.0, 0]]], 'scheer 1936':['amid', [[-11.1, 0]]], 'scheer 1941':['amid', [[-12.0, 0]]], 'deutschland 1942':['amid', [[15.6, 0]]],
   'nagato 1936':['amid', [[-47.0, -6.0]]], 'nagato 1944':['amid', [[-47.0, -6.0]]], 'pennsylvania 1931':['quarter', [[-78.8, 0], {t:2, x:3.8}]],
   'nevada 1941':['quarter', [[-66.9, 0], {t:2, x:-2.2}, {t:2, x:7.4}]], 'nevada 1944':['quarter', [[-66.9, 0], [-77.8, 0]]], 'colorado 1944':['quarter', [[-74.9, -5.8]]],
   'northcarolina 1941':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]], 'northcarolina 1945':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]]};
