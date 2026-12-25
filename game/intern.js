@@ -1,17 +1,17 @@
 // "Seventy ships": the internment of the German fleet, 21 November 1918, seen from USS Texas. Opens with INTERN.open().
-// The words come from claude/texas-internment-script.md in the project, unchanged. Words added here for buttons are marked NEW.
+// The words come from claude/texas-internment-script.md in the project. Words added here for buttons are marked NEW.
 //
 // How it stands beside the game
 //   The picture is the battle's own view from a ship's bridge, moved up to the foremast. Nothing is fought: the battle is over before it starts (S.over), so no
 //   step is ever run, and `place` puts every ship where she belongs in each frame. battle.js knows nothing about it.
 //   The player's own design is never lent. It is put back before the battle view opens, and the home screen is asked for again at the end.
-//   HMS Cardiff, her balloon, the Kaiser class, the hills, the flags and the lamps are simple shapes made here and handed to the battle as finished models.
+//   HMS Cardiff with her balloon is a model of her own, kept off the ship list (SMALL_SHIPS). The Kaiser class, the hills, the flags and the lamps are simple shapes made here and handed to the battle as finished models.
 //   Neither choice is stored.
 //
 // INTERN.open({done, out}): done is called after the scene is closed. out names the button that leaves it, and the last one. Returns false if it can't open now.
 // To look at it alone, open the page with #internment at the end of the address.
 window.__BSD_INTERN = api => {
-  const {$, ST, CAM, SC, HM, LN, BT, BAT, M4, Geo, MK, GFX, R, LIGHTS, TEMPLATES, meshFromGeo, homeShow} = api;
+  const {$, ST, CAM, SC, HM, LN, BT, BAT, M4, Geo, MK, GFX, R, LIGHTS, TEMPLATES, SMALL_SHIPS, meshFromGeo, homeShow} = api;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), rad = Math.PI / 180, smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), mixA = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
@@ -23,7 +23,7 @@ window.__BSD_INTERN = api => {
     {id:'1', time:'04:00', text:'You are Walter Haines, nineteen, a lookout in USS Texas. The war stopped ten days ago. They have set the torpedo watch anyway.'},
     {id:'2', time:'Dawn', text:'The whole Grand Fleet is out, about 370 ships. The big ones sail in two long lines. You are in the northern one, right behind New York.'}, // NEW: Dawn
     {id:'3', text:'The haze is down. You can see five miles, maybe. Nobody is talking.', hold:4},
-    {id:'4', time:'09:16', do:'Raise the glasses', text:'There is a balloon, low down. Under it comes a small gray cruiser, towing it on a wire. That is Cardiff. She is British.'},
+    {id:'4', time:'09:16', do:'Raise the glasses', text:'There is a balloon, low down. Ahead of it comes a small gray cruiser, towing it on a wire. That is Cardiff. She is British.'},
     {id:'5', time:'09:18', text:'Battle stations. The big guns stay pointed fore and aft. The crews stand beside them and wait.'},
     {id:'6', time:'09:20', do:'Hold the glasses steady', text:'Something big comes out of the haze behind her. Then another, the same distance back. You have only seen these on cards.'},
     {id:'7', name:1, hint:'Tap each ship as she clears the haze.'},
@@ -48,11 +48,12 @@ window.__BSD_INTERN = api => {
 
   // ---------- the ships ----------
   // real: template and dated version. shape: drawn below. L, B: length and beam of a shape, for her wake
-  const REAL = {Texas:['texas', '1918'], 'New York':['newyork', '1918'], Seydlitz:['seydlitz', '1918'], Moltke:['moltke', '1918'], Hindenburg:['hindenburg', '1918'], Derfflinger:['derfflinger', '1918'], 'Von der Tann':['vondertann', '1918'],
+  const REAL = {Cardiff:['cdcardiff', '1918kb'], Texas:['texas', '1918'], 'New York':['newyork', '1918'], Seydlitz:['seydlitz', '1918'], Moltke:['moltke', '1918'], Hindenburg:['hindenburg', '1918'], Derfflinger:['derfflinger', '1918'], 'Von der Tann':['vondertann', '1918'],
     'Kronprinz Wilhelm':['konig', '1918'], Bayern:['bayern', '1916'], Markgraf:['konig', '1918'], 'Grosser Kurfürst':['konig', '1918'], 'Queen Elizabeth':TEMPLATES.some(q => q.id === 'queenelizabeth') ? ['queenelizabeth', '1918'] : ['valiant', '1916']}; // König for three sisters. Until Queen Elizabeth is in the game, Valiant for her
   const NINE = ['Friedrich der Grosse', 'König Albert', 'Kaiser', 'Kronprinz Wilhelm', 'Kaiserin', 'Bayern', 'Markgraf', 'Prinzregent Luitpold', 'Grosser Kurfürst'], KAISERS = NINE.filter(n => !REAL[n]); // places 7 to 14 rest on one weak list
-  const SHAPES = {Cardiff:[137, 13.3], ...Object.fromEntries(KAISERS.map(n => [n, [172.4, 29]])), Hills:[60, 10], Flags:[10, 4], Lamps:[10, 4]}, FIXED = ['Hills', 'Flags', 'Lamps'];
+  const SHAPES = {...Object.fromEntries(KAISERS.map(n => [n, [172.4, 29]])), Hills:[60, 10], Flags:[10, 4], Lamps:[10, 4]}, FIXED = ['Hills', 'Flags', 'Lamps'];
   const CLEAR = 2.6; // the haze is drawn this much thinner than its distance says, or the ships at three miles could not be told apart on a screen
+  const LEAD = 640; // Cardiff ahead of Seydlitz, middle to middle, measured from photograph IWM Q 19295
   const GAP = 550, SIDE = 5500, KN12 = 12 * 0.5144; // three cables between ships; about three miles from Texas to the German line
 
   const geo = () => { const g = new Geo(null); g.mat = [MK.PLAIN, 0, 0.9, 1]; return g; }, GRAY = [0.33, 0.35, 0.36], DARK = [0.13, 0.14, 0.15];
@@ -65,13 +66,6 @@ window.__BSD_INTERN = api => {
   }
   const rod = (g, a, b, r, c) => g.tube(a, b, r, r, 6, c, false);
   const MAKE = {
-    // a light cruiser of the Ceres group, 1917: two funnels close together, tripod foremast, five guns on the center line. The balloon's size and height are estimates
-    Cardiff(){ const g = geo(), y = 5.6, gun = (x, h, d) => { g.box(x, h, 0, 2.6, 2.1, 2.6, GRAY); rod(g, [x, h + 1.4, 0], [x + 6.5 * d, h + 1.9, 0], 0.16, DARK); };
-      hull(g, 137, 13.3, y, GRAY); g.box(33, y, 0, 14, 3, 7, GRAY); g.box(33, y + 3, 0, 8, 3, 6, GRAY); g.box(32, y + 6, 0, 5, 2.4, 5, GRAY); g.box(-6, y, 0, 46, 1.8, 6, GRAY);
-      for (const x of [12, 1]) g.cyl(x, y, 0, 2, 1.9, 12.5, 16, GRAY); for (const z of [-2, 2]) rod(g, [23, y, z], [27, 27, 0], 0.22, DARK); rod(g, [28, y, 0], [27, 37, 0], 0.28, DARK); g.box(27, 25, 0, 3, 2.4, 3, GRAY); rod(g, [27, 32, -5], [27, 32, 5], 0.12, DARK); rod(g, [-19, y, 0], [-20, 32, 0], 0.24, DARK);
-      gun(54, y + 1, 1); gun(45, y + 3.2, 1); gun(-14, y + 1.8, -1); gun(-37, y + 2.6, -1); gun(-49, y, -1);
-      const O = [-190, 128, 0]; rod(g, [-60, y, 0], [O[0] + 8, O[1] - 6, 0], 0.22, DARK); const c = [0.42, 0.42, 0.38], R0 = 4.6, P = [[14, 0.02], [13, 0.4], [10, 0.74], [5, 0.96], [0, 1], [-5, 0.92], [-9, 0.7], [-13, 0.32], [-14.5, 0.02]];
-      g.with(M4.mul(M4.T(...O), M4.Rz(0.14)), () => { for (let i = 0; i < P.length - 1; i++) g.tube([P[i][0], 0, 0], [P[i + 1][0], 0, 0], P[i][1] * R0, P[i + 1][1] * R0, 18, c, false); for (const a of [Math.PI / 2, -0.5, Math.PI + 0.5]) g.with(M4.T(-12, 0, 0), () => g.with(M4.Rx(a), () => g.box(0, 0, 0, 8, 1.4, 7, c))); }); return g; },
     Kaiser(n){ const g = geo(), y = 7.2, tur = (x, z, h, d) => { g.cyl(x, y, z, 4.6, 4.6, h, 14, GRAY); g.box(x, y + h, z, 9.5, 3, 8, GRAY); for (const e of [-1.2, 1.2]) rod(g, [x + 4 * d, y + h + 1.6, z + e], [x + 14 * d, y + h + 2, z + e], 0.45, DARK); };
       hull(g, 172.4, 29, y, GRAY); tur(56, 0, 2, 1); tur(12, -9, 1, 1); tur(-6, 9, 1, 1); tur(-38, 0, 5.4, -1); tur(-55, 0, 1.6, -1); g.box(33, y, 0, 20, 5, 13, GRAY); g.box(32, y + 5, 0, 11, 5, 9, GRAY); g.box(-14, y, 0, 26, 4, 11, GRAY);
       for (const x of [22, -16]) g.cyl(x, y, 0, 3, 2.8, 17, 18, GRAY); if (n === 'Friedrich der Grosse'){ rod(g, [28, y, 0], [28, 46, 0], 0.75, DARK); g.cyl(28, 33, 0, 2.6, 2.6, 2.8, 14, GRAY); } else { rod(g, [28, y, 0], [28, 48, 0], 0.4, DARK); g.cyl(28, 30, 0, 1.8, 1.8, 2.2, 12, GRAY); } rod(g, [-25, y, 0], [-25, 46, 0], 0.4, DARK); return g; },
@@ -113,7 +107,7 @@ window.__BSD_INTERN = api => {
     3:{light:'haze', vis:8200, at:near, look:() => ({r:46, p:-0.02})},
     4:{light:'haze', vis:8000, at(t){ near(); put('Cardiff', pass(t, 3900), -SIDE, 270, 12); }, look:() => acted() < 0 ? {r:46, p:-0.02} : to('Cardiff', 0.006, 6.5, true)},
     5:{light:'haze', vis:8000, at(t){ near(); put('Cardiff', pass(t, 3700), -SIDE, 270, 12); }, look:() => ({r:3, p:-0.34})},
-    6:{light:'haze', vis:t => acted() < 0 ? 2400 : 2400 + 6200 * (still() ? 1 : smooth(acted(), 0, 7)), at(t){ near(); put('Cardiff', pass(t, 2500), -SIDE, 270, 12); line(pass(t, 3500), FIVE.slice(0, 2)); }, look:() => { const s = acted() < 0 && !still() ? 1 : 0, w = M.sway += (s - M.sway) * 0.06, q = to('Seydlitz', -0.0005, 6.5, true); q.b += (0.010 * Math.sin(M.clock * 1.9) + 0.006 * Math.sin(M.clock * 3.1)) * w - 0.018; q.p += 0.008 * Math.sin(M.clock * 2.5 + 1) * w; return q; }},
+    6:{light:'haze', vis:t => acted() < 0 ? 2400 : 2400 + 6200 * (still() ? 1 : smooth(acted(), 0, 7)), at(t){ near(); put('Cardiff', pass(t, 3500) - LEAD, -SIDE, 270, 12); line(pass(t, 3500), FIVE.slice(0, 2)); }, look:() => { const s = acted() < 0 && !still() ? 1 : 0, w = M.sway += (s - M.sway) * 0.06, q = to('Seydlitz', -0.0005, 6.5, true); q.b += (0.010 * Math.sin(M.clock * 1.9) + 0.006 * Math.sin(M.clock * 3.1)) * w - 0.018; q.p += 0.008 * Math.sin(M.clock * 2.5 + 1) * w; return q; }},
     7:{light:'haze', vis:() => 4800 + 4200 * (still() ? 1 : smooth(M.since, 0, 2.6)), at(t){ near(); line(pass(t, 3000)); line(pass(t, 3000), NINE.slice(0, 2), 5); }, look:() => to(FIVE[Math.min(M.aim, 4)], -0.0005, 8, true)},
     8:{light:'haze', vis:9000, at(t){ near(); line(pass(t, 1700)); }, look:() => ({b:bearing('Hindenburg'), p:-0.015, mag:1.8})},
     '8a':{light:'haze', vis:9600, at(t){ near(); line(pass(t, 1500)); }, look:() => to('Seydlitz', 0.0004, 13, true)},
@@ -171,15 +165,15 @@ body.pland #inOut{right:max(12px,env(safe-area-inset-right,0px));top:8px}body.pl
 
   // ---------- in and out ----------
   function spec(){
-    const all = [...Object.entries(REAL).map(([n, [t, s]]) => { const d = TEMPLATES.find(q => q.id === t).make(s); if (n === 'Bayern') d.year = 1918; d.meta = {...d.meta, name:n}; return [n, d]; }),
+    const all = [...Object.entries(REAL).map(([n, [t, s]]) => { const d = (TEMPLATES.find(q => q.id === t) || SMALL_SHIPS.find(q => q.id === t)).make(s); if (n === 'Bayern') d.year = 1918; d.meta = {...d.meta, name:n}; return [n, d]; }),
       ...Object.entries(SHAPES).map(([n, [l, b]]) => { const d = BAT.smallShip('uk_m', n); d.meta = {...d.meta, snap:'in ' + n}; d.hull = {...d.hull, L:l, B:b}; return [n, d]; }), ['Pattern', BAT.smallShip('uk_m', 'Pattern')]];
     return {id:'internment', name:'Internment', date:'21 November 1918', start:'09:16', light:'inNow', sea:1, wind:200, windV:3, limit:1e9, events:[], vis:{A:9000, B:9000}, player:'A', sides:{A:{name:'A', ships:all.map(([name, d]) => ({d, name, x:0, y:0, hdg:90, kn:12, div:name}))}, B:{name:'B', ships:[]}}};
   }
   // the battle draws whatever stands in BT.models under a ship's key. A shape borrows the paint of a small ship and brings its own body
   let KEYS = null;
   function shapeModel(n){ const u = unit(n), base = BAT.battleModel(unit('Pattern')); if (KEYS === null) KEYS = new Set(); const before = new Set(Object.keys(BT.models)); BAT.battleModel(u); const k = Object.keys(BT.models).find(q => !before.has(q)); if (!k) return; const old = BT.models[k];
-    old.turrets.forEach(t => { api.meshFree(t.b); api.meshFree(t.g); }); old.radars.forEach(r => api.meshFree(r.m)); api.meshFree(old.mesh); api.meshFree(old.flag); const fun = n === 'Cardiff' ? [[12, 18, 0, 2], [1, 18, 0, 2]] : [], g = (MAKE[n] || (() => MAKE.Kaiser(n)))(n), none = () => meshFromGeo(geo());
-    Object.assign(old, {mesh:meshFromGeo(g), turrets:[], radars:[], marks:[], flag:null, detail:none(), fine:null, inst:[], look:{...base.look}, b:{...old.b, turrets:[], radars:[], funnelTops:fun, stations:[], static:g, loose:[]}}); }
+    old.turrets.forEach(t => { api.meshFree(t.b); api.meshFree(t.g); }); old.radars.forEach(r => api.meshFree(r.m)); api.meshFree(old.mesh); api.meshFree(old.flag); const g = (MAKE[n] || (() => MAKE.Kaiser(n)))(n), none = () => meshFromGeo(geo());
+    Object.assign(old, {mesh:meshFromGeo(g), turrets:[], radars:[], marks:[], flag:null, detail:none(), fine:null, inst:[], look:{...base.look}, b:{...old.b, turrets:[], radars:[], funnelTops:[], stations:[], static:g, loose:[]}}); }
   const ready = n => { if (M.done.has(n)) return; M.done.add(n); if (REAL[n]) BAT.battleModel(unit(n)); else shapeModel(n); if (n === 'Texas') crew(); };
   // The men on deck, at a few places by the turrets and along the starboard side. All look the way the Germans come
   function crew(){

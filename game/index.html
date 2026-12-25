@@ -22541,7 +22541,7 @@ function boot(){
   phoneSync(); lessonResume();
   wireEvents(); wireLessons(); wireGunnery(); wireWarCollege(); wireView(); wirePlan(); if (BAT) try { BAT.wireBattle(); } catch(err){ console.error(err); } if (ok) wireCamera(cv); wireFull(); if (LN.on) DF.open = true;
   wirePhone(); wireHome(); if (window.__BSD_TEXAS && ok && BAT) TEXAS = window.__BSD_TEXAS({$, ST, SC, CAM, HM, LN, BT, BAT, M4, Geo, MK, GFX, R, LS, LIGHTS, TEMPLATES, esc, clone, meshFromGeo, meshFree, rebuild, fireTurret, homeShow, get TOUR(){ return TOUR; }, get INTERN(){ return INTERN; }});
-  if (window.__BSD_INTERN && ok && BAT) INTERN = window.__BSD_INTERN({$, ST, CAM, SC, HM, LN, BT, BAT, M4, Geo, MK, GFX, R, LIGHTS, TEMPLATES, meshFromGeo, meshFree, homeShow, get TEXAS(){ return TEXAS; }});
+  if (window.__BSD_INTERN && ok && BAT) INTERN = window.__BSD_INTERN({$, ST, CAM, SC, HM, LN, BT, BAT, M4, Geo, MK, GFX, R, LIGHTS, TEMPLATES, SMALL_SHIPS, meshFromGeo, meshFree, homeShow, get TEXAS(){ return TEXAS; }});
   if (ok && !LN.on && (!navigator.webdriver || location.hash === '#home')){ homeShow(true); requestAnimationFrame(frame); } // the player's own ship is built when the home screen closes. Test browsers go straight to the designer unless the address ends in #home
   else { renderAll(); if (ok){ rebuild(); camPreset('overview'); CAM.goal = null; Object.assign(CAM, {yaw:0.65, pitch:0.28, dist:ST.d.hull.L * 1.15, pitch:0.24}); requestAnimationFrame(frame); } }
   gunResume();
