@@ -4,12 +4,16 @@
 // It never touches battle.js or the open design. The shot is fought in a private battle by the game's own rules (shoot, below): aim, spread,
 // duds and flooding all come from battle.js. The pictures are a second, staged battle whose clock never runs, so nothing in it can change.
 //
-// TO SWAP A SHIP: change SHIPS. Set stand to '' when the real ship is in, and the note on screen goes away.
+// The player is warned on the page where history stops ('line') and on the one where it returns ('t14'); no label stands on the other pages.
+// Every way from history to the decision must go through 'line', and every way back through 't14'.
 window.__BSD_SHOT = api => {
-  const {$, BAT, BT, SC, SND, GFX, TEMPLATES, esc} = api, KN = 0.5144, RAD = Math.PI / 180;
+  const {$, BAT, BT, SC, SND, GFX, TEMPLATES, SMALL_SHIPS, esc} = api, KN = 0.5144, RAD = Math.PI / 180;
+  // Texas as of June 1941 and her real escorts' class, Benham. battle.js has no fighting figures for a Benham, so the shot itself takes the
+  // Fletcher's, on a Benham's hull and guns. They never fire here; the pictures draw the real model (draw, used in stage).
+  const benham = () => SMALL_SHIPS.find(t => t.id === 'bnbenham').make();
   const SHIPS = {
-    texas:{make:() => TEMPLATES.find(t => t.id === 'texas').make('1927'), stand:'Texas as she was in 1927'},              // swap: make('1941')
-    escort:{make:n => BAT.smallShip('us_fletcher', n), stand:'Fletcher class destroyers of 1944'}                       // swap: 'us_benham'
+    texas:{make:() => TEMPLATES.find(t => t.id === 'texas').make('1941')},
+    escort:{make:n => { const d = BAT.smallShip('us_fletcher', n), b = benham(); d.year = b.year; Object.assign(d.hull, b.hull); d.main.turrets = b.main.turrets; d.meta.cls = 'Benham class'; return d; }, draw:benham}
   };
   // The electric G7e. No source found gives U-203's own load; U-651, a twin that sailed the same week, had 10 electric and 1 air (G7a).
   // Speed and range are the published setting. Charge and share of duds are the game's own G7a figures: the two had the same warhead.
@@ -27,62 +31,65 @@ window.__BSD_SHOT = api => {
     patrol:['uboat.net, U-203\u2019s patrol', 'https://uboat.net/boats/patrols/patrol_4133.html'],
     gallup:['Gallup', 'https://news.gallup.com/poll/3427/Most-Important-Events-Century-From-Viewpoint-People.aspx'],
     usni:['Naval Institute, Proceedings', 'https://www.usni.org/magazines/proceedings/1961/october/americas-undeclared-naval-war'],
+    greer:['Navy history of Greer', 'https://www.history.navy.mil/research/histories/ship-histories/danfs/g/greer.html'],
     rj:['Warfare History Network', 'https://warfarehistorynetwork.com/article/sinking-the-uss-reuben-james/']
   };
 
   // ---------- the words. Lines are numbered as in the script; "NEW" marks words the script does not have ----------
-  const H = 'HISTORY', W = 'WHAT IF';
   const PAGES = {
-    open:{tag:H, card:true, title:'The shot', pic:'aboard', text:['USS Texas and U-203, 19 to 20 June 1941.', 'Walter Reese and Kurt Lange are invented. Texas, U-203 and the chase are real.'],
-      go:[['a1', 'Begin'], ['decide', 'Go straight to the decision']]}, // NEW: both buttons
+    open:{card:true, title:'The shot', pic:'aboard', text:['USS Texas and U-203, 19 to 20 June 1941.', 'Walter Reese and Kurt Lange are invented. Texas, U-203 and the chase are real.'],
+      go:[['a1', 'Begin'], ['line', 'Go straight to the decision']]}, // NEW: both buttons
     // ---- aboard Texas ----
-    a1:{tag:H, pic:'aboard', text:['You are Walter Reese, nineteen, a lookout in USS Texas. It is June 1941. America is not at war.'], next:'a2'},
-    a2:{tag:H, pic:'zigzag', text:['The ship doesn\u2019t act like it. She steers one way, then another. Zigzagging makes her hard for a submarine to aim at.'], next:'a3'},
-    a3:{tag:H, pic:'screen', text:['Three destroyers go with her: Mayrant, Trippe and Rhind.'], src:['navy'], next:'a4'},
-    a4:{tag:H, art:'lines', text:['Germany says it may attack ships east of one line. America patrols as far as another. Between them, both claim the same water.'], src:['raeder', 'army'], next:'a5'},
-    a5:{tag:H, pic:'sweep', text:['Nobody tells you when you cross a line. Your job is one slice of horizon. Left to right, then back.'], hint:'Sweep the glasses, left to right', next:'a5b'},
-    a5b:{tag:H, pic:'streak', text:['Far out, a streak of white shows, and goes.'], pick:[['a5r', 'Report it'], ['a5k', 'Keep watching']]},
-    a5r:{tag:H, pic:'sea', text:['You call it in. Somebody looks through better glasses. A wave, he says. He thanks you anyway.'], next:'a6'},
-    a5k:{tag:H, pic:'sea', text:['You hold the glasses there and count to sixty. Gray water. You move on to the next piece of sea.'], next:'a6'},
-    a6:{tag:H, pic:'relief', text:['Your relief comes up and asks if there was anything. \u201cNothing,\u201d you say. As far as you know, it is true.'], next:'u7'},
+    a1:{pic:'aboard', text:['You are Walter Reese, nineteen, a lookout in USS Texas. It is June 1941. America is not at war.'], next:'a2'},
+    a2:{pic:'zigzag', text:['The ship doesn\u2019t act like it. She steers one way, then another. Zigzagging makes her hard for a submarine to aim at.'], next:'a3'},
+    a3:{pic:'screen', text:['Three destroyers go with her: Mayrant, Trippe and Rhind.'], src:['navy'], next:'a4'},
+    a4:{art:'lines', text:['Germany says it may attack ships east of one line. America patrols as far as another. Between them, both claim the same water.'], src:['raeder', 'army'], next:'a5'},
+    a5:{pic:'sweep', text:['Nobody tells you when you cross a line. Your job is one slice of horizon. Left to right, then back.'], hint:'Sweep the glasses, left to right', next:'a5b'},
+    a5b:{pic:'streak', text:['Far out, a streak of white shows, and goes.'], pick:[['a5r', 'Report it'], ['a5k', 'Keep watching']]},
+    a5r:{pic:'sea', text:['You call it in. Somebody looks through better glasses. A wave, he says. He thanks you anyway.'], next:'a6'},
+    a5k:{pic:'sea', text:['You hold the glasses there and count to sixty. Gray water. You move on to the next piece of sea.'], next:'a6'},
+    a6:{pic:'relief', text:['Your relief comes up and asks if there was anything. \u201cNothing,\u201d you say. As far as you know, it is true.'], next:'u7'},
     // ---- U-203 ----
-    u7:{tag:H, pic:'tower', text:['The same sea, the same hours. You are Kurt Lange, twenty-two, on watch in U-203. This is her first war patrol.'], src:['patrol'], next:'u8'},
-    u8:{tag:H, pic:'masts', text:['Two masts come up over the horizon. Under them is a battleship.'], next:'u9'},
-    u9:{tag:H, art:'book', text:['The captain, Rolf M\u00fctzelburg, knows her. She is American, and about ten miles inside the German zone. His orders let him attack.'], src:['patrol', 'raeder', 'bdu'], next:'u10'},
-    u10:{tag:H, pic:'one', text:['Your boat counts one destroyer. There are three.'], src:['raeder', 'navy'], next:'u11'},
-    u11:{tag:H, pic:'away', text:['To shoot, the boat must get ahead and wait. She tries for hours. The battleship keeps turning, and the weather is bad.'], src:['raeder'], next:'u12'},
-    u12:{tag:H, pic:'scope', text:['Under water the boat is much slower. In the periscope you see gray, then a mast, then gray.'], hint:'Hold her in sight', next:'u12b'},
-    u12b:{tag:H, pic:'scope', text:['The man beside you asks: \u201cShe isn\u2019t in the war. Would we really do it?\u201d'], pick:[['u12o', '\u201cWe have orders.\u201d'], ['u12h', '\u201cI hope she turns away.\u201d']]},
-    u12o:{tag:H, pic:'scope', text:['He nods. Neither of you says anything about the men aboard her.'], next:'u13'},
-    u12h:{tag:H, pic:'tower', text:['You say it quietly. He looks round to see who heard. Then he goes back to his glasses.'], next:'u13'},
-    u13:{tag:H, pic:'far', text:['The chase goes on for about 140 miles. There is never a shot.'], src:['raeder'], next:'line'},
+    u7:{pic:'tower', text:['The same sea, the same hours. You are Kurt Lange, twenty-two, on watch in U-203. This is her first war patrol.'], src:['patrol'], next:'u8'},
+    u8:{pic:'masts', text:['Two masts come up over the horizon. Under them is a battleship.'], next:'u9'},
+    u9:{art:'book', text:['The captain, Rolf M\u00fctzelburg, knows her. She is American, and about ten miles inside the German zone. His orders let him attack.'], src:['patrol', 'raeder', 'bdu'], next:'u10'},
+    u10:{pic:'one', text:['Your boat counts one destroyer. There are three.'], src:['raeder', 'navy'], next:'u11'},
+    u11:{pic:'away', text:['To shoot, the boat must get ahead and wait. She tries for hours. The battleship keeps turning, and the weather is bad.'], src:['raeder'], next:'u12'},
+    u12:{pic:'scope', text:['Under water the boat is much slower. In the periscope you see gray, then a mast, then gray.'], hint:'Hold her in sight', next:'u12b'},
+    u12b:{pic:'scope', text:['The man beside you asks: \u201cShe isn\u2019t in the war. Would we really do it?\u201d'], pick:[['u12o', '\u201cWe have orders.\u201d'], ['u12h', '\u201cI hope she turns away.\u201d']]},
+    u12o:{pic:'scope', text:['He nods. Neither of you says anything about the men aboard her.'], next:'u13'},
+    u12h:{pic:'tower', text:['You say it quietly. He looks round to see who heard. Then he goes back to his glasses.'], next:'u13'},
+    u13:{pic:'far', text:['The chase goes on for about 140 miles. There is never a shot.'], src:['raeder'], next:'line'},
     // ---- the line and the decision ----
-    line:{tag:H, then:W, card:true, text:['HISTORY STOPS HERE. The real U-203 never got a shot. Texas turned away every time.', 'Now suppose one turn had gone the other way.'], src:['raeder', 'bdu'], next:'decide'},
-    decide:{tag:W, pic:'decide', side:true, title:'The decision', lead:'You take the captain\u2019s place. She turns toward you. For the first time you see all three destroyers.', // NEW: the first sentence
+    line:{card:true, warn:true, title:'HISTORY STOPS HERE', text:['The real U-203 never got a shot. Texas turned away every time.', 'Now suppose one turn had gone the other way.'], src:['raeder', 'bdu'], next:'decide'},
+    decide:{pic:'decide', side:true, title:'The decision', lead:'You take the captain\u2019s place. She turns toward you. For the first time you see all three destroyers.', // NEW: the first sentence
       know:['She is American. America is not at war.', 'She is inside the German zone. Your orders let you attack.', 'You have four torpedo tubes.', '<b>You don\u2019t know</b> that Germany will invade the Soviet Union in two days, or that your own admiral would rather you left her alone.'],
       after:'Lange, quietly: \u201cCaptain?\u201d', pick:[['fire', 'Fire'], ['letgo', 'Let her go'], ['ask', 'Ask for orders']]},
-    ask:{tag:W, card:true, text:['You must drop back and surface to send. By the time an answer comes she is gone.', 'It says no: that same day D\u00f6nitz really did forbid it.'], src:['bdu'], next:'letgo'}, // NEW: "an answer" etc. are the script's stage directions, used as text
-    letgo:{tag:W, pic:'gone', text:['You watch until the masts are gone. Nobody aboard her will ever know.', 'Your orders would have let you fire. By the next evening they would not.'], src:['bdu', 'raeder'], go:[['t14', 'What really happened'], ['fire', 'See what firing might have led to']]}, // NEW: both buttons
-    miss:{tag:W, card:true, text:['The torpedoes run past her. The destroyers turn toward you. In a few hours Washington will know that a German submarine fired on an American battleship.'], next:'c1'},
-    damaged:{tag:W, card:true, text:['She is hit, and she is still afloat. Men are dead who were not at war this morning.'], next:'c1'},
-    lost:{tag:W, card:true, text:['Texas is gone. The men aboard were not at war this morning.'], next:'c1'}, // NEW: without the number, which was not found
-    c1:{tag:W, card:true, title:'What we know', text:['Your orders allowed it. Hitler would have been dismayed. He wanted no trouble with America until his attack on the Soviet Union was well under way. It was less than two days off.'], src:['raeder'], next:'c2'},
-    c2:{tag:W, card:true, title:'What points toward war', text:['No American warship had been attacked and lost in this war. A battleship is far bigger news than a destroyer. She carried many more men.'], own:'This is our own reading.', next:'c3'},
-    c3:{tag:W, card:true, title:'What points away from it', text:['That June, only 21 in 100 Americans said they would vote to go to war.', 'In October a U-boat sank the destroyer Reuben James and killed more than 100 men. Congress loosened the neutrality law. It did not declare war.'], src:['gallup', 'usni', 'rj'], next:'c4'},
-    c4:{tag:W, card:true, title:'What nobody knows', text:['War six months early? A shooting war at sea with no declaration? An apology, and nothing more? Historians can\u2019t tell you, and neither can we.'], next:'after'},
-    chapters:{tag:W, card:true, list:['Normandy', 'Cherbourg', 'Iwo Jima', 'Okinawa', 'The museum'], text:['Other ships would have gone. She would not.'], next:'again'},
-    again:{tag:W, card:true, text:['The choice is still there, if you want to make it differently.'], go:[['t14', 'What really happened'], ['decide', 'Choose again']]}, // NEW: the page
+    ask:{card:true, text:['You must drop back and surface to send. By the time an answer comes she is gone.', 'It says no: that same day D\u00f6nitz really did forbid it.'], src:['bdu'], next:'letgo'}, // NEW: "an answer" etc. are the script's stage directions, used as text
+    letgo:{pic:'gone', text:['You watch until the masts are gone. Nobody aboard her will ever know.', 'Your orders would have let you fire. By the next evening they would not.'], src:['bdu', 'raeder'], go:[['t14', 'What really happened'], ['fire', 'See what firing might have led to']]}, // NEW: both buttons
+    miss:{card:true, text:['The torpedoes run past her. The destroyers turn toward you. In a few hours Washington will know that a German submarine fired on an American battleship.'], next:'c1'},
+    damaged:{card:true, text:['She is hit, and she is still afloat. Men are dead who were not at war this morning.'], next:'c1'},
+    lost:{card:true, text:['Texas is gone. The men aboard were not at war this morning.'], next:'c1'}, // NEW: without the number, which was not found
+    c1:{card:true, title:'What we know', text:['Your orders allowed it. Hitler would have been dismayed. He wanted no trouble with America until his attack on the Soviet Union was well under way. It was less than two days off.'], src:['raeder'], next:'c2'},
+    c2:{card:true, title:'What points toward war', text:['No American warship had been attacked and lost in this war. A battleship is far bigger news than a destroyer. She carried many more men.'], own:'This is our own reading.', next:'c3',
+      by:{ // NEW: the script's words above fit only a ship lost
+        miss:{text:['In the real war, that September, a U-boat fired two torpedoes at the American destroyer Greer. Both missed. A week later Roosevelt said the Navy would no longer wait to be attacked first.', 'Texas is a battleship, and far bigger news than a destroyer.'], src:['usni', 'greer'], own:'The comparison with Texas is our own reading.'},
+        damaged:{text:['No American warship had been hit in this war. A battleship is far bigger news than a destroyer, and men aboard her are dead.']}}},
+    c3:{card:true, title:'What points away from it', text:['That June, only 21 in 100 Americans said they would vote to go to war.', 'In October a U-boat sank the destroyer Reuben James and killed more than 100 men. Congress loosened the neutrality law. It did not declare war.'], src:['gallup', 'usni', 'rj'], next:'c4'},
+    c4:{card:true, title:'What nobody knows', text:['War six months early? A shooting war at sea with no declaration? An apology, and nothing more? Historians can\u2019t tell you, and neither can we.'], next:'after'},
+    chapters:{card:true, list:['Normandy', 'Cherbourg', 'Iwo Jima', 'Okinawa', 'The museum'], text:['Other ships would have gone. She would not.'], next:'again'},
+    again:{card:true, text:['The choice is still there, if you want to make it differently.'], go:[['t14', 'What really happened'], ['decide', 'Choose again']]}, // NEW: the page
     // ---- what really happened ----
-    t14:{tag:H, pic:'sinkaway', title:'What really happened', // NEW: the title is the script's name for this part
-      text:['Then the Americans turn southwest and leave the zone. No torpedo has been fired. In Texas, nobody has noticed a thing.'], src:['raeder', 'navy'], next:'t15'},
-    t15:{tag:H, art:'key', text:['M\u00fctzelburg reports by radio. That same day Admiral D\u00f6nitz, who commands the U-boats, forbids attacks on American warships. He doubts that Hitler wants them.'], src:['bdu'], next:'t16'},
-    t16:{tag:H, art:'table', text:['Next afternoon, 21 June, the head of the navy tells Hitler. Hitler wants no trouble with America yet.'], src:['raeder'], next:'t17'},
-    t17:{tag:H, art:'east', text:['By morning his armies will be invading the Soviet Union.'], src:['raeder'], next:'t18'},
-    t18:{tag:H, art:'key', text:['So the order goes out. For the next weeks, avoid \u201cany incident with the U.S.A.\u201d Attack no warship unless she is surely an enemy battleship, cruiser or carrier.'], src:['bdu', 'raeder'], next:'e1'},
-    e1:{tag:H, pic:'sunset', text:['Texas\u2019s destroyer Trippe was back in Newport, Rhode Island, on 30 June. The Navy\u2019s history says the Americans never knew U-203 was there.'], src:['trippe', 'navy'], next:'e2'},
-    e2:{tag:H, pic:'sunset', text:['U-203 went on. Four days after the chase she sank two merchant ships, Kinross and Sol\u00f8y.'], src:['patrol'], next:'e3'},
-    e3:{tag:H, pic:'sunset', text:['The quiet did not last. In October 1941 a torpedo killed 11 men in the destroyer Kearny. Then Reuben James was sunk, and more than 100 died. America was still not at war.'], src:['usni'], next:'e4'},
-    e4:{tag:H, pic:'sunset', text:['Sources disagree on when the chase began, 19 or 20 June, and on how long it lasted.'], go:[['leave', 'Leave'], ['decide', 'Choose again']]} // NEW: both buttons
+    t14:{pic:'sinkaway', warn:true, title:'HISTORY RETURNS HERE', // NEW: the title and the first paragraph
+      text:['This is what really happened. U-203 never got a shot.', 'Then the Americans turn southwest and leave the zone. No torpedo has been fired. In Texas, nobody has noticed a thing.'], src:['raeder', 'navy'], next:'t15'},
+    t15:{art:'key', text:['M\u00fctzelburg reports by radio. That same day Admiral D\u00f6nitz, who commands the U-boats, forbids attacks on American warships. He doubts that Hitler wants them.'], src:['bdu'], next:'t16'},
+    t16:{art:'table', text:['Next afternoon, 21 June, the head of the navy tells Hitler. Hitler wants no trouble with America yet.'], src:['raeder'], next:'t17'},
+    t17:{art:'east', text:['By morning his armies will be invading the Soviet Union.'], src:['raeder'], next:'t18'},
+    t18:{art:'key', text:['So the order goes out. For the next weeks, avoid \u201cany incident with the U.S.A.\u201d Attack no warship unless she is surely an enemy battleship, cruiser or carrier.'], src:['bdu', 'raeder'], next:'e1'},
+    e1:{pic:'sunset', text:['Texas\u2019s destroyer Trippe was back in Newport, Rhode Island, on 30 June. The Navy\u2019s history says the Americans never knew U-203 was there.'], src:['trippe', 'navy'], next:'e2'},
+    e2:{pic:'sunset', text:['U-203 went on. Four days after the chase she sank two merchant ships, Kinross and Sol\u00f8y.'], src:['patrol'], next:'e3'},
+    e3:{pic:'sunset', text:['The quiet did not last. In October 1941 a torpedo killed 11 men in the destroyer Kearny. Then Reuben James was sunk, and more than 100 died. America was still not at war.'], src:['usni'], next:'e4'},
+    e4:{pic:'sunset', text:['Sources disagree on when the chase began, 19 or 20 June, and on how long it lasted.'], go:[['leave', 'Leave'], ['line', 'Choose again']]} // NEW: both buttons
   };
 
   // ---------- the shot itself: a private battle by the game's own rules ----------
@@ -117,7 +124,7 @@ window.__BSD_SHOT = api => {
   function stage(light, sea, vis){
     const S = BAT.makeBattle(spec('stage', light, sea, [{d:boat(), name:'U-203', x:0, y:0, hdg:0, kn:0, div:'U'}, ...group(0, 0, 60, 12)], [], vis), Object.assign({}, BAT.LEVELS.standard, {rules:BAT.RULES, sight:true}), 7);
     S.over = true; const b = S.ships[0]; b.gone = true; b.sinking = 1; // never drawn, and her "bridge" is just above the waves
-    Object.assign(BT, {S, ui:'shot', paused:false, replay:null, acc:0, cam:'bridge', prev:{}, knownT:{}, recoil:{}, parts:[], flashes:[], shellCam:null, eyeRel:null, alertOn:false, airOn:false, speed:1, look:{uid:-1, brg:0, pit:0, cb:0, cp:0, lock:null, gl:false, mag:7, f:EYE, h:0, t:0, sw:0, spot:null, off:null, bk:null}}); Q.S = S; Q.key = light + sea + vis; return S;
+    Object.assign(BT, {S, ui:'shot', paused:false, replay:null, acc:0, cam:'bridge', prev:{}, knownT:{}, recoil:{}, parts:[], flashes:[], shellCam:null, eyeRel:null, alertOn:false, airOn:false, speed:1, look:{uid:-1, brg:0, pit:0, cb:0, cp:0, lock:null, gl:false, mag:7, f:EYE, h:0, t:0, sw:0, spot:null, off:null, bk:null}}); S.ships.slice(2).forEach(u => { u.d = SHIPS.escort.draw(); }); Q.S = S; Q.key = light + sea + vis; return S;
   }
   const put = (x, y, hdg, kn = 12, off) => { group(x, y, hdg, kn, off).forEach((g, i) => { const u = Q.S.ships[i + 1]; u.x = g.x; u.y = g.y; u.hdg = g.hdg; u.v = kn * KN; u.gone = false; u.dmg.flood = 0; }); };
   const lower = (u, m) => { u.dmg.flood = u.dmg.floodMax * m / 1.6; }; // stands in for the curve of the sea: only the picture reads it
@@ -203,36 +210,34 @@ body.shot.sside #view{width:calc(100vw - var(--sw))}body.shot.snone #view{visibi
 #shot .white{position:absolute;left:58%;top:50.6%;width:46px;height:3px;border-radius:50%;background:#f3f6f6;filter:blur(1px);opacity:.85;pointer-events:none;animation:shotw 3.6s ease-out forwards}#shot .white[hidden]{display:none}@keyframes shotw{0%{opacity:0;transform:scaleX(.2)}20%{opacity:.9;transform:none}70%{opacity:.7}100%{opacity:0}}
 #shot .dark{position:absolute;inset:0;background:#07090a;opacity:0;pointer-events:none;transition:opacity .9s}#shot.sdark .dark{opacity:1}#shot.sdawn .dark{animation:shotd 3s ease-out both}@keyframes shotd{from{opacity:1}to{opacity:0}}
 #shot .top{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:14px;display:flex;align-items:flex-start;gap:12px;pointer-events:none;z-index:2}
-#shot .tag{padding:3px 12px;border-radius:6px;background:rgba(10,14,17,.88);border:1px solid rgba(238,242,242,.55);font:600 18px/26px var(--cond);white-space:nowrap}#shot .tag.w{background:#f0c869;border-color:#f0c869;color:#1b1608}
-#shot .stand{margin-right:auto;margin-top:4px;padding:3px 9px;border-radius:6px;background:rgba(10,14,17,.8);font-size:13px;line-height:18px}#shot .stand:empty{visibility:hidden}#shot .x{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid rgba(238,242,242,.4);background:rgba(10,14,17,.88)}
+#shot .x{margin-left:auto;pointer-events:auto;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid rgba(238,242,242,.4);background:rgba(10,14,17,.88)}
 #shot .panel{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100% - 32px));max-height:62%;display:flex;flex-direction:column;border-radius:12px;background:rgba(12,17,20,.93);border:1px solid rgba(238,242,242,.16);touch-action:pan-y}
-#shot .panel .in{padding:18px 22px 4px;overflow-y:auto;overscroll-behavior:contain}#shot .panel .in:focus{outline:none}#shot .panel p{margin:0 0 12px}#shot .panel h2{margin:0 0 10px;font:600 28px/32px var(--cond)}#shot .panel .hint{color:#c3ccce}#shot .panel ul{margin:0 0 12px;padding-left:20px}#shot .panel li{margin-bottom:6px}
+#shot .panel .in{padding:18px 22px 4px;overflow-y:auto;overscroll-behavior:contain}#shot .panel .in:focus{outline:none}#shot .panel p{margin:0 0 12px}#shot .panel h2{margin:0 0 10px;font:600 28px/32px var(--cond)}#shot.shotturn .panel{border:2px solid #f0c869}#shot.shotturn .panel h2{color:#f0c869}#shot .panel .hint{color:#c3ccce}#shot .panel ul{margin:0 0 12px;padding-left:20px}#shot .panel li{margin-bottom:6px}
 #shot .panel .sr{font-size:13px;line-height:20px;color:#b4bec1}#shot .panel .sr a{color:inherit;padding:4px 0}#shot .panel footer{display:flex;gap:10px;padding:8px 22px 18px}#shot .panel footer{flex-wrap:wrap}#shot .panel footer p{flex:1 0 100%;margin:0 0 2px}#shot .panel footer button{flex:1 1 0;min-height:48px;padding:6px 12px;border-radius:8px;border:1px solid rgba(238,242,242,.45);background:#222c32;line-height:20px}@media(hover:hover){#shot .panel footer button:hover,#shot .x:hover{background:#33414a}}
 #shot :focus-visible{outline:3px solid #f0c869;outline-offset:2px}
 #shot .panel[hidden]{display:none}#shot.card .panel{top:50%;bottom:auto;transform:translate(-50%,-50%);max-height:calc(100% - 132px);width:min(640px,calc(100% - 32px))}#shot.card.open .panel{background:rgba(12,17,20,.9)}
-body.sside #shot .panel{left:auto;right:0;top:0;bottom:0;transform:none;width:var(--sw);max-height:none;border-radius:0;border-width:0 0 0 1px;background:#10171b;padding-top:62px;padding-right:env(safe-area-inset-right,0px)}body.sside #shot .panel .in{flex:1}body.sside #shot .stand{max-width:calc(100vw - var(--sw) - 150px)}body.sside #shot .top .x{margin-left:auto}
+body.sside #shot .panel{left:auto;right:0;top:0;bottom:0;transform:none;width:var(--sw);max-height:none;border-radius:0;border-width:0 0 0 1px;background:#10171b;padding-top:62px;padding-right:env(safe-area-inset-right,0px)}body.sside #shot .panel .in{flex:1}
 #shot ol.ch{list-style:none;margin:0 0 16px;padding:0;font:600 24px/36px var(--cond)}#shot ol.ch li{position:relative;width:max-content;margin:0;transition:opacity .6s}#shot ol.ch li::after{content:"";position:absolute;left:-4px;right:-4px;top:52%;height:3px;background:#e58b73;transform:scaleX(0);transform-origin:left;transition:transform .7s}#shot ol.ch li.off{opacity:.55}#shot ol.ch li.off::after{transform:none}
 #shot .pan{position:absolute;inset:0}#shot .pan svg{overflow:visible;animation:shotp 6s ease-in-out both}@keyframes shotp{from{transform:translateX(72%)}to{transform:none}}#shot .arm{animation:shotk .33s 14 alternate}@keyframes shotk{to{transform:rotate(-1.6deg);transform-origin:104px 146px}}
 @media(max-height:480px){#shot{font-size:15px;line-height:21px}#shot .top{top:8px}#shot .panel .in{padding:12px 16px 2px}#shot .panel p,#shot .panel ul{margin-bottom:8px}#shot .panel li{margin-bottom:3px}#shot .panel h2{font-size:22px;line-height:25px;margin-bottom:6px}#shot .panel footer{padding:6px 16px 10px;gap:8px}#shot .panel footer button{min-height:44px;padding:4px 6px}#shot.card .panel{top:54%;max-height:calc(100% - 72px)}#shot ol.ch{font-size:19px;line-height:27px;columns:2;margin-bottom:8px}body.sside #shot .panel{padding-top:0}body.sside #shot .panel h2{padding-right:96px;min-height:36px}#shot .panel{max-height:56%;bottom:8px}}
 @media(max-height:400px){body.shot{--sw:54vw}#shot{font-size:14px;line-height:19px}body.sside #shot .panel .in{padding:6px 16px 0}body.sside #shot .panel h2{min-height:0;margin-bottom:2px;font-size:20px;line-height:22px}body.sside #shot .panel p,body.sside #shot .panel ul{margin-bottom:4px}body.sside #shot .panel li{margin-bottom:0}body.sside #shot .panel footer{padding-top:2px}body.sside #shot .panel .in>h2+p{padding-right:84px}}
-@media(max-width:700px) and (orientation:portrait){body.shot.sside #view{width:100vw;height:44dvh}body.sside #shot .mask{right:0;bottom:56%}body.sside #shot .mask i{width:min(42vh,94%)}body.sside #shot .panel{top:44dvh;width:100%;padding-top:0}body.sside #shot .stand{max-width:none}#shot .panel footer{flex-wrap:wrap}#shot .panel footer button{flex:1 1 30%}}
+@media(max-width:700px) and (orientation:portrait){body.shot.sside #view{width:100vw;height:44dvh}body.sside #shot .mask{right:0;bottom:56%}body.sside #shot .mask i{width:min(42vh,94%)}body.sside #shot .panel{top:44dvh;width:100%;padding-top:0}#shot .panel footer{flex-wrap:wrap}#shot .panel footer button{flex:1 1 30%}}
 @media(prefers-reduced-motion:reduce){#shot *{animation:none!important;transition:none!important}}`;
   document.head.appendChild(css);
   const box = document.createElement('section'); box.id = 'shot'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The shot');
   box.innerHTML = `<div class="art" hidden></div><div class="mask" hidden><i></i></div><div class="white" hidden></div><div class="rail" hidden><svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q200 -4 400 24V60H0z" fill="#191e20"/><path d="M0 24Q200 -4 400 24" fill="none" stroke="#454d50" stroke-width="2.5"/><path d="M0 9Q200 -19 400 9" fill="none" stroke="#2b3234" stroke-width="1.6"/></svg></div><div class="dark"></div>
-    <div class="top"><span class="tag"></span><span class="stand"></span><button class="x" data-s="leave">Leave</button></div><div class="panel"><div class="in" tabindex="-1"></div><footer></footer></div>`;
+    <div class="top"><button class="x" data-s="leave">Leave</button></div><div class="panel"><div class="in" tabindex="-1"></div><footer></footer></div>`;
   document.body.appendChild(box); const q = s => box.querySelector(s), body = document.body.classList;
 
-  function sources(p){ const l = (p.src || []).map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' \u00b7 '); return p.own ? `<p class="sr">${p.own}</p>` : l ? `<p class="sr">Sources: ${l}</p>` : ''; }
+  function sources(p){ const l = (p.src || []).map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' \u00b7 '); return (l ? `<p class="sr">Sources: ${l}</p>` : '') + (p.own ? `<p class="sr">${p.own}</p>` : ''); }
   function show(id){
     if (id === 'leave') return close(); if (id === 'fire') return fire(); if (id === 'after') id = Q.run && Q.run.kind === 'lost' ? 'chapters' : 'again';
-    const p = PAGES[id]; if (!p) return; clearTimeout(Q.wait); Q.page = id; Q.ended = false; q('.panel').hidden = false;
-    box.className = (p.card ? 'card' : '') + (id === 'open' ? ' open' : ''); body.toggle('sside', !!p.side); body.toggle('snone', !p.pic);
-    const t = q('.tag'); const tag = k => { t.textContent = k; t.classList.toggle('w', k === W); }; tag(p.tag); if (p.then) Q.wait = setTimeout(() => { if (Q.page === id) tag(p.then); }, 1600); // the tag changes while the card is read
+    let p = PAGES[id]; if (!p) return; if (p.by && Q.run) p = Object.assign({}, p, p.by[Q.run.kind]); clearTimeout(Q.wait); Q.page = id; Q.ended = false; q('.panel').hidden = false;
+    box.className = (p.card ? 'card' : '') + (id === 'open' ? ' open' : '') + (p.warn ? ' shotturn' : ''); body.toggle('sside', !!p.side); body.toggle('snone', !p.pic);
     q('.art').hidden = !!p.pic; q('.art').innerHTML = p.art ? ART[p.art]() : '';
     q('.in').innerHTML = (p.title ? `<h2>${p.title}</h2>` : '') + (p.lead ? `<p>${p.lead}</p>` : '') + (p.list ? `<ol class="ch">${p.list.map(x => `<li>${x}</li>`).join('')}</ol>` : '') + (p.know ? `<p style="margin-bottom:4px"><b>What you know</b></p><ul>${p.know.map(x => `<li>${x}</li>`).join('')}</ul>` : '') + (p.text || []).map(x => `<p>${x}</p>`).join('') + (p.hint ? `<p class="hint">${p.hint}${Q.touch ? '' : ' (arrow keys, or drag)'}</p>` : '') + sources(p);
     q('footer').innerHTML = (p.after ? `<p>${p.after}</p>` : '') + (p.pick || p.go || [[p.next, 'Next']]).map(([k, l], i) => `<button data-s="${k}"${!p.pick && !i ? ' data-next' : ''}>${l}</button>`).join('');
-    if (p.pic) picture(p.pic); else { q('.mask').hidden = q('.rail').hidden = q('.white').hidden = true; q('.stand').textContent = ''; Q.pic = ''; }
+    if (p.pic) picture(p.pic); else { q('.mask').hidden = q('.rail').hidden = q('.white').hidden = true; Q.pic = ''; }
     if (p.list) cross(); hear(p); q('.in').scrollTop = 0; q('.in').focus({preventScroll:true});
   }
   // her later chapters are crossed out one at a time, then come back
@@ -244,7 +249,6 @@ body.sside #shot .panel{left:auto;right:0;top:0;bottom:0;transform:none;width:va
     const P = PICS[k], light = P.light || 'overcast', sea = P.sea ?? 2, vis = light === 'dusk' ? 30000 : 17000; if (!Q.S || Q.key !== light + sea + vis) stage(light, sea, vis);
     if (Q.pic === k && k === 'sunset') return; const b = Q.S.ships[0]; b.x = b.y = 0; Q.pic = k; Q.t = 0; Q.held = false; BT.parts = []; BT.flashes = []; Q.S.fx = []; GFX.clear(); Q.look = Object.assign({from:0, pit:0, mag:1}, P.set()); BT.sel = Q.look.from;
     const L = Q.look; q('.mask').hidden = !L.mask; q('.mask').className = 'mask ' + (L.mask || ''); q('.rail').hidden = !L.rail; const w = q('.white'); w.hidden = true; if (L.white){ void w.offsetWidth; w.hidden = false; }
-    const s = Q.S.ships.slice(1).some(u => !u.gone) && k !== 'tower' ? [SHIPS.texas.stand, k === 'sunset' ? '' : SHIPS.escort.stand].filter(Boolean) : []; q('.stand').textContent = s.length ? 'Stand-ins: ' + s.join('. ') + '.' : '';
     if (P.dawn){ box.classList.remove('sdawn'); void box.offsetWidth; box.classList.add('sdawn'); } // black, then gray
     point(); if (still()) freeze();
   }
@@ -266,7 +270,7 @@ body.sside #shot .panel{left:auto;right:0;top:0;bottom:0;transform:none;width:va
   function fire(seed){
     Q.run = shoot(seed ?? (Math.random() * 4294967296) >>> 0); Q.page = 'firing'; Q.ended = false;
     if (still()) return verdict(true);
-    box.className = ''; body.remove('sside', 'snone'); q('.tag').textContent = W; q('.tag').classList.add('w'); q('.in').innerHTML = ''; q('footer').innerHTML = ''; q('.panel').hidden = true; q('.art').hidden = true;
+    box.className = ''; body.remove('sside', 'snone'); q('.in').innerHTML = ''; q('footer').innerHTML = ''; q('.panel').hidden = true; q('.art').hidden = true;
     box.setAttribute('tabindex', '-1'); box.focus({preventScroll:true}); picture('shot'); hear({pic:'shot'});
   }
   function verdict(now){ if (Q.ended || !Q.run) return; Q.ended = true; box.classList.add('sdark'); Q.wait = setTimeout(() => { if (Q.on && Q.page === 'firing') show(Q.run.step(0).kind); q('.panel').hidden = false; }, now ? 0 : 1400); q('.panel').hidden = !now; }
