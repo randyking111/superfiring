@@ -445,35 +445,33 @@
   ]
  },
  "april1918 simple seed 11": {
-  "end": "f9e8c9cd",
+  "end": "e911ee83",
   "minutes": 60,
   "sunk": []
  },
  "april1918 simple seed 12": {
-  "end": "e9aea795",
+  "end": "8cf40f9a",
   "minutes": 60,
   "sunk": []
  },
  "april1918 standard seed 11": {
-  "end": "d827399c",
+  "end": "d1a61a87",
   "minutes": 60,
   "sunk": []
  },
  "april1918 standard seed 12": {
-  "end": "abcf127f",
+  "end": "1adcae1c",
   "minutes": 60,
   "sunk": []
  },
  "april1918 full seed 11": {
-  "end": "a6910a29",
+  "end": "9b2254b7",
   "minutes": 60,
-  "sunk": [
-   "USS Texas"
-  ]
+  "sunk": []
  },
  "april1918 full seed 12": {
-  "end": "2b7e8fb6",
-  "minutes": 33,
+  "end": "b56a1b30",
+  "minutes": 60,
   "sunk": []
  }
 }
