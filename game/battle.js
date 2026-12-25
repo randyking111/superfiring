@@ -149,7 +149,8 @@ const SIM_DT = 0.5, KN = 0.5144;
 //  15: torpedoes let in far more water, can cut power and shafts, and can capsize a ship (claude/torpedo-damage.md)
 //  16: battles off a coast: land, a depth line, shore batteries, 1944 shells and a mission (claude/shore-bombardment-and-mines.md). Without a coast nothing changes
 //  18: aircraft attack ships with torpedoes and bombs, and ships shoot back and dodge (claude/air-attack.md). 17 is kept for mines. Without a raid nothing changes
-const RULES = 18, R_AIR = 18, R_COAST = 16, R_TORP = 15, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
+//  19: the rebuilt Fusō and Yamashiro stand more torpedoes (claude/yamashiro-torpedo-toughness.md). 17 is kept for mines
+const RULES = 19, R_FUSO = 19, R_AIR = 18, R_COAST = 16, R_TORP = 15, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
 const recordSet = rec => Object.assign({rules:1}, rec.set);
 const LEVELS = {
   simple:  {label:"Captain's Log", gunnery:'simple', damage:'simple', aircraft:'simple', supply:'off', crew:'off', foreign:'off', screens:'on', torpedoes:'on', raids:'on', weather:'simple'},
@@ -1043,6 +1044,7 @@ function torpHit(S, T, q, xl, zl){
 const TW = {
   water:3300,                                  // tons let in by a 375 kg charge on a battleship of 1910 to 1935, on average
   small:0.95,                                  // cruisers and destroyers: times the old amount
+  fuso:{water:0.6, hold:0.5},                 // rules 19, the rebuilt Fusō and Yamashiro: times the water, and chance that the side holds. Fitted to the wrecks: at least six hits on Fusō, five on Yamashiro
   hold:{new:0.5, bulge:0.3, kgv:0.15, held:0.35}, // chance that the side protection holds amidships (hers failed on Prince of Wales), and the share of the water that still comes in
   now:0.45, across:0.2,                        // share that comes in at once, and share that spreads to the far side
   belt:0.35,                                   // chance that a light torpedo (under 200 kg) runs shallow and spends itself on a modern belt
@@ -1051,14 +1053,16 @@ const TW = {
   power:[0.2, 0.12, 240, 900], shaft:0.35, engine:0.45,
   gm:[2.6, 0.6], heel:22, lop:0.85            // stability used once torpedoed: at most this (m), less this share when full; angle she rolls over at; loss of reserve when the water lies on one side
 };
+// Their bulges are counted in the beam (hull.bulge is 0), so without this the rule takes them for unprotected ships of 1915
+const fusoRebuilt = (S, T) => S.set.rules >= R_FUSO && /^(fuso|yamashiro)$/.test((T.d.meta || {}).template) && T.d.year >= 1935;
 function torpWound(S, T, u, own, q, xl, zl){
   const D = T.dmg, f = 0.5 - xl / T.L, c = clsOf(T), sd = zl >= 0 ? 's' : 'p', res = [], yr = T.d.buildYear || T.d.year, mod = yr >= 1936, k = Math.pow(q.W.kg / 375, 0.7), r = [S.rnd(), S.rnd(), S.rnd(), S.rnd(), S.rnd(), S.rnd(), S.rnd(), S.rnd()];
-  const kgv = /^(kgv|pow)$/.test((T.d.meta || {}).template), n = D.torpN = (D.torpN || 0) + 1, sec = f < 0.33 ? 0 : f > 0.67 ? 2 : 1, mid = f > 0.24 && f < 0.76, norm = T.s.normal / LT;
+  const kgv = /^(kgv|pow)$/.test((T.d.meta || {}).template), fus = fusoRebuilt(S, T), n = D.torpN = (D.torpN || 0) + 1, sec = f < 0.33 ? 0 : f > 0.67 ? 2 : 1, mid = f > 0.24 && f < 0.76, norm = T.s.normal / LT;
   if (c >= 2 && r[0] < (c === 3 ? 0.7 : 0.35)){ startSinking(S, T, 'torpedoed', 60 + r[1] * 180); logE(S, own ? T : u, `${own ? 'Friendly torpedo' : 'Torpedo'} hits ${T.name}`, 'boom'); return; }
   if (c >= 2){ D.engine = Math.min(D.engine, c === 3 ? 0.05 : 0.35); res.push('crippled'); }
   // a bigger ship has bigger compartments, but less than in proportion
-  let w = c ? 1800 * k * TORP_PROT(T) * TW.small * (0.6 + 0.9 * r[1]) : TW.water * k * Math.pow(norm / 30000, 0.15) * (kgv ? 0.95 : mod ? 0.8 : T.d.hull.bulge > 0 ? 0.9 : 1) * (0.55 + 0.9 * r[1]);
-  const belt = !c && mod && q.W.kg < 200 && mid && r[2] < TW.belt, held = !belt && !c && mid && r[2] < (mod ? (kgv ? TW.hold.kgv : TW.hold.new) : T.d.hull.bulge > 0 ? TW.hold.bulge : 0) * Math.min(1, 280 / q.W.kg);
+  let w = c ? 1800 * k * TORP_PROT(T) * TW.small * (0.6 + 0.9 * r[1]) : TW.water * k * Math.pow(norm / 30000, 0.15) * (kgv ? 0.95 : mod ? 0.8 : fus ? TW.fuso.water : T.d.hull.bulge > 0 ? 0.9 : 1) * (0.55 + 0.9 * r[1]);
+  const belt = !c && mod && q.W.kg < 200 && mid && r[2] < TW.belt, held = !belt && !c && mid && r[2] < (mod ? (kgv ? TW.hold.kgv : TW.hold.new) : fus ? TW.fuso.hold : T.d.hull.bulge > 0 ? TW.hold.bulge : 0) * Math.min(1, 280 / q.W.kg);
   if (belt){ w *= 0.04; res.push('spent on her belt'); } else if (held){ w *= TW.hold.held; res.push('her side protection holds'); } else res.push('heavy flooding');
   const hard = !belt && !held;
   // the old reserve of buoyancy stays; what changes is how much comes in and how little goes out again
