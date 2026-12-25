@@ -227,7 +227,7 @@ const RADAR_SURF = {ag_sps6:[15000, false], ag_sx:[20000, false], ag_mk25:[22000
   sf:[16000, false], sa2:[15000, false], // Richelieu, 1943: ranges are estimates, SA-2 as SC
   jb_dem:[12000, false], jb_v20:[15000, false], jb_v11:[24000, true], jb_v30:[20000, false], jb_c10:[30000, true], // Jean Bart: ESTIMATES. DEM as Type 79, DRBV 20 as SPS-12, DRBV 11 as SPS-10, DRBC 10A as Mk 13
   sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
-  jp22:[20000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
+  jp22:[20000, false], xaf:[15000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
   // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family and Type 960 from Type 79, FuMO 27 from FuMO 23
   uk960:[12000, false], uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true],
   pz_fmg:[16000, true]}; // Graf Spee's FuMG 38: ESTIMATE, below FuMO 23
@@ -357,6 +357,7 @@ const LION_T = {t:'uk_mk2', carry:14, at:both(90)}, SEYD_T = {t:'de_g7', carry:1
 const PZ_T = {t:'de_g7a', carry:8, at:both(90, 90, 90, 90), deck:60, salvo:4, x:-0.382, once:true};
 const TUBES = {
   texas1914:{t:'us_mk3', carry:12, at:both(90, 90)}, texas1918:{t:'us_mk9', carry:12, at:both(90, 90)},
+  newyork1918:{t:'us_mk9', carry:12, at:both(90, 90)}, // four submerged beam tubes (Navy ship history); torpedo type and number aboard as Texas
   warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)}, barham1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, valiant1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, malaya1916:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
@@ -754,7 +755,7 @@ const PLANE_AT10 = {'texas 1944d':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'te
 // From rules 11: read off her model after the detail pass of 23 Dec 2026, two planes on the port catapult and one on the starboard one
 const PLANE_AT11 = {'southdakota 1942':['quarter', [[-90.4, -8.8], [-78.1, -12.1], [-91.2, 8.5]]]};
 // From rules 14: read off the models when the ships were built, 24 Dec 2026
-const PLANE_AT14 = {'gspee 1939':['amid', [[-12.0, 0]]], 'scheer 1936':['amid', [[-11.1, 0]]], 'scheer 1941':['amid', [[-12.0, 0]]], 'deutschland 1942':['amid', [[15.6, 0]]],
+const PLANE_AT14 = {'newyork 1939':['turret', [{t:2, x:4.3}, {t:2, x:-6.2}]], 'newyork 1945':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'newyork 1946':['turret', [{t:2, x:0}, [-13.8, -9], [-13.8, 9]]], 'gspee 1939':['amid', [[-12.0, 0]]], 'scheer 1936':['amid', [[-11.1, 0]]], 'scheer 1941':['amid', [[-12.0, 0]]], 'deutschland 1942':['amid', [[15.6, 0]]],
   'nagato 1936':['amid', [[-47.0, -6.0]]], 'nagato 1944':['amid', [[-47.0, -6.0]]], 'pennsylvania 1931':['quarter', [[-78.8, 0], {t:2, x:3.8}]],
   'nevada 1941':['quarter', [[-66.9, 0], {t:2, x:-2.2}, {t:2, x:7.4}]], 'nevada 1944':['quarter', [[-66.9, 0], [-77.8, 0]]], 'colorado 1944':['quarter', [[-74.9, -5.8]]],
   'northcarolina 1941':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]], 'northcarolina 1945':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]]};
