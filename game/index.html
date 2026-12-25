@@ -13400,14 +13400,14 @@ SHIP_MODELS.gspee = {'1939':{ownFd:true, ownDeck:true, ownBoom:true, access:GS_A
 // or sec: function giving the half breadth, with rows: heights to draw at a station; plank: wooden deck (Graf Spee)
 function ddSecZ(f, y, st){ if (st.dd.sec) return st.dd.sec(f, y); const D = st.dd, dk = lerpTab(D.dk, f), wd = lerpTab(D.dw, f), wl = lerpTab(D.ww, f);
   if (y >= 0) return wl + (wd - wl) * Math.pow(clamp(y / dk, 0, 1), lerpTab(D.fl, f));
-  const k = lerpTab(D.kl, f), n = lerpTab(D.n, f); return wl * Math.pow(Math.max(0, 1 - Math.pow(clamp(y / k, 0, 1), n)), 1 / n); }
+  const k = lerpTab(D.kl, f), n = lerpTab(D.n, f); return wl * Math.pow(Math.max(0, 1 - Math.pow(clamp(-y / k, 0, 1), n)), 1 / n); } // y is negative below water
 // plan of a hull with a forecastle: just abaft the break the side goes on in the line of the section ahead of it, cut off at the lower deck
 function ddMatch(D){ const a = D.brk, b = a + 1e-5, dk = lerpTab(D.dk, a), d1 = lerpTab(D.dk, b), wl = lerpTab(D.ww, a); D.dw.find(r => r[0] === b)[1] = wl + (lerpTab(D.dw, a) - wl) * Math.pow(d1 / dk, lerpTab(D.fl, a)); return D; }
 // how far the stem and stern lean ahead (+) or astern (-) of the ends of the deck, by height
 function ddEnds(f, y, st){ const D = st.dd; let o = 0; if (f < 0.12) o += lerpTab(D.stem, y) * smooth((0.12 - f) / 0.12); if (f > 0.94) o += lerpTab(D.tail, y) * smooth((f - 0.94) / 0.06); return o; }
 function ddHull(C){
-  const {d, h, L, g, st, pn, out} = C, D = st.dd, F = D.sta, NF = F.length, SH = [0.12, 0.34, 0.58, 0.8, 1], UP = [0.07, 0.25, 0.5, 0.75, 1];
-  const rows = D.rows || (f => { const k = lerpTab(D.kl, f), dk = lerpTab(D.dk, f); return [...SH.map(t => -k * (1 - (t - 0.12) / 0.88 * 0.97 - 0)).map((y, i) => i === 4 ? 0 : y), ...UP.map(t => dk * t)]; });
+  const {d, h, L, g, st, pn, out} = C, D = st.dd, F = D.sta, NF = F.length, SH = [0.999, 0.965, 0.87, 0.7, 0.37, 0], UP = [0.07, 0.25, 0.5, 0.75, 1];
+  const rows = D.rows || (f => { const k = lerpTab(D.kl, f), dk = lerpTab(D.dk, f); return [...SH.map(t => -k * t), ...UP.map(t => dk * t)]; }); // SH: shares of the depth, close together at the bottom, or the flat floor and round bilge turn into a V
   const P = (f, y, s) => [xOf(D.brk && Math.abs(f - D.brk) < 2e-5 ? D.brk : f, L) + ddEnds(f, y, st), y, ddSecZ(f, y, st) * s]; // both sides of the break at one place
   const nrm = (f, y, s) => { const e = 0.004, lo = D.brk && f > D.brk ? D.brk + 1e-4 : 0, hi = D.brk && f <= D.brk ? D.brk : 1, a = P(Math.max(lo, f - e), y, 1), b = P(Math.min(hi, f + e), y, 1), dk = lerpTab(D.dk, f), k = lerpTab(D.kl, f), c = P(f, Math.max(-k * 0.98, y - 0.12), 1), q = P(f, Math.min(dk, y + 0.12), 1);
     const u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [q[0] - c[0], q[1] - c[1], q[2] - c[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n); if (l < 1e-9) return [0, 0, s]; if (n[2] < 0) n = n.map(x => -x); return [n[0] / l, n[1] / l, n[2] / l * s]; };
@@ -14099,7 +14099,6 @@ const CDF_DK = [[0, 6.5], [0.05, 6.28], [0.12, 6.08], [0.2, 5.96], [0.28, 5.86],
 const CDF_DW = [[0, 0.1], [0.005, 0.55], [0.013, 1.27], [0.0336, 2.39], [0.0656, 3.56], [0.0895, 4.0], [0.1204, 4.52], [0.17, 5.05], [0.203, 5.36], [0.248, 5.65], [0.3, 5.95], [CDF_BRK, 6.15], [CDF_BRK + 1e-5, 5.978], [0.42, 6.45], [0.5, 6.63], [0.6, 6.62], [0.69, 6.5], [0.734, 6.27], [0.78, 5.95], [0.827, 5.52], [0.8738, 5.02], [0.9087, 4.18], [0.9436, 3.2], [0.973, 2.18], [0.99, 1.2], [0.997, 0.62], [1, 0.15]];
 const CDF_HULL = {plan:CDF_DW.map(([f, z]) => [f, Math.min(1, z / 6.63)]), bow:'set', rk0:-1.45, rk:0.22, uk:0.24, sr:0, stern:'cruiser', flare:0.4, bulb:false, noBelt:true, whole:true, anch:0, pipe:0, jack:3.4, jackOff:0.9, dk:CDF_DK,
   dd:{dk:CDF_DK, dw:CDF_DW, flag:1.9, edge:0.06, brk:CDF_BRK, wing:0.95,
-    rows:f => { const k = lerpTab(CDF_HULL.dd.kl, f), dk = lerpTab(CDF_DK, f); return [...[0.999, 0.965, 0.87, 0.7, 0.37, 0].map(t => -k * t), ...[0.07, 0.25, 0.5, 0.75, 1].map(t => dk * t)]; }, // close together at the bilge: a flat floor and a round turn, as in Cassandra's sections
     sta:[0, 0.005, 0.013, 0.022, 0.0336, 0.048, 0.0656, 0.0895, 0.12, 0.15, 0.18, 0.215, 0.25, 0.3, CDF_BRK, CDF_BRK + 1e-5, 0.4, 0.45, 0.5, 0.56, 0.62, 0.68, 0.73, 0.78, 0.827, 0.865, 0.8977, 0.925, 0.9436, 0.96, 0.973, 0.983, 0.99, 0.996, 1],
     // half breadth at the designed waterline
     ww:[[0, 0.05], [0.03, 0.55], [0.0895, 1.6], [0.17, 3.28], [0.2233, 4.28], [0.277, 5.0], [CDF_BRK, 5.8], [0.433, 6.45], [0.536, 6.63], [0.633, 6.5], [0.7, 6.1], [0.781, 5.3], [0.8487, 4.5], [0.9, 3.65], [0.9364, 2.75], [0.965, 1.75], [0.985, 0.95], [1, 0.12]],
