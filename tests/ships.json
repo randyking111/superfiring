@@ -223,6 +223,22 @@
    "n": 4246640
   }
  },
+ "derfflinger 1918": {
+  "figures": {
+   "GM": 4.325,
+   "acc": 52,
+   "cost": 5.843,
+   "crew": 1418,
+   "range": 9389.19,
+   "speed": 26.67,
+   "standard": 26148.873
+  },
+  "model": {
+   "bad": 0,
+   "h": 2082167734,
+   "n": 3795654
+  }
+ },
  "deutschland 1934": {
   "figures": {
    "GM": 1.541,
