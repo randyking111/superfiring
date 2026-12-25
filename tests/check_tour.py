@@ -34,9 +34,9 @@ with sync_playwright() as p:
             for i, k in enumerate(parts):
                 settle(); press('[data-t=know]')
                 r = g.evaluate("""()=>{const q=s=>document.querySelector(s),b=q('#tour').getBoundingClientRect(),S=__bsd.TOUR.state,s=S.stops[S.i],e=S.pins[S.i].getBoundingClientRect();
-                  return {n:q('#tour header span').textContent,links:[...document.querySelectorAll('#tour .hk a')].filter(a=>a.href.startsWith('https://')).length,src:s.src.length,in:b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight,
+                  return {n:q('#tour header span').textContent,links:[...document.querySelectorAll('#tour .hk a')].filter(a=>a.href.startsWith('https://')).length,wiki:[...document.querySelectorAll('#tour .hk a')].map(a=>a.href).join(' ').toLowerCase(),src:s.src.length,in:b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight,
                   pin:e.left>=0&&e.top>=0&&e.right<=innerWidth&&e.bottom<=innerHeight&&(e.right<=b.left||e.bottom<=b.top),said:[s.what,s.why,s.change].join(' ').split(/[.!?]"?(?= |$)/).filter(x=>x.trim()).length}}""")
-                ok(r['n'] == f'Stop {i+1} of {len(parts)}', f'{at} {v} {k}: {r["n"]}'); ok(r['links'] == r['src'] > 0, f'{v} {k}: a source is missing'); ok(r['in'], f'{at} {v} {k}: card off the screen'); ok(r['pin'], f'{at} {v} {k}: the part is under the card or off the screen')
+                ok(r['n'] == f'Stop {i+1} of {len(parts)}', f'{at} {v} {k}: {r["n"]}'); ok(r['links'] == r['src'] > 0, f'{v} {k}: a source is missing'); ok('wikipedia' not in r['wiki'], f'{v} {k}: cites Wikipedia'); ok(r['in'], f'{at} {v} {k}: card off the screen'); ok(r['pin'], f'{at} {v} {k}: the part is under the card or off the screen')
                 if i < len(parts) - 1: press('[data-t=next]')
             press('[data-t=back]'); ok(g.evaluate("()=>__bsd.TOUR.state.i") == len(parts) - 2, f'{at} {v}: Back')
             # tap Turret 3: no mark near the spot, so the ray has to find it
