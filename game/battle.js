@@ -2,7 +2,7 @@
 // Loaded by index.html, which hands over the designer's internals (data tables, design math, model builder, renderer).
 // Simulation, scenarios, battle view and battle interface; see the project notes for the model and its limits.
 window.__BSD_BATTLE = function(E){ 'use strict';
-const {$, AA, BOILERS, CAM, CREW_STRIDE, ENGINES, FC_LEVELS, GFX, GLSL_SEA, seaUni, GLSL_COMMON, GLSL_SHADOW, I4, LIGHTS, LS, LT, LTt, M4, MAIN_GUNS, MODEL_FLAGS, PLANES, R, RADARS, SC, SECONDARIES, SFC, ST, TEMPLATES, available, buildShip, byV, camPreset, checks, clamp, clone, compute, crewLook, crewPersonGeo, deckAt, ensureTargets, esc, fmt, fsq, get, halfWAt, hash, instMesh, lin, lookUniforms, merge, meshFree, mapClosed, meshFromGeo, mix, norm, solidMap, pointBuf, postProcess, redo, renderAll, scheduleRebuild, sel, set, shade, tN, tZ, tur, turretR, undo, xOf, styleOf, withStyle, wearOf, uploadPattern, markOf, sideMarks, hex, flagWind, SMALL_SHIPS} = E;
+const {$, AA, BOILERS, CAM, CREW_STRIDE, ENGINES, FC_LEVELS, GFX, GLSL_SEA, seaUni, GLSL_COMMON, GLSL_SHADOW, I4, LIGHTS, LS, LT, LTt, M4, MAIN_GUNS, MODEL_FLAGS, PLANES, R, RADARS, SC, SECONDARIES, SFC, ST, TEMPLATES, available, buildShip, byV, camPreset, checks, clamp, clone, compute, crewLook, crewPersonGeo, deckAt, ensureTargets, esc, fmt, fsq, get, halfWAt, hash, instMesh, lin, lookUniforms, merge, meshFree, mapClosed, meshFromGeo, mix, norm, solidMap, pointBuf, postProcess, redo, renderAll, scheduleRebuild, sel, set, shade, tN, tZ, tur, turretR, undo, xOf, styleOf, bowOver, foamLine, withStyle, wearOf, uploadPattern, markOf, sideMarks, hex, flagWind, SMALL_SHIPS} = E;
 const deckOf = (u, f, h) => withStyle(u.hs || (u.hs = styleOf(u.d)), () => deckAt(f, h));
 // ---------- Battle: shells, ballistics, penetration (Phase 4) ----------
 // Shell weight (kg) and muzzle velocity (m/s, new gun) for the AP round of each main gun. Checked 23 Dec 2026 against
@@ -15,6 +15,7 @@ const SHELLS = {
   jp12_45:[386, 810], jp12_50:[386, 869], jp14_45:[673.5, 775], jp16_45:[1020, 780], jp18_45:[1460, 780],
   fr12_45:[432, 783], fr134:[555, 794], fr13_50:[560, 870], fr15_45:[884, 830],
   de11_45:[302, 855], de11_50:[302, 880], de12_50:[405.5, 855], de15_45:[750, 800], de11_54:[330, 890], de15_52:[800, 820],
+  ru12_52:[470.9, 762], ru12_52m:[470.9, 762], // 305 mm/52 Pattern 1907, shell of 1911 (NavWeaps); m: the same shell, served faster after the 1931-34 rebuild
   it12_46:[417.7, 840], it126:[525, 830], it15_50:[885, 850]
 };
 // Loading (rules 4). Per gun: [load, lo, hi, rate]: seconds from firing to loaded with the barrel at a loading angle; lowest and highest
@@ -29,6 +30,7 @@ const LOADING = {
   fr13_50:[34.3, -5, 15, 6], fr15_45:[36.4, ...ANY, 5.5],
   de12_50:[21.5, 5, 5, 4], de15_45:[17.5, 2.5, 2.5, 5], de11_54:[15.1, 2, 2, 8], de15_52:[25.5, 2.5, 2.5, 6],
   it12_46:[30, ...ANY, 5], it15_50:[43.5, 15, 15, 6],
+  ru12_52:[33.3, -5, 15, 3.5], ru12_52m:[20, -3, 15, 3.5], // 1.8 rounds a minute as built (NavWeaps); 3 after the rebuild, 2 above 15 degrees (alternathistory.ru)
   // ESTIMATES, from the nearest gun of the same navy or general reference
   us12_45:[25, 0, 0, 4], us12_50:[25, 0, 0, 4], us16_45b:[29.2, 5, 5, 12], uk12_50:[40, ...ANY, 3], jp12_45:[40, ...ANY, 3], jp12_50:[40, ...ANY, 3],
   fr12_45:[40, ...ANY, 4], fr134:[34.3, ...ANY, 4], de11_45:[17.5, 5, 5, 4], de11_50:[17.5, 5, 5, 4], it126:[28, 5, 5, 5]
@@ -137,7 +139,7 @@ const SIM_DT = 0.5, KN = 0.5144;
 //      and a fire that reaches her burns her (claude/deck-items.md)
 //  12: a jammed rudder is repaired after a while, a few never are; captains keep within sight in custom battles, and custom battles can have weather that changes (sc.change, claude/weather-design.md)
 //  13: battleships fire the torpedo tubes their designs carry (claude/torpedo-tubes.md)
-const RULES = 13, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass
+const RULES = 14, R_PLANES4 = 14, R_TUBES = 13, R_WIND = 8, R_PLANES = 9, R_PLANES2 = 10, R_PLANES3 = 11, R_WX = 12; // 10: Texas 1944d and 1945 carry both Kingfishers on Turret 3; 11: South Dakota's planes moved with her detail pass; 14: planes of Nagato, Pennsylvania 1931, Nevada, Colorado and North Carolina where their models show them
 const recordSet = rec => Object.assign({rules:1}, rec.set);
 const LEVELS = {
   simple:  {label:"Captain's Log", gunnery:'simple', damage:'simple', aircraft:'simple', supply:'off', crew:'off', foreign:'off', screens:'on', torpedoes:'on', weather:'simple'},
@@ -209,10 +211,11 @@ const TRAINING = [{v:'green', label:'Green', k:0.8}, {v:'regular', label:'Regula
 // British ships before the post-Jutland changes were the most vulnerable; Germany had learned at Dogger Bank (1915).
 const flashRisk = d => d.nation === 'UK' ? (d.year <= 1916 ? 3.0 : 1.0) : d.nation === 'DE' ? (d.year >= 1915 ? 0.5 : 0.8) : d.year >= 1930 ? 0.7 : 1.0;
 // Surface detection range of each radar against a battleship (m) and whether it can range and spot fall of shot
-const RADAR_SURF = {sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
+const RADAR_SURF = {sf:[16000, false], sa2:[15000, false], // Richelieu, 1943: ranges are estimates, SA-2 as SC
+  sk2:[15000, false], sp:[15000, false], mk13:[30000, true], mk27:[20000, true], sps10:[24000, true], sps12:[15000, false], sps49:[15000, false], sg:[24000, true], mk3:[20000, true], mk8:[30000, true], uk273:[20000, true], uk284:[22000, true], de23:[22000, true], de26:[25000, true],
   jp22:[20000, false], cxam:[15000, false], sk:[15000, false], uk79:[12000, false], uk281:[14000, false], jp21:[12000, false], jp13:[9000, false], it_gufo:[12000, false],
-  // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family from Type 79, FuMO 27 from FuMO 23
-  uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true]};
+  // ESTIMATES, copied from the nearest set above: Type 274 from Mk 8, Type 277 from SG, the Type 279 family and Type 960 from Type 79, FuMO 27 from FuMO 23
+  uk960:[12000, false], uk274:[30000, true], uk277:[24000, true], uk279:[12000, false], uk279b:[12000, false], uk279m:[12000, false], de27:[22000, true]};
 const RADAR_NEW = ['uk274', 'uk277', 'uk279', 'uk279b', 'uk279m', 'de27']; // did nothing under rules 1
 
 // How far (m) each set can direct main guns at a target nobody on board can see. Game values: Mk 8 and Mk 3 fitted to when each
@@ -227,8 +230,8 @@ const distOf = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 const erf = x => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
 const toLocal = (u, x, y) => { const h = u.hdg * Math.PI / 180, dx = x - u.x, dy = y - u.y; return [dx * Math.sin(h) + dy * Math.cos(h), dx * Math.cos(h) - dy * Math.sin(h)]; };
 const toWorld = (u, xl, zl) => { const h = u.hdg * Math.PI / 180; return [u.x + xl * Math.sin(h) + zl * Math.cos(h), u.y + xl * Math.cos(h) - zl * Math.sin(h)]; };
-const turretArc = t => t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida');
-const arcOK = (arc, side, rb, cross) => { const a = Math.abs(rb), sg = rb >= 0 ? 1 : -1;
+const turretArc = t => t.arc && Math.abs(t.f - t.arc[1]) < 0.012 ? t.arc[0] : t.lim && Math.abs(t.f - t.lim[2]) < 0.012 ? t.lim : t.side ? 'wing' : t.f < 0.36 ? 'fwd' : t.f > 0.64 ? 'aft' : (t.dir === 1 ? 'midf' : 'mida'); // t.arc: only Richelieu's second turret, which stands at f .42 but fires dead ahead
+const arcOK = (arc, side, rb, cross) => { const a = Math.abs(rb), sg = rb >= 0 ? 1 : -1; if (Array.isArray(arc)) return a >= arc[0] && a <= arc[1]; // Nelson: measured limits
   if (arc === 'wing') return sg === side ? a >= 15 && a <= 165 : cross && a >= 70 && a <= 110;
   if (arc === 'fwd') return a <= 150; if (arc === 'aft') return a >= 30; return a >= 30 && a <= 150; };
 const restTrain = t => t.side ? t.side * 90 : t.dir === 1 ? 0 : 180;
@@ -249,19 +252,19 @@ const SMALL = {
       main:{gun:'sm_de203', n:2, elev:37, rounds:140, turrets:[tur(0.175,0,1), tur(0.245,1,1), tur(0.735,1,-1), tur(0.805,0,-1)]}, armor:{scheme:'inc', belt:83, beltH:3.8, upper:0, deck:32, turret:159, barbette:80, ct:150},
       fc:{level:'fc3', rf:23}, radar:['de23'], deck:{fore:'tower', main:'pole', bridge:'b1940', funnels:1, gap:12, bridgeF:0.31, foreF:0.34, funnelF:0.47, mainF:0.62, boats:4, lights:4}, look:{camo:'de_km', deck:'teak'}},
     torp:{type:'de_g7a', n:12, salvo:6, beam:true}, look:{bow:9, tiers:[[0.36,40,14,3.2],[0.335,20,12,6.2],[0.325,12,9,10.5],[0.62,34,12,3.2],[0.60,14,9,6]], tower:[0.33,4.2,22], funnels:[[0.47,4.4,15,1.5]], masts:[[0.40,30],[0.60,24]], mounts:[[0.40,8.6],[0.47,9],[0.58,8.6]], tubes:[[0.43,3,9.0],[0.55,3,9.0]]}},
-  uk_m:{cls:3, label:'Admiralty M class (destroyer, 1916)', std:914, norm:1000, kn:34, GM:0.75, hp:0.5, rof:10, gap:10, aa:0, fa:0.3, fb:0.7,
+  uk_m:{model:'ddm', cls:3, label:'Admiralty M class (destroyer, 1916)', std:914, norm:1000, kn:34, GM:0.75, hp:0.5, rof:10, gap:10, aa:0, fa:0.3, fb:0.7,
     gun:{cal:4, kg:14.1, mv:722, year:1912, nation:'UK', label:'4-inch QF Mk IV'},
     d:{year:1916, buildYear:1915, nation:'UK', hull:{L:83.3, B:8.1, T:2.6, F:2.4, cb:0.5, build:'light', bulge:0, sheer:0.8}, mach:{boiler:'oil', engine:'turb_dd', shp:25000, shafts:3, fuel:260},
       main:{gun:'sm_uk4', n:1, elev:20, rounds:120, turrets:[tur(0.10,0,1), tur(0.50,0,-1), tur(0.90,0,-1)]}, armor:{scheme:'inc', belt:0, beltH:1, upper:0, deck:0, turret:3, barbette:0, ct:0},
       fc:{level:'fc1', rf:3}, radar:[], deck:{fore:'pole', main:'pole', bridge:'b1914', funnels:3, gap:9, bridgeF:0.22, foreF:0.25, funnelF:0.40, mainF:0.62, boats:2, lights:1}, look:{camo:'uk_ww1', deck:'steel'}},
     torp:{type:'uk_mk2', n:4, salvo:2}, look:{bow:1.5, fcl:[0.26,2.1], tiers:[[0.215,6,5.4,2.3],[0.21,4,4.4,4.4]], funnels:[[0.32,0.95,6.8,1],[0.41,0.95,6.4,1],[0.475,0.95,6.2,1]], masts:[[0.27,16]], tubes:[[0.62,2,0],[0.74,2,0]]}},
-  de_v25:{cls:3, label:'V25 type (torpedo boat, 1916)', std:812, norm:975, kn:33.5, GM:0.7, hp:0.5, rof:12, gap:10, aa:0, fa:0.3, fb:0.7,
+  de_v25:{model:'ddv25', cls:3, label:'V25 type (torpedo boat, 1916)', std:812, norm:975, kn:33.5, GM:0.7, hp:0.5, rof:12, gap:10, aa:0, fa:0.3, fb:0.7,
     gun:{cal:3.465, kg:10, mv:650, year:1912, nation:'DE', label:'8.8 cm SK L/45'},
     d:{year:1916, buildYear:1914, nation:'DE', hull:{L:78.5, B:8.33, T:3.4, F:2.3, cb:0.5, build:'light', bulge:0, sheer:0.8}, mach:{boiler:'oil', engine:'turb_dd', shp:23200, shafts:2, fuel:220},
       main:{gun:'sm_de88', n:1, elev:25, rounds:100, turrets:[tur(0.11,0,1), tur(0.60,0,-1), tur(0.91,0,-1)]}, armor:{scheme:'inc', belt:0, beltH:1, upper:0, deck:0, turret:3, barbette:0, ct:0},
       fc:{level:'fc1', rf:3}, radar:[], deck:{fore:'pole', main:'pole', bridge:'b1914', funnels:2, gap:14, bridgeF:0.24, foreF:0.27, funnelF:0.42, mainF:0.62, boats:2, lights:1}, look:{camo:'de_imp', deck:'steel'}},
     torp:{type:'de_g7', n:6, salvo:3}, look:{bow:1.2, fcl:[0.20,2.0], tiers:[[0.235,5.5,4.8,2.2],[0.235,3.6,3.8,4.0]], funnels:[[0.34,1.15,6.6,1],[0.50,1.15,6.4,1]], masts:[[0.28,17],[0.78,13]], tubes:[[0.68,2,0],[0.80,2,0]]}},
-  us_fletcher:{cls:3, label:'Fletcher class (destroyer, 1944)', std:2083, norm:2540, kn:35, GM:1.0, hp:0.8, rof:15, gap:8, aa:30, fa:0.3, fb:0.7,
+  us_fletcher:{model:'ddfletcher', cls:3, label:'Fletcher class (destroyer, 1944)', std:2083, norm:2540, kn:35, GM:1.0, hp:0.8, rof:15, gap:8, aa:30, fa:0.3, fb:0.7,
     gun:{cal:5, kg:25, mv:792, year:1934, nation:'US', label:'5-inch/38'},
     d:{year:1944, buildYear:1943, nation:'US', hull:{L:114.8, B:12.0, T:4.0, F:3.0, cb:0.5, build:'light', bulge:0, sheer:3.0}, mach:{boiler:'oil_hp', engine:'turb_hp', shp:60000, shafts:2, fuel:490},
       main:{gun:'sm_us538', n:1, elev:45, rounds:100, turrets:[tur(0.125,0,1), tur(0.185,1,1), tur(0.655,1,-1), tur(0.775,1,-1), tur(0.85,0,-1)]}, armor:{scheme:'inc', belt:13, beltH:2, upper:0, deck:13, turret:6, barbette:0, ct:0},
@@ -280,6 +283,7 @@ const TORPS = {
   us_mk9:{label:'21-inch Mk 9', set:[[27, 8230]], kg:95, ok:0.85},
   uk_mk7:{label:'18-inch Mk VII', set:[[41, 2743], [35, 4572], [29, 6401]], kg:145, ok:0.9},
   uk_mk4:{label:'21-inch Mk IV', set:[[35, 7315], [29, 9144], [25, 12344]], kg:234, ok:0.85},
+  uk_245:{label:'24.5-inch Mk I', set:[[35, 13716], [30, 18288]], kg:337, ok:0.85},
   de_c06:{label:'45 cm C/06 D', set:[[34.5, 1500], [27, 5000]], kg:123, ok:0.9},
   de_h8:{label:'60 cm H8', set:[[36, 6000], [30, 14000]], kg:210, ok:0.9},
   jp_43:{label:'53 cm Type 43', set:[[27, 8000]], kg:130, ok:0.85},
@@ -294,9 +298,10 @@ const both = (...a) => a.flatMap(x => [x, -x]);
 const LION_T = {t:'uk_mk2', carry:14, at:both(90)}, SEYD_T = {t:'de_g7', carry:11, at:[0, 180, ...both(70)]};
 const TUBES = {
   texas1914:{t:'us_mk3', carry:12, at:both(90, 90)}, texas1918:{t:'us_mk9', carry:12, at:both(90, 90)},
-  warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)},
+  warspite1915:{t:'uk_mk2', carry:20, at:both(80, 100)}, barham1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, valiant1916:{t:'uk_mk2', carry:20, at:both(80, 100)}, malaya1916:{t:'uk_mk2', carry:20, at:both(80, 100)},
   hood1920:{t:'uk_mk4', carry:28, at:both(90, 90, 90)}, hood1941:{t:'uk_mk4', carry:8, at:both(90, 90)},
   scharnhorst1943:{t:'de_g7a', carry:14, at:both(90, 90, 90), deck:60},
+  nelson1927:{t:'uk_245', carry:12, at:both(10)}, // tubes 10 degrees off the bow; number aboard is an estimate
   kongo1913:{t:'jp_43', carry:20, at:both(90, 90, 90, 90)},
   cavour1915:{t:'it_450', carry:9, at:[...both(90), 180]},
   bayern1916:{t:'de_h8', carry:20, at:[0, ...both(70, 70)]},
@@ -364,7 +369,7 @@ function makeUnit(S, spec, side, idx){
   const crewK = S.set.crew === 'off' ? 1 : (byV(TRAINING, spec.training || (S.sc.training || {})[side] || 'regular').k), apShare = spec.apShare ?? S.sc.apShare ?? 0.67;
   const turrets = d.main.turrets.map((t, i) => { const n = tN(t, d); return {i, f:t.f, sf:t.sf, dir:t.dir, side:t.side || 0, arc:turretArc(t), n, xl:xOf(t.f, h.L), zl:tZ(t, d), ok:'ok', jamT:0,
     train:restTrain(t), elev:0, load:0, ap:Math.round(d.main.rounds * n * (S.set.supply === 'full' ? apShare : 1)), he:S.set.supply === 'full' ? Math.round(d.main.rounds * n * (1 - apShare)) : 0,
-    cross:!!t.side && d.main.turrets.some(o => o !== t && o.side === -t.side && Math.abs(o.f - t.f) > 0.04)}; });
+    cross:!!t.side && d.main.turrets.some(o => o !== t && o.side === -t.side && Math.abs(o.f - t.f) > 0.04) && !d.main.turrets.some(o => o.side === -t.side && Math.abs(o.f - t.f) <= 0.04)}; }); // a turret abreast on the other side blocks the way across (Nassau)
   const nat = d.nation, fd = spec.start || {};
   const u = {id:S.ships.length, small, station:spec.station || null, torp:small && small.torp && S.set.torpedoes !== 'off' ? {type:small.torp.type, T:TORPS[small.torp.type], p:small.torp.beam ? small.torp.n / 2 : 0, s:small.torp.beam ? small.torp.n / 2 : 0, c:small.torp.beam ? 0 : small.torp.n, salvo:small.torp.salvo, from:spec.torpAt || 0, state:'', t0:0, tgt:-1} : !small && S.set.rules >= R_TUBES && S.set.torpedoes !== 'off' && !d.target ? tubePlan(d) : null, evade:null, key:spec.key || null, side, idx, name:spec.name || d.meta.name, cls:d.meta.cls, d, s, L:h.L, B:h.B + h.bulge, G, sh, tab, secSh, secTab, secGuns, SEC, fcIdx, FC,
     acc:clamp(FC.acc + d.fc.rf * 0.4 + rAcc, 0, 100), rAcc, radarRange, radarRanging, radarBlind, radarOK:true, provisional:!!spec.provisional, press:(spec.start || {}).press || 0,
@@ -660,17 +665,24 @@ const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-9
   'bismarck 1941b':['amid', [[-9.9, 0.4]]], 'bismarck 1941':['amid', []], 'kgv 1940':['amid', [[-12, 2.4]]], 'pow 1941':['amid', [[-12, 2.4]]],
   'scharnhorst 1939':['amid', [2, [-31, 0]]], 'scharnhorst 1943':['amid', []],
   'kongo 1937':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]], 'kongo 1944':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]],
+  'massachusetts 1942':['quarter', [[-81, 10.2], [-92.8, -7.4]]],
   'southdakota 1942':['quarter', [[-90.4, -8.8], [-80, 11.6], [-92.7, 1.7]]], 'washington 1942':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]],
   'tennessee 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'california 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'westvirginia 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'maryland 1944':['quarter', [[-73.4, 0], [-84.2, 0]]],
   'mississippi 1944':['quarter', [[-73.8, 0], [-84.6, 0]]], 'pennsylvania 1944':['quarter', [[-71.2, 0], [-82.4, 0]]], 'yamashiro 1944':['quarter', [[-86.0, -6.1], [-72.9, 6.1]]],
-  'yamato 1941':['quarter', [[-94.5, 9.6], [-94.5, -9.6], [-113.4, -10.5]]], 'yamato 1945':['quarter', [[-92.4, 6.9]]]
+  'littorio 1940':['quarter', [[-102.6, 0], [-87.7, 5.3], [-87.7, -5.3]]], 'littorio 1943':['quarter', [[-102.6, 0], [-87.7, 5.3], [-87.7, -5.3]]],
+  'yamato 1941':['quarter', [[-94.5, 9.6], [-94.5, -9.6], [-113.4, -10.5]]], 'yamato 1945':['quarter', [[-92.4, 6.9]]],
+  'dunkerque 1940':['quarter', [[-94.8, 0]]], 'dunkerque 1937':['quarter', []]
 };
 // From rules 10. {t, x}: on that turret's roof, x meters forward of its center with the turret trained fore and aft
 const PLANE_AT10 = {'texas 1944d':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]], 'texas 1945':['turret', [{t:2, x:-3.4}, {t:2, x:7.1}]]};
 // From rules 11: read off her model after the detail pass of 23 Dec 2026, two planes on the port catapult and one on the starboard one
 const PLANE_AT11 = {'southdakota 1942':['quarter', [[-90.4, -8.8], [-78.1, -12.1], [-91.2, 8.5]]]};
+// From rules 14: read off the models when the ships were built, 24 Dec 2026
+const PLANE_AT14 = {'nagato 1936':['amid', [[-47.0, -6.0]]], 'nagato 1944':['amid', [[-47.0, -6.0]]], 'pennsylvania 1931':['quarter', [[-78.8, 0], {t:2, x:3.8}]],
+  'nevada 1941':['quarter', [[-66.9, 0], {t:2, x:-2.2}, {t:2, x:7.4}]], 'nevada 1944':['quarter', [[-66.9, 0], [-77.8, 0]]], 'colorado 1944':['quarter', [[-74.9, -5.8]]],
+  'northcarolina 1941':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]], 'northcarolina 1945':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]]};
 function planeList(d, turrets, n, rules = RULES){
-  const L = d.hull.L, D = d.deck, cat = d.air.cat, key = (d.meta.template || '') + ' ' + (d.meta.snap || ''), own = rules >= R_PLANES3 && PLANE_AT11[key] || rules >= R_PLANES2 && PLANE_AT10[key] || PLANE_AT[key], mid = xOf(((D.funnelF ?? 0.45) + (D.mainF ?? 0.62)) / 2, L);
+  const L = d.hull.L, D = d.deck, cat = d.air.cat, key = (d.meta.template || '') + ' ' + (d.meta.snap || ''), own = rules >= R_PLANES4 && PLANE_AT14[key] || rules >= R_PLANES3 && PLANE_AT11[key] || rules >= R_PLANES2 && PLANE_AT10[key] || PLANE_AT[key], mid = xOf(((D.funnelF ?? 0.45) + (D.mainF ?? 0.62)) / 2, L);
   const at = own && own[0] === cat ? own[1] : cat === 'quarter' ? [[xOf(0.93, L), 0], [mid, 4], [mid, -4]] : cat === 'turret' ? [d.air.catTurret, [mid, 4], [mid, -4]] : [[mid, 0], [mid - 8, 4], [mid - 8, -4]];
   return Array.from({length:n}, (_, i) => { const p = at[i], o = p && p.t !== undefined, t = o ? turrets[p.t] : typeof p === 'number' ? turrets[p] : null; return t ? {x:t.xl + (o ? p.x : 0), z:t.zl, tu:t.i, st:'ok'} : Array.isArray(p) ? {x:p[0], z:p[1], tu:-1, st:'ok'} : {x:cat === 'quarter' ? xOf(0.9, L) : mid, z:0, tu:-1, in:cat === 'quarter' ? 2 : 1, st:'ok'}; });
 }
@@ -1437,7 +1449,7 @@ const SCENARIOS = [
    vis:{A:17000, B:19000}, sides:{A:{name:'Royal Navy', nation:'UK'}, B:{name:'High Seas Fleet', nation:'DE'}},
    build(){ const [lx, ly] = polar(262, 16800), [bx, by] = [lx - 5000, ly + 12000];
      return {A:[...line([tplShip('lion', '1916'), tplShip('princessroyal', '1916'), tplShip('queenmary', '1916'), tplShip('tiger', '1916'), tplShip('newzealand', '1916'), tplShip('indefatigable', '1916')], lx, ly, 150, 25, '1BCF', 600, () => ({training:'green'})),
-                 ...line(['HMS Barham', 'HMS Valiant', 'HMS Warspite', 'HMS Malaya'].map(n => tplShip('warspite', '1915', n)), bx, by, 120, 24, '5BS', 600, () => ({training:'veteran'}))],
+                 ...line([tplShip('barham', '1916'), tplShip('valiant', '1916'), tplShip('warspite', '1915'), tplShip('malaya', '1916')], bx, by, 120, 24, '5BS', 600, () => ({training:'veteran'}))],
              B:line([tplShip('lutzow', '1916'), tplShip('derfflinger', '1916'), tplShip('seydlitz', '1916'), tplShip('moltke', '1916'), tplShip('vondertann', '1916')], 0, 0, 145, 18, 'ISG', 700, () => ({training:'veteran'}))}; }},
   {id:'denmark', name:'Denmark Strait', date:'24 May 1941', start:'05:52', light:'morning', sea:2, wind:0, windV:8.2, limit:60 * 60, // Prince of Wales: north, force 4 to 5, at midnight
   
@@ -1458,10 +1470,10 @@ const SCENARIOS = [
   {id:'guadalcanal', name:'Guadalcanal: the night battleship action', date:'14–15 November 1942', start:'00:00', light:'night', sea:0, wind:170, windV:3.6, limit:40 * 60, // ONI combat narrative
   
    blurb:'Washington and South Dakota against Kirishima off Savo Island. South Dakota is lit up and under fire; Washington, unseen, closes to 8,400 yards and fires by radar from the darkness.',
-   omitted:'The Japanese cruisers Atago and Takao and all destroyers are not modeled. South Dakota\'s electrical failure came about 27 minutes earlier, so it is not part of this phase. Kirishima uses the Kongō 1937 template (she was a sister ship) with no radar.',
+   omitted:'The Japanese cruisers Atago and Takao and all destroyers are not modeled. South Dakota\'s electrical failure came about 27 minutes earlier, so it is not part of this phase.',
    vis:{A:5500, B:5500}, sides:{A:{name:'U.S. Navy', nation:'US'}, B:{name:'Imperial Japanese Navy', nation:'JP'}},
    build(){ const sd = tplShip('southdakota', '1942'); const [sx, sy] = polar(235, 4600), [wx, wy] = polar(188, 7680);
-     const kir = tplShip('kongo', '1937', 'Kirishima'); kir.year = 1942; kir.radar = []; kir.air = {plane:'none', count:0, cat:'none', catTurret:2};
+     const kir = tplShip('kirishima', '1942');
      return {A:[...line([tplShip('washington', '1942')], wx, wy, 290, 26, 'W', 800), ...line([sd], sx, sy, 292, 26, 'SD', 800)], B:line([kir], 0, 0, 130, 18, 'K', 800, () => ({apShare:0.23}))}; }}
 ];
 function scenarioSpec(id, playerSide){
@@ -2332,8 +2344,9 @@ function renderBattle(ts){
     const w = R.progs.waterB; common(w); setSh(w); seaUni(w, seaRef, S.squalls ? Math.max(Lt.cloud, 0.62) : Lt.cloud, W, H); gl.uniform1f(w.u.uT, t); gl.uniform1f(w.u.uAmp, seaAmp()); gl.uniform1f(w.u.uOff, 0);
     const wv = windR(), wl = Math.hypot(wv[0], wv[2]) || 1; gl.uniform2f(w.u.uWind, wv[0] / wl, wv[2] / wl); gl.uniform2f(w.u.uOff2, ...seaPlace(S, wv[0], wv[2])); gl.uniform1f(w.u.uLam, seaAmp0());
     gl.uniform3fv(w.u.uDeep, U.deep); gl.uniform1f(w.u.uSpeed, 0); gl.uniform4f(w.u.uShip, 0, 0, 0, 0); gl.uniform1f(w.u.uFoamK, 0.6 + (S.wx ? seaNow(S) : S.sc.sea ?? 1) * 0.35);
-    const wk = ents.filter(e => e.vd < 5000 && !e.u.sunk && !e.halves).sort((x, y) => x.vd - y.vd).flatMap(e => e.u.target === 'raft' ? [[e, 0, 45, 9], [e, TUG_X, 40, 9]] : [[e, 0, e.u.L, e.u.B]]).slice(0, 8), A1 = new Float32Array(32), A2 = new Float32Array(32);
-    wk.forEach(([e, dx, wl, wb], i) => { A1.set([e.ctr[0] + e.fwd[0] * dx, e.ctr[2] + e.fwd[2] * dx, e.fwd[0], e.fwd[2]], i * 4); A2.set([wl, wb, e.u.sinking ? 0 : e.u.v, (e.u.hs || (e.u.hs = styleOf(e.u.d))).bowW && !e.u.target ? 1 : 0], i * 4); });
+    const wk = ents.filter(e => e.vd < 5000 && !e.u.sunk && !e.halves).sort((x, y) => x.vd - y.vd).flatMap(e => e.u.target === 'raft' ? [[e, 0, 45, 9], [e, TUG_X, 40, 9]] : [[e, 0, e.u.L, e.u.B]]).slice(0, 8), A1 = new Float32Array(32), A2 = new Float32Array(32), A3 = new Float32Array(128), A4 = new Float32Array(8);
+    wk.forEach(([e, dx, wl, wb], i) => { A1.set([e.ctr[0] + e.fwd[0] * dx, e.ctr[2] + e.fwd[2] * dx, e.fwd[0], e.fwd[2]], i * 4); A2.set([wl, wb, e.u.sinking ? 0 : e.u.v, e.u.target ? 0 : ((e.u.hs || (e.u.hs = styleOf(e.u.d))).bowW ? 1 : 0) + (bowOver ? bowOver(e.u.d.hull, e.u.hs) : 0)], i * 4); }); // whole number: fine bow; the rest: how far the stem stands back, as a share of the length
+    if (foamLine && w.u.uWl){ wk.forEach(([e], i) => { if (e.u.target) return; A3.set(e.u.foam || (e.u.foam = foamLine(e.u.d.hull, e.u.hs)), i * 16); A4[i] = 1; }); gl.uniform4fv(w.u.uWl, A3); gl.uniform1fv(w.u.uWn, A4); }
     gl.uniform4fv(w.u.uWk, A1); gl.uniform4fv(w.u.uWs, A2); gl.uniform1i(w.u.uNW, Math.max(1, wk.length));
     if (!wk.length) gl.uniform4fv(w.u.uWs, new Float32Array(32));
     gl.uniform1f(w.u.uAlpha, 1);
@@ -2602,7 +2615,7 @@ body.bfull .bwx{display:grid;gap:8px;margin:12px 0}.keys{display:grid;gap:4px;ma
       vW = vec3(g.x - uOff - uOff2.x, g.y, g.z - uOff2.y); vN = n; vFoam = cr; gl_Position = uVP * vec4(vW, 1.0); }`,
     `#version 300 es
     precision highp float; in vec3 vW, vN; in float vFoam; uniform vec3 uDeep; uniform float uAlpha, uOff, uAmp, uSpeed, uFoamK, uT, uLam; uniform vec4 uShip; uniform vec2 uOff2, uWind; in vec2 vQ;
-    uniform vec4 uWk[8]; uniform vec4 uWs[8]; uniform int uNW; out vec4 o;
+    uniform vec4 uWk[8]; uniform vec4 uWs[8], uWl[32]; uniform float uWn[8]; uniform int uNW; out vec4 o; // uWl: waterline of each ship, uWn: 1 if she has one
     ${GLSL_COMMON} ${GLSL_SHADOW} ${softNight(GLSL_SEA).replace('clamp(amp, 0.2, 2.4) / 1.2', 'clamp(uLam, 0.2, 2.4) / 1.2')}
     float wl(float u, float B){ if (u > 0.72){ float k = (u - 0.72) / 0.28; return B / 2.0 * (1.0 - pow(k, 1.7)); }
       if (u < 0.18){ float k = u / 0.18; return B / 2.0 * (0.40 + 0.60 * sin(k * 1.5708)); } return B / 2.0; }
@@ -2631,7 +2644,7 @@ body.bfull .bwx{display:grid;gap:8px;margin:12px 0}.keys{display:grid;gap:4px;ma
       #ifdef LOOK2
       float fw = 0.0; vec2 sw = vec2(0.0), s1;
       for (int i = 0; i < 8; i++){ if (i >= uNW || uWs[i].x < 1.0) break; vec2 d = vW.xz - uWk[i].xy, ax = uWk[i].zw, az = vec2(-ax.y, ax.x); float lx = dot(d, ax), lz = dot(d, az);
-        if (lx > uWs[i].x * 0.6 + 30.0 || lx < -uWs[i].x * 0.5 - 1400.0 || abs(lz) > 450.0) continue; ${GLSL_SEA.includes('fineBow') ? 'fineBow = uWs[i].w; ' : ''}fw += shipWake(lx, lz, uWs[i].x, uWs[i].y, uWs[i].z, q, s1); sw += ax * s1.x + az * s1.y; }
+        if (lx > uWs[i].x * 0.6 + 30.0 || lx < -uWs[i].x * 0.5 - 1400.0 || abs(lz) > 450.0) continue; ${GLSL_SEA.includes('bowOv') ? 'fineBow = floor(uWs[i].w); bowOv = fract(uWs[i].w); wlOn = uWn[i]; for (int j = 0; j < 4; j++) wlT[j] = uWl[i * 4 + j]; ' : GLSL_SEA.includes('fineBow') ? 'fineBow = uWs[i].w; ' : ''}fw += shipWake(lx, lz, uWs[i].x, uWs[i].y, uWs[i].z, q, s1); sw += ax * s1.x + az * s1.y; }
       o = outCol(fogApply(seaColor(vW, vQ, uT, uAmp, uWind, uFoamK, uDeep, shadowAt(vW, vec3(0.0)), fw, sw), vW), uAlpha); return;
       #endif
       vec3 n = normalize(vN);
