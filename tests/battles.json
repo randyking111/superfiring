@@ -385,5 +385,57 @@
   "sunk": [
    "HMS Prince of Wales"
   ]
+ },
+ "yamato45 simple seed 11": {
+  "end": "8b6981dd",
+  "minutes": 106.5,
+  "sunk": [
+   "Yamato",
+   "Yahagi"
+  ]
+ },
+ "yamato45 simple seed 12": {
+  "end": "a47714fb",
+  "minutes": 75.8,
+  "sunk": [
+   "Yamato",
+   "Yahagi",
+   "Hamakaze",
+   "Kasumi"
+  ]
+ },
+ "yamato45 standard seed 11": {
+  "end": "4451eae3",
+  "minutes": 72.3,
+  "sunk": [
+   "Yamato",
+   "Yahagi",
+   "Hamakaze",
+   "Yukikaze"
+  ]
+ },
+ "yamato45 standard seed 12": {
+  "end": "72636492",
+  "minutes": 68.5,
+  "sunk": [
+   "Yamato",
+   "Fuyuzuki"
+  ]
+ },
+ "yamato45 full seed 11": {
+  "end": "b8ebd986",
+  "minutes": 54.5,
+  "sunk": [
+   "Yamato",
+   "Yahagi"
+  ]
+ },
+ "yamato45 full seed 12": {
+  "end": "f2201631",
+  "minutes": 104.8,
+  "sunk": [
+   "Yamato",
+   "Yahagi"
+  ]
  }
 }
