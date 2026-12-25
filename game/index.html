@@ -1296,6 +1296,88 @@ const SU_PAT16 = [
   poly(1, [[0.7147, 6.05], [0.7832, 5.67], [0.7846, 2.86], [0.7327, 2.71], [0.7317, 4.72], [0.7153, 4.67]], 'p'),
   poly(2, [[0.8328, 5.83], [0.8568, 5.43], [0.8582, 2.73], [0.8365, 2.83]], 'p')];
 const GL_PAT22 = [poly(1, [[-0.01, -4], [-0.01, 2.84], [1.01, 2.84], [1.01, -4]])]; // Gleaves class, Measure 22
+// Measure 32, Design 9D for the Sumner class, both sides from the Bureau of Ships drawings of 6 April 1944 (80-G-170938 and 170939)
+const SU_PAT9 = [
+  poly(2, [[0.007, 2.07], [0.0443, 1.56], [0.0443, -1], [0.0119, -1]], 'p'),
+  poly(1, [[0.0057, 3.27], [0.018, 3.68], [0.0768, 2.22], [0.0443, 1.46], [0.007, 2.07]], 'p'),
+  poly(2, [[0.018, 4.58], [0.0768, 3.63], [0.0768, 2.22], [0.018, 3.63]], 'p'),
+  poly(1, [[0.018, 4.58], [0.0496, 6.1], [0.122, 5.49], [0.0768, 3.63]], 'p'),
+  poly(2, [[0.1405, 5.49], [0.2673, 4.58], [0.2673, 3.12], [0.1405, 3.78]], 'p'),
+  poly(1, [[0.1405, 3.78], [0.2673, 3.12], [0.2331, 1.66], [0.1062, 2.07]], 'p'),
+  poly(2, [[0.1062, 2.07], [0.2331, 1.66], [0.2331, -1], [0.1062, -1]], 'p'),
+  poly(1, [[0.3108, 6.2], [0.3503, 5.49], [0.3503, 3.07], [0.3622, -1], [0.2932, -1]], 'p'),
+  poly(1, [[0.3332, 11.03], [0.3679, 11.03], [0.3933, 7.86], [0.3933, 4.33], [0.3393, 4.33], [0.3108, 6.2], [0.324, 8.61]], 'p'),
+  poly(2, [[0.3385, 5.49], [0.3481, 4.74], [0.3933, 4.48], [0.3933, 5.49], [0.4135, 3.17], [0.4214, -1], [0.3622, -1], [0.3481, 3.58]], 'p'),
+  poly(1, [[0.3933, 6.7], [0.4416, 8.21], [0.4416, 5.84], [0.4965, 5.84], [0.4982, 4.33], [0.4135, 3.17], [0.3933, 5.49]], 'p'),
+  poly(2, [[0.4969, 5.74], [0.525, 5.74], [0.5382, 3.07], [0.5382, 1.81], [0.6036, 1.16], [0.6036, -1], [0.5211, -1], [0.4925, 4.23], [0.5092, 4.23]], 'p'),
+  poly(1, [[0.525, 5.74], [0.6431, 5.74], [0.6431, 4.08], [0.5382, 2.97]], 'p'),
+  poly(1, [[0.6431, 6.2], [0.7287, 6.2], [0.7629, 4.08], [0.7629, 2.67], [0.6036, 1.21], [0.5382, 1.81], [0.6563, 2.82], [0.6431, 4.08]], 'p'),
+  poly(1, [[0.7629, 1.36], [0.8648, -1], [0.6234, -1]], 'p'),
+  poly(1, [[0.7998, 2.87], [0.935, 3.07], [0.867, 1.91]], 'p'),
+  poly(2, [[0.7309, 5.29], [0.7998, 5.49], [0.7998, 2.67], [0.867, 1.91], [0.867, -1], [0.7629, 1.36], [0.7629, 3.93]], 'p'),
+  poly(1, [[0.9636, 3.07], [0.9912, 3.07], [0.9622, -1], [0.9065, -1]], 'p'),
+  poly(1, [[0.5399, 11.64], [0.5742, 11.64], [0.5672, 5.69], [0.5334, 5.69]], 'p'),
+  poly(2, [[0.1414, 6.35], [0.1839, 6.35], [0.1839, 5.49], [0.1414, 5.49]], 'p'),
+  poly(1, [[0.2428, 9.47], [0.2577, 9.47], [0.2577, 7.51], [0.2428, 7.51]], 'p'),
+  poly(1, [[0.8657, 4.69], [0.8657, 3.48], [0.8319, 3.48], [0.845, 4.18]], 'p'),
+  poly(1, [[0.2041, 6.2], [0.2722, 6.2], [0.2722, 4.53], [0.2041, 4.99]], 'p'),
+  poly(2, [[1.0013, 3.14], [0.9874, 2.79], [0.93, -1], [0.9874, -1]], 's'),
+  poly(1, [[0.9874, 3.04], [0.9387, 3.04], [0.8805, -1], [0.8805, -1], [0.93, -1]], 's'),
+  poly(2, [[0.9387, 3.79], [0.917, 3.94], [0.907, 2.94], [0.8449, 2.94], [0.8805, 1.6], [0.8805, -1], [0.9387, 2.94]], 's'),
+  poly(1, [[0.7771, 1.6], [0.7049, 2.64], [0.5315, -1], [0.5315, -1], [0.6593, -1]], 's'),
+  poly(2, [[0.7771, 1.6], [0.6593, -1], [0.7771, -1]], 's'),
+  poly(1, [[0.7266, 6.38], [0.6319, 6.53], [0.6319, 5.94], [0.518, 3.14], [0.4459, 2.64], [0.5315, 1.7], [0.7266, 4.29]], 's'),
+  poly(2, [[0.7266, 4.29], [0.7049, 4.04], [0.5315, 1.7], [0.5315, -1], [0.7049, 2.64], [0.7266, 2.74]], 's'),
+  poly(1, [[0.4668, 5.94], [0.4302, 5.94], [0.4302, 4.54], [0.4459, 4.29], [0.4668, 4.54]], 's'),
+  poly(2, [[0.6319, 6.53], [0.5811, 6.68], [0.4668, 5.29], [0.4668, 4.54], [0.4459, 4.29], [0.4459, 2.64], [0.5311, 3.79]], 's'),
+  poly(1, [[0.4302, 8.03], [0.3933, 6.88], [0.3933, 5.64], [0.4302, 4.54]], 's'),
+  poly(2, [[0.4302, 8.13], [0.3933, 8.13], [0.3933, 6.88]], 's'),
+  poly(1, [[0.3933, 5.54], [0.3585, 5.54], [0.3672, -1], [0.4042, -1]], 's'),
+  poly(1, [[0.362, 11.02], [0.3151, 11.02], [0.3151, 9.88], [0.2864, 9.88], [0.2864, 8.68], [0.3194, 8.53], [0.3259, 7.43], [0.362, 6.23], [0.3872, 6.38]], 's'),
+  poly(1, [[0.3051, 6.28], [0.2051, 7.28], [0.2051, 5.54], [0.2981, 3.89], [0.3051, 4.04]], 's'),
+  poly(2, [[0.3433, 9.83], [0.3233, 9.83], [0.3233, 8.63], [0.3512, 8.63]], 's'),
+  poly(2, [[0.3616, 7.38], [0.3051, 7.43], [0.3051, 6.33], [0.3173, 6.23], [0.3173, 4.29], [0.2981, 4.19], [0.2981, 2.89], [0.2612, 2.09], [0.2612, -1], [0.3672, -1], [0.3616, 3.89], [0.3616, 4.54], [0.3325, 6.23], [0.3616, 6.23]], 's'),
+  poly(1, [[0.2612, 2.09], [0.1282, 5.74], [0.1165, 5.24], [0.1165, 3.89], [0.2412, -1], [0.2612, -1]], 's'),
+  poly(1, [[0.1717, -1], [0.0761, 3.24], [0.0752, 1.55], [0.1065, -1]], 's'),
+  poly(1, [[0.0552, 3.94], [0.0239, 6.28], [-0.0022, 6.53], [0.0022, 4.79], [0.0552, 2.24]], 's'),
+  poly(2, [[0.1165, 5.54], [0.0552, 3.94], [0.0552, 2.24], [0.0126, 0.95], [0.0135, -1], [0.0761, 1.5], [0.0761, 3.24], [0.1165, 3.89]], 's'),
+  poly(2, [[0.1856, 6.68], [0.1434, 5.44], [0.1456, 5.19], [0.1856, 5.54]], 's'),
+  poly(1, [[0.2282, 8.78], [0.226, 7.43], [0.2586, 7.13]], 's'),
+  poly(1, [[0.5689, 12.02], [0.5389, 12.02], [0.5341, 6.78], [0.5724, 6.78]], 's'),
+  poly(1, [[0.8288, 4.44], [0.8353, 3.04], [0.8657, 3.04]], 's')];
+// Measure 32, Design 3D for the Benson and Gleaves classes, both sides from the Bureau of Ships drawings of 18 March 1944 (80-G-170950 and 170951)
+const GL_PAT3 = [
+  poly(1, [[-0.0016, 6.5], [0.0323, 6.29], [0.0514, 1.95], [0.2421, 2.17], [0.2421, -1], [0.0139, -1]], 'p'),
+  poly(2, [[0.0494, 2.51], [0.1188, 2.95], [0.1597, 3.55], [0.1882, 4.42], [0.2127, 5.64], [0.2421, 5.64], [0.2421, 1.95], [0.0514, 1.73]], 'p'),
+  poly(1, [[0.2944, 5.64], [0.323, 5.64], [0.323, 2.17], [0.372, 2.08], [0.372, -1], [0.2944, -1]], 'p'),
+  poly(2, [[0.332, 9.54], [0.3528, 9.54], [0.3528, 5.42], [0.372, 3.68], [0.4075, 2.9], [0.4075, 2.08], [0.3222, 2.17], [0.3222, 5.64], [0.332, 5.64]], 'p'),
+  poly(2, [[0.2242, 5.64], [0.2495, 7.72], [0.283, 7.72], [0.2515, 5.64]], 'p'),
+  poly(2, [[0.2283, 8.11], [0.2585, 9.41], [0.2585, 8.15]], 'p'),
+  poly(2, [[0.2911, 7.72], [0.2875, 9.54], [0.2964, 10.32], [0.3516, 13.87], [0.363, 12.92], [0.3148, 9.54], [0.2993, 8.89]], 'p'),
+  poly(1, [[0.412, 13.0], [0.4455, 12.79], [0.4434, 8.67], [0.41, 8.67]], 'p'),
+  poly(2, [[0.41, 8.67], [0.4434, 8.67], [0.4434, 6.07], [0.4373, 3.94], [0.3732, 3.94], [0.3924, 5.2], [0.41, 5.42]], 'p'),
+  poly(1, [[0.4373, 5.42], [0.4639, 5.42], [0.4639, 3.94], [0.4373, 3.94]], 'p'),
+  poly(1, [[0.4929, 3.81], [0.5831, 3.81], [0.5831, 1.73], [0.6656, 1.73], [0.6656, -1], [0.5423, -1], [0.5423, 1.73], [0.4929, 1.73]], 'p'),
+  poly(2, [[0.5704, 5.42], [0.5835, 5.33], [0.6133, 3.9], [0.6656, 3.9], [0.6656, 5.11], [0.7542, 3.03], [0.8199, 3.21], [0.8199, 1.82], [0.795, -1], [0.6656, -1], [0.6656, 1.73], [0.5831, 1.73], [0.5831, 3.81], [0.5704, 3.9]], 'p'),
+  poly(1, [[0.7787, 5.07], [0.8342, 5.07], [0.8342, 2.86], [0.7869, 2.86]], 'p'),
+  poly(1, [[0.8685, 3.29], [1.0033, 3.47], [0.9971, -1], [0.842, -1], [0.8604, 1.3]], 'p'),
+  poly(1, [[1.0029, 3.34], [0.8468, 3.25], [0.8537, 1.87], [0.8586, -1], [0.9967, -1]], 's'),
+  poly(1, [[0.832, 4.99], [0.8067, 4.99], [0.8239, 2.91], [0.832, 2.91]], 's'),
+  poly(2, [[0.8468, 3.25], [0.8239, 3.25], [0.8067, 4.9], [0.7985, 6.42], [0.7895, 7.42], [0.7617, 5.55], [0.7372, 4.99], [0.6616, 3.95], [0.5288, 3.73], [0.5174, 5.42], [0.4348, 5.42], [0.443, 1.08], [0.7004, 2.95], [0.7617, 4.03], [0.7699, 4.12], [0.7842, 2.73], [0.7912, -1], [0.8586, -1], [0.8537, 1.87]], 's'),
+  poly(1, [[0.8034, 7.42], [0.7895, 7.42], [0.7985, 5.34], [0.8034, 5.16]], 's'),
+  poly(1, [[0.879, 5.9], [0.8423, 5.9], [0.8423, 3.47], [0.879, 3.47]], 's'),
+  poly(1, [[0.7413, 1.87], [0.5145, -1], [0.7503, -1], [0.7474, 1.21]], 's'),
+  poly(1, [[0.4405, 13.58], [0.4099, 13.36], [0.407, 8.59], [0.4373, 8.59]], 's'),
+  poly(2, [[0.4373, 8.59], [0.407, 8.59], [0.4046, 6.64], [0.4373, 6.64]], 's'),
+  poly(1, [[0.434, 5.42], [0.4201, 6.42], [0.3649, 6.42], [0.3711, 4.47], [0.3997, 3.82], [0.434, 3.69]], 's'),
+  poly(2, [[0.3976, 3.82], [0.3629, 4.25], [0.3486, 5.68], [0.3314, 4.99], [0.3114, -1], [0.3874, -1]], 's'),
+  poly(2, [[0.3498, 8.59], [0.2403, 5.12], [0.1565, 3.69], [0.1455, 5.99], [0.087, 6.2], [0.1144, 1.43], [0.2403, 3.51], [0.3486, 5.34]], 's'),
+  poly(1, [[0.273, 2.21], [0.1197, -1], [0.2632, -1]], 's'),
+  poly(1, [[0.036, 6.29], [-0.0016, 6.51], [0.0135, -1], [0.0687, -1]], 's'),
+  poly(1, [[0.3617, 13.02], [0.3384, 12.84], [0.2975, 10.98], [0.2844, 9.46], [0.2844, 7.72], [0.2975, 7.85], [0.3016, 9.02], [0.3617, 11.63]], 's'),
+  poly(1, [[0.2669, 8.68], [0.2105, 7.42], [0.2105, 5.68], [0.2219, 5.68], [0.2669, 7.72]], 's'),
+  poly(1, [[0.2566, 9.11], [0.2199, 7.85], [0.2558, 8.37]], 's'),
+  poly(1, [[0.1913, 6.85], [0.1553, 5.99], [0.1913, 5.99]], 's')];
 // Benham class, Measure 2 as on USS Trippe, 23 May 1941 (NH 99649): dark gray to a level line, ocean gray up to the line of the main deck, light gray above
 const BN_MD = [[0., 3.383], [0.06369, 3.24], [0.16154, 2.966], [0.25938, 2.704], [0.35723, 2.496], [0.504, 2.304], [0.65077, 2.234], [0.79754, 2.28], [0.89539, 2.402], [0.94431, 2.509], [0.99323, 2.719], [1, 2.728]];
 const BN_PAT = [{c:1, p:[[-0.01, -4], ...BN_MD, [1.01, -4]]}, {c:0, p:[[-0.01, -4], [-0.01, 1.93], [1.01, 1.93], [1.01, -4]]}];
@@ -1592,6 +1674,8 @@ const CAMO = [
   {v:'dd_ms32d13', nation:'US', per:'dd', label:'Measure 32, Design 13D (destroyers)', yrs:'1944', year:1944, fam:'pat', ev:'photo', F0:3.23, c:[LG,OC,BK], sh:DD_PAT13, hz:DB, note:'Worn by USS Robinson, both sides from photographs of 8 April 1944. Upperworks simplified.'},
   {v:'su_ms31d16', nation:'US', per:'dd', label:'Measure 31, Design 16D (destroyers)', yrs:'1944', year:1944, fam:'pat', ev:'photo', F0:2.8, c:[HZ,OC,BK], sh:SU_PAT16, hz:DB, note:'Worn by USS Barton, both sides from photographs of 27 April 1944. Upperworks simplified.'},
   {v:'gl_ms22', nation:'US', per:'dd', label:'Measure 22 (Gleaves class)', yrs:'1942–1945', year:1942, fam:'pat', ev:'photo', F0:2.96, c:[HZ,NV], sh:GL_PAT22, hz:DB, note:'Navy blue to a level line at the lowest point of the main deck, haze gray above, as USS Emmons and Corry were photographed. The Navy names it for USS Hobson on 18 April 1944.'},
+  {v:'su_ms32d9', nation:'US', per:'dd', label:'Measure 32, Design 9D (destroyers)', yrs:'1944', year:1944, fam:'pat', ev:'sheet', F0:2.8, c:[LG,OC,BK], sh:SU_PAT9, hz:DB, note:'Worn by USS O\'Brien, photographed on 3 May 1944. From the Navy drawings of the design. Upperworks simplified.'},
+  {v:'gl_ms32d3', nation:'US', per:'dd', label:'Measure 32, Design 3D (destroyers)', yrs:'1944', year:1944, fam:'pat', ev:'sheet', F0:2.96, c:[LG,OC,BK], sh:GL_PAT3, hz:DB, note:'Worn by USS Plunkett, photographed in March 1945. From the Navy drawings of the design. Upperworks simplified.'},
   {v:'bn_ms2', nation:'US', per:'dd', label:'Measure 2 (Benham class)', yrs:'1941', year:1941, fam:'pat', ev:'photo', F0:2.304, c:['#4b5154',OC,LG], base:2, sh:BN_PAT, hz:'#4b5154', note:'As USS Trippe wore it off Boston on 23 May 1941. The Navy names the scheme in its caption; the shades are the catalog’s.'},
   {v:'cd_1918', nation:'UK', per:'dd', label:'Light gray (HMS Cardiff)', yrs:'1918', year:1918, fam:'solid', ev:'photo', c:['#b3b9b8'], note:'Tone judged from photographs of 21 November and December 1918; the exact shade is an estimate.'},
   {v:'dd_black', nation:'UK', per:'dd', label:'Black (destroyers)', yrs:'to 1916', year:1906, fam:'solid', ev:'rep', c:['#2f3335'], note:'Destroyers of the Grand Fleet up to summer 1916.'},
@@ -3870,7 +3954,9 @@ const SMALL_DEFS = [
     fc:{level:'fc3', rf:5}, radar:['sg','sc','mk4'], air:{plane:'none', count:0, cat:'none', catTurret:2},
     deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:2, gap:0.1175, bridgeF:0.33, foreF:0.4005, funnelF:0.443, mainF:0.65, boats:1, lights:2},
     look:{camo:'su_ms31d16', deck:'blue'}},
-  snaps:[{s:'1944', label:'25 June 1944 · Cherbourg', patch:{}, hist:null, src:[], est:[]}]},
+  snaps:[{s:'1944', label:'25 June 1944 · Cherbourg · USS Barton', camo:'su_ms31d16', patch:{}, hist:null, src:[], est:[]},
+   {s:'1944obrien', label:'25 June 1944 · Cherbourg · USS O\'Brien', camo:'su_ms32d9', patch:{}, hist:null, src:[], est:[]},
+   {s:'1944laffey', label:'25 June 1944 · Cherbourg · USS Laffey', camo:'ms21', patch:{}, hist:null, src:[], est:[]}]},
  {id:'glgleaves', name:'Gleaves class', cls:'Gleaves class', nation:'US', // Hobson and Plunkett off Cherbourg
   base:{
     meta:{name:'Gleaves class', cls:'Gleaves class'},
@@ -3883,7 +3969,8 @@ const SMALL_DEFS = [
     fc:{level:'fc3', rf:5}, radar:['sg','sc','mk4'], air:{plane:'none', count:0, cat:'none', catTurret:2},
     deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:2, gap:0.133, bridgeF:0.31, foreF:0.385, funnelF:0.4176, mainF:0.686, boats:2, lights:1},
     look:{camo:'gl_ms22', deck:'blue'}},
-  snaps:[{s:'1944', label:'25 June 1944 · Cherbourg', patch:{}, hist:null, src:[], est:[]}]},
+  snaps:[{s:'1944', label:'25 June 1944 · Cherbourg · USS Hobson', camo:'gl_ms22', patch:{}, hist:null, src:[], est:[]},
+   {s:'1944plunkett', label:'25 June 1944 · Cherbourg · USS Plunkett', camo:'gl_ms32d3', patch:{}, hist:null, src:[], est:[]}]},
  {id:'akauk', name:'Auk class', cls:'Auk class', nation:'US',
   base:{
     meta:{name:'Auk class', cls:'Auk class'},
@@ -3989,7 +4076,7 @@ const SMALL_DEFS = [
     look:{camo:'uk_507c', deck:'teak'}},
   snaps:[{s:'1939', label:'13 December 1939 · River Plate', patch:{}, hist:null, src:[], est:[]}]}
 ];
-const SMALL_SHIPS = SMALL_DEFS.map(T => ({id:T.id, name:T.name, make(s){ const d = JSON.parse(JSON.stringify(T.base)), q = T.snaps.find(x => x.s === s) || T.snaps[0]; d.meta = Object.assign({}, d.meta, {template:T.id, snap:q.s, label:q.label, v2:1}); return d; }}));
+const SMALL_SHIPS = SMALL_DEFS.map(T => ({id:T.id, name:T.name, make(s){ const d = JSON.parse(JSON.stringify(T.base)), q = T.snaps.find(x => x.s === s) || T.snaps[0]; d.meta = Object.assign({}, d.meta, {template:T.id, snap:q.s, label:q.label, v2:1}); if (q.camo) d.look.camo = q.camo; return d; }})); // a version may differ in paint alone: camo
 SMALL_SHIPS.push({id:'gspee', name:'Admiral Graf Spee', make:() => TEMPLATES.find(t => t.id === 'gspee').make('1939')}); // on the ship list, but River Plate fights with her SMALL figures in battle.js and draws this model
 const texasSnap = s => TEMPLATES[0].make(s);
 // ---------- Ship-specific kits ----------
@@ -4580,7 +4667,7 @@ const QUALITY = {
 // Starting wear for each dated version, judged by eye from the photos (rust streaks, waterline, paint); estimates. The slider overrides it.
 const WEAR = {konig1918:0.45, vondertann1918:0.45, moltke1918:0.45, newyork1918:0.45, newyork1939:0.12, newyork1945:0.6, newyork1946:0.6, gspee1939:0.45, scheer1936:0.06, scheer1941:0.4, deutschland1934:0.04, deutschland1942:0.35, dreadnought1906:0.06, dreadnought1916:0.1, ddfletcher1944:0.4, akauk1944:0.35, ddm1916:0.25, ddv251916:0.25, richelieu1940:0.3, richelieu1943:0.1, jeanbart1942:0.35, jeanbart1955:0.06, fuso1915:0.12, fuso1935:0.2, fuso1944:0.52, newjersey1943:0.06, newjersey1944:0.5, newjersey1945:0.08, newjersey1968:0.3, newjersey1983:0.04, nagato1920:0.08, nagato1936:0.12, nagato1944:0.42, texas1914:0.15, texas1918:0.4, texas1927:0.18, texas1941:0.3, texas1944:0.42, texas1944d:0.22, texas1945:0.58, warspite1915:0.38, barham1916:0.26, valiant1916:0.3, malaya1916:0.22, warspite1937:0.12, kongo1913:0.15, kongo1937:0.2, kongo1944:0.52, kirishima1942:0.42, cavour1915:0.25, cavour1937:0.15, littorio1940:0.12, littorio1943:0.3, bayern1916:0.25, courbet1913:0.22, courbet1931:0.32, hood1920:0.14, hood1941:0.42, bismarck1941b:0.15, bismarck1941:0.28, dunkerque1937:0.05, dunkerque1940:0.25, kgv1940:0.14, kgv1945:0.5, pow1941:0.2, scharnhorst1939:0.12, scharnhorst1943:0.5, vanguard1946:0.1, southdakota1942:0.42, northcarolina1941:0.12, northcarolina1945:0.35, washington1942:0.3, yamato1941:0.12, yamato1945:0.2, ironduke1914:0.1, ironduke1918:0.3, tiger1916:0.25, moltke1916:0.3, indefatigable1916:0.3, newzealand1916:0.22, pennsylvania1944:0.45, yamashiro1944:0.45, tennessee1944:0.35, california1944:0.35, westvirginia1944:0.3, maryland1944:0.3, colorado1923:0.06, colorado1944:0.35, mississippi1944:0.4, mississippi1955:0.1, vondertann1916:0.32, seydlitz1916:0.3, seydlitz1918:0.42, derfflinger1916:0.28, derfflinger1918:0.4, hindenburg1918:0.5, konig1914:0.08, konig1916:0.24, lutzow1916:0.22, lion1916:0.3, princessroyal1916:0.34, queenmary1916:0.26};
 Object.assign(WEAR, {bnbenham1941:0.12});
-Object.assign(WEAR, {susumner1944:0.2, glgleaves1944:0.32});
+Object.assign(WEAR, {susumner1944:0.2, susumner1944obrien:0.2, susumner1944laffey:0.3, glgleaves1944:0.32, glgleaves1944plunkett:0.2});
 Object.assign(WEAR, {massachusetts1942:0.22});
 Object.assign(WEAR, {montana1941d:0.03, montana1945:0.05});
 Object.assign(WEAR, {amagi1923:0.06});
@@ -13736,9 +13823,10 @@ function suBuild(K, C, d){
   for (const [a, b, z] of [[[0.2405, dk(0.2405)], [0.2468, S1(0.2468)], 3.3], [[0.343, 6.0], [0.3475, 8.5], 4.0], [[0.8055, dk(0.8055)], [0.8, S1(0.8)], 1.0], [[0.8055, dk(0.8055)], [0.8, S1(0.8)], -1.0], [[0.536, dk(0.536)], [0.533, S1(0.533)], 2.6]]) txStair(C, [X(a[0]), a[1], z], [X(b[0]), b[1], z], 0.65);
   C.xm = X(0.65); C.mainTop = null;
 }
-SHIP_MODELS.susumner = {'1944':{ownFd:true, ownDeck:true, ownBoom:true, trueBox:true, hull:SU_HULL, tur:{id:'su_mk38'}, tb:[5.12, 6.95, 2.92], bags:false, lanes:[0.2, 0.83], zone:[0.2, 0.8, 3.5, 5.0], gaff:[0.584, 9.4, 1.0, 11.4], build:suBuild,
+const SU_MODEL = {ownFd:true, ownDeck:true, ownBoom:true, trueBox:true, hull:SU_HULL, tur:{id:'su_mk38'}, tb:[5.12, 6.95, 2.92], bags:false, lanes:[0.2, 0.83], zone:[0.2, 0.8, 3.5, 5.0], gaff:[0.584, 9.4, 1.0, 11.4], build:suBuild,
   ddFit:{scut:[[0.045, 0.2, 0.0165, 1.25], [0.21, 0.385, 0.0175, 1.15]], rail:[[0.01, 0.392], [0.4985, 0.985]], bol:[0.09, 0.19, 0.29, 0.52, 0.66, 0.83, 0.93], lamp:[[20.6, 0.4075]], side:[0.3405, 8.9, 4.5],
-    rig:[[[0.4085, 21.6, 0], [0.297, 10.7, 2.3], 1], [[0.4085, 21.6, 0], [0.562, 12.9, 0.6], 1], [[0.4085, 21.6, 0], [0.43, 8.15, 5.7], 1], [[0.4085, 21.6, 3.3], [0.394, 8.6, 4.2], 1], [[0.4085, 21.6, 2.5], [0.394, 8.6, 3.9], 1]]}}};
+    rig:[[[0.4085, 21.6, 0], [0.297, 10.7, 2.3], 1], [[0.4085, 21.6, 0], [0.562, 12.9, 0.6], 1], [[0.4085, 21.6, 0], [0.43, 8.15, 5.7], 1], [[0.4085, 21.6, 3.3], [0.394, 8.6, 4.2], 1], [[0.4085, 21.6, 2.5], [0.394, 8.6, 3.9], 1]]}};
+SHIP_MODELS.susumner = {'1944':SU_MODEL, '1944obrien':SU_MODEL, '1944laffey':SU_MODEL}; // the sisters differ in paint only
 // ---- Gleaves class with one torpedo mount, as rearmed for the Atlantic by the spring of 1944; stands for USS Hobson and Plunkett off Cherbourg, 25 June 1944 ----
 // Decks, houses, guns, tubs and heights from the general plans of 1942 to 1945 (DD-616, 492 and 423), read by frame. Bridge, funnels, boats, bulwark and light guns checked on the broadsides of USS Emmons (1 November 1943) and USS Thompson (May 1944), sisters in the same squadrons.
 // No lines plan was found: the hull is Benham's builder's offsets, widened frame by frame to the deck breadths of the Gleaves plans. She floats 0.2 m deeper than designed. All names here start with gl. Sources, estimates and doubts: claude/sumner-gleaves-close-review.md.
@@ -13794,9 +13882,10 @@ function glBuild(K, C, d){
   for (const [a, b, z] of [[[69.9, MH], [67.6, SS], 1.9], [[69.9, MH], [67.6, SS], -1.9], [[66.8, SS], [69.4, NB], 3.2], [[66.8, SS], [69.4, NB], -3.2], [[121.4, md(x(121))], [123.2, AH], 1.3], [[121, md(x(121))], [118.8, MH], -1.3]]) txStair(C, [x(a[0]), a[1], z], [x(b[0]), b[1], z], 0.6);
   C.xm = x(134); C.mainTop = null;
 }
-SHIP_MODELS.glgleaves = {'1944':{ownFd:true, ownDeck:true, ownBoom:true, trueBox:true, hull:GL_HULL, tur:{id:'dd_mk30'}, tb:[6.12, 8.08, 5.5, 3.28], bags:false, lanes:[0.2, 0.83], zone:[0.2, 0.82, 3.5, 5.0], gaff:[glF(134.6), 9.4, 1.1, 11.2], build:glBuild,
+const GL_MODEL = {ownFd:true, ownDeck:true, ownBoom:true, trueBox:true, hull:GL_HULL, tur:{id:'dd_mk30'}, tb:[6.12, 8.08, 5.5, 3.28], bags:false, lanes:[0.2, 0.83], zone:[0.2, 0.82, 3.5, 5.0], gaff:[glF(134.6), 9.4, 1.1, 11.2], build:glBuild,
   ddFit:{scut:[[0.055, 0.34, 0.0185, 1.45]], rail:[[0.01, 0.345], [glF(124), 0.985]], bol:[0.09, 0.19, 0.29, 0.44, 0.63, 0.78, 0.92], lamp:[[19.6, glF(75)]], side:[glF(62), 10.9, 4.45],
-    rig:[[[glF(75), 20.6, 0], [glF(57), 13.9, 2.3], 1], [[glF(75), 20.6, 0], [glF(109), 14.3, 0.6], 1], [[glF(75), 20.6, 0], [glF(84), null, 5.0], 1], [[glF(75), 20.6, 2.9], [glF(69), 11.8, 4.1], 1], [[glF(75), 20.6, 2.2], [glF(69), 11.8, 3.8], 1]]}}};
+    rig:[[[glF(75), 20.6, 0], [glF(57), 13.9, 2.3], 1], [[glF(75), 20.6, 0], [glF(109), 14.3, 0.6], 1], [[glF(75), 20.6, 0], [glF(84), null, 5.0], 1], [[glF(75), 20.6, 2.9], [glF(69), 11.8, 4.1], 1], [[glF(75), 20.6, 2.2], [glF(69), 11.8, 3.8], 1]]}};
+SHIP_MODELS.glgleaves = {'1944':GL_MODEL, '1944plunkett':GL_MODEL}; // the sisters differ in paint only
 // ---- Benham class as USS Trippe was on 23 May 1941, standing for Mayrant, Trippe and Rhind with USS Texas in June 1941 ----
 // Hull from the builder's faired offsets of 3 July 1936 (Federal drawing 1380-05010-1, DD-397 to 399). Decks and bridge from Benham's booklet of general plans, 1939; profile from Rhind's, 1944.
 // What had changed by June 1941 (after tubes gone, bulwarks, splinter shields, searchlight, shorter mast, paint) from the Navy photograph NH 99649 of Trippe, with its camera worked out from the plans.

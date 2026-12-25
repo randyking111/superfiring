@@ -307,6 +307,19 @@ const SMALL = {
       main:{gun:'sm_us538', n:1, elev:45, rounds:100, turrets:[tur(0.125,0,1), tur(0.185,1,1), tur(0.655,1,-1), tur(0.775,1,-1), tur(0.85,0,-1)]}, armor:{scheme:'inc', belt:13, beltH:2, upper:0, deck:13, turret:6, barbette:0, ct:0},
       fc:{level:'fc3', rf:5}, radar:['sg', 'mk4'], deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:2, gap:14, bridgeF:0.25, foreF:0.29, funnelF:0.40, mainF:0.62, boats:2, lights:2}, look:{camo:'ms22', deck:'blue'}},
     torp:{type:'us_mk15', n:10, salvo:5}, look:{bow:4, tiers:[[0.255,11,7,3.0],[0.25,8,6,6.2],[0.245,5,5,8.6],[0.62,22,5,2.9],[0.72,18,5,2.9]], funnels:[[0.37,1.5,9.5,1.4],[0.49,1.5,9,1.4]], masts:[[0.31,24]], tubes:[[0.43,5,0],[0.555,5,0]]}},
+  // Cherbourg, 25 June 1944. Sources and estimates: claude/sumner-gleaves-close-review.md. norm for Gleaves, GM, hp, rof and aa are game values, scaled from the Fletcher's
+  us_sumner:{model:'susumner', cls:3, label:'Allen M. Sumner class (destroyer, 1944)', std:2235, norm:2926, kn:34, GM:1.1, hp:0.9, rof:15, gap:8, aa:38, fa:0.3, fb:0.7,
+    gun:{cal:5, kg:25, mv:792, year:1934, nation:'US', label:'5-inch/38'},
+    d:{year:1944, buildYear:1943, nation:'US', hull:{L:114.76, B:12.45, T:4.32, F:2.8, cb:0.5, build:'light', bulge:0, sheer:3.0}, mach:{boiler:'oil_hp', engine:'turb_hp', shp:60000, shafts:2, fuel:504},
+      main:{gun:'sm_us538', n:2, elev:45, rounds:100, turrets:[tur(0.1621,0,1), tur(0.2457,1,1), tur(0.8522,0,-1)]}, armor:{scheme:'inc', belt:13, beltH:2, upper:0, deck:13, turret:6, barbette:0, ct:0},
+      fc:{level:'fc3', rf:5}, radar:['sg', 'mk4'], deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:2, gap:13.5, bridgeF:0.33, foreF:0.4005, funnelF:0.443, mainF:0.65, boats:1, lights:2}, look:{camo:'ms22', deck:'blue'}},
+    torp:{type:'us_mk15', n:10, salvo:5}, look:{bow:4, tiers:[[0.31,20,8,2.6],[0.348,12.4,5.1,6.6],[0.67,29,6.6,2.4]], funnels:[[0.443,1.8,10,1.4],[0.5605,1.8,9.5,1.4]], masts:[[0.4,25]], tubes:[[0.4865,5,0],[0.7665,5,0]]}},
+  us_gleaves:{model:'glgleaves', cls:3, label:'Gleaves class (destroyer, 1944)', std:1656, norm:2235, kn:35, GM:0.9, hp:0.7, rof:15, gap:8, aa:19, fa:0.3, fb:0.7,
+    gun:{cal:5, kg:25, mv:792, year:1934, nation:'US', label:'5-inch/38'},
+    d:{year:1944, buildYear:1941, nation:'US', hull:{L:106.17, B:11.0, T:3.95, F:2.96, cb:0.5, build:'light', bulge:0, sheer:3.3}, mach:{boiler:'oil_hp', engine:'turb_hp', shp:50000, shafts:2, fuel:453},
+      main:{gun:'sm_us538', n:1, elev:45, rounds:100, turrets:[tur(0.1649,0,1), tur(0.2297,1,1), tur(0.7914,1,-1), tur(0.8668,0,-1)]}, armor:{scheme:'inc', belt:13, beltH:2, upper:0, deck:13, turret:6, barbette:0, ct:0},
+      fc:{level:'fc3', rf:5}, radar:['sg', 'mk4'], deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:2, gap:14.2, bridgeF:0.31, foreF:0.385, funnelF:0.4176, mainF:0.686, boats:2, lights:1}, look:{camo:'ms22', deck:'blue'}},
+    torp:{type:'us_mk15', n:5, salvo:5}, look:{bow:4, tiers:[[0.28,14.5,6,2.2],[0.32,8,4.9,5],[0.73,21,5,2.2]], funnels:[[0.4176,1.17,11,1.4],[0.5513,1.17,10,1.4]], masts:[[0.385,24]], tubes:[[0.488,5,0]]}},
   // Yamato's escort of April 1945. Sizes, power, speed and armor: navypedia.org (jap_cr_agano, jap_dd_kagero, jap_dd_akitsuki); norm, GM, hp, rof and aa are game values, and places along the hull are estimates
   jp_agano:{cls:2, label:'Agano class (light cruiser, 1945)', std:6652, norm:7590, kn:35, GM:1.1, hp:3.6, rof:6, gap:10, aa:16, fa:0.15, fb:0.83,
     gun:{cal:6, kg:45.4, mv:850, year:1912, nation:'JP', label:'15.2 cm/50 Type 41'}, sec:{v:'sm_jp80', nation:'JP', label:'8 cm/60 Type 98 twin', year:1938, cal:3, kind:'twin', aa:3, count:2},
@@ -388,9 +401,10 @@ function tubePlan(d){
 }
 const tubesOn = (u, rel) => u.torp.tubes.filter(t => t.load <= 0 && Math.abs(n180(rel - t.a)) <= t.arc);
 const NO_PLANES = {plane:'none', count:0, cat:'none', catTurret:2};
-function smallShip(key, name){
+// look: version of the measured model to draw her from (paint of her own); no figures depend on it
+function smallShip(key, name, look){
   const m = SMALL[key], d = clone(m.d);
-  return Object.assign(d, {small:key, sec:{type:'none', count:0}, aa:{}, torp:0, air:clone(NO_PLANES), meta:{name:name || m.label.replace(/ \(.*/, ''), cls:m.label, provisional:true, template:null, snap:null}});
+  return Object.assign(d, {small:key, sec:{type:'none', count:0}, aa:{}, torp:0, air:clone(NO_PLANES), meta:{name:name || m.label.replace(/ \(.*/, ''), cls:m.label, provisional:true, template:null, snap:null}}, look ? {version:look} : null);
 }
 // The figures compute() gives for a battleship, for a small ship
 function smallStats(d){
@@ -2162,11 +2176,11 @@ const SCENARIOS = [
   {id:'cherbourg', name:'Cherbourg: Texas and Arkansas against Battery Hamburg', date:'25 June 1944', start:'12:25', light:'noon', sea:0, wind:135, windV:4.1, limit:155 * 60, apShare:0.25, coast:'cherbourg', play:['A'], // wind: Quincy's log; share of armor-piercing shells: not found, an estimate
 
    blurb:'Keep the four 24 cm guns of Battery Hamburg busy until 15:00, so that they leave the smaller ships alone, and bring both old battleships home. Close and steady, you shoot better, and so do they. Turning, smoke and distance keep you alive. The destroyers must stay within the battery\'s reach. Destroying a gun is a bonus.',
-   omitted:'The five minesweepers and the mines are not in this battle yet, nor are the smaller batteries near by. Fletcher-class destroyers stand in for the Sumner-class Barton, O\'Brien and Laffey and the Gleaves-class Hobson and Plunkett. No track chart was found, so the starting places are worked out from ranges and bearings. Who put the first gun out of action is disputed: most accounts say Texas, some a destroyer.',
+   omitted:'The five minesweepers and the mines are not in this battle yet, nor are the smaller batteries near by. No track chart was found, so the starting places are worked out from ranges and bearings. Who put the first gun out of action is disputed: most accounts say Texas, some a destroyer.',
    vis:{A:25000, B:25000}, sides:{A:{name:'Bombardment Group 2', nation:'US'}, B:{name:'Battery Hamburg', nation:'DE'}},
-   build(){ const standIn = (name, cls) => { const d = smallShip('us_fletcher', name); d.meta.cls = `Fletcher, for ${cls} class`; return d; };
+   build(){ const PAINT = {'USS O\'Brien':'1944obrien', 'USS Laffey':'1944laffey', 'USS Plunkett':'1944plunkett'}, ship = (name, cls) => smallShip(cls === 'Gleaves' ? 'us_gleaves' : 'us_sumner', name, PAINT[name]);
      const S14 = {AP:['14-inch AP Mark 16', 680.4, 792, 1.110], HE:['14-inch HC Mark 19', 578, 834, 1.095]}, S12 = {AP:['12-inch AP Mark 15', 394.6, 884, 1.240], HE:['12-inch HC Mark 16', 335.7, 914, 1.140]}; // weight, speed and drag fitted to the Navy's range tables
-     const [ax, ay] = [10064, 13520], dd = (name, at, on, div, cls = 'Sumner') => line([standIn(name, cls)], ax + at[0] + (on === 'USS Texas' ? 900 : 0), ay + at[1] + (on === 'USS Texas' ? 700 : 0), 270, 5, div, 400, () => ({pace:100, rounds:40, station:{on, at}}));
+     const [ax, ay] = [10064, 13520], dd = (name, at, on, div, cls = 'Sumner') => line([ship(name, cls)], ax + at[0] + (on === 'USS Texas' ? 900 : 0), ay + at[1] + (on === 'USS Texas' ? 700 : 0), 270, 5, div, 400, () => ({pace:100, rounds:40, station:{on, at}}));
      return {A:[...line([tplShip('texas', '1944', 'USS Texas')], ax + 900, ay + 700, 270, 5, 'TX', 800, () => ({shells:S14, rounds:30, pace:175})), ...line([tplShip('arkansas', '1944', 'USS Arkansas')], ax, ay, 270, 5, 'AR', 800, () => ({shells:S12, rounds:15, pace:880})),
                  ...dd('USS Barton', [-1900, -1300], 'USS Arkansas', 'D1'), ...dd('USS O\'Brien', [-300, -1900], 'USS Texas', 'D2'), ...dd('USS Laffey', [-2600, -300], 'USS Arkansas', 'D3'), ...dd('USS Hobson', [1300, -1500], 'USS Texas', 'D4', 'Gleaves'), ...dd('USS Plunkett', [1500, -500], 'USS Texas', 'D5', 'Gleaves')],
              B:line([fortShip('hamburg')], 0, 0, 0, 0, 'BH', 0, () => ({open:240}))}; }}
@@ -2387,7 +2401,7 @@ function ownPattern(d){ const t = R.patTex, k = R.patKey; R.patTex = null; R.pat
 function battleModel(u){
   const key = shipKey(u.d); let m = BT.models[key];
   // a small ship with a measured model is drawn from it (SMALL_SHIPS in the page); the battle itself goes on using her SMALL figures
-  if (!m){ const own = u.d.small && SMALL[u.d.small].model && (SMALL_SHIPS || []).find(t => t.id === SMALL[u.d.small].model), D = own ? own.make() : u.d, raft = u.d.target === 'raft', fort = u.d.fort, plain = raft || fort || u.d.small && !own;
+  if (!m){ const own = u.d.small && SMALL[u.d.small].model && (SMALL_SHIPS || []).find(t => t.id === SMALL[u.d.small].model), D = own ? own.make(u.d.version) : u.d, raft = u.d.target === 'raft', fort = u.d.fort, plain = raft || fort || u.d.small && !own;
     MODEL_FLAGS.action = true; const b = raft ? raftModel() : fort ? fortModel(D) : plain ? withStyle(styleOf(D), () => smallModel(D)) : buildShip(D, {}); MODEL_FLAGS.action = false;
     const look = plain ? withStyle(styleOf(D), () => lookUniforms(D, b)) : lookUniforms(D, b), n = D.main.turrets.length;
     m = BT.models[key] = {key, b, flag:b.flagU && !u.target ? meshFromGeo(b.flagU) : null, pat:ownPattern(D), wear:wearOf(D), marks:b.turrets.map((_, i) => i < n && !u.d.small ? [markOf(D, i), sideMarks(D, i)] : null), mesh:meshFromGeo(b.static), turrets:b.turrets.map(t => ({b:meshFromGeo(t.body), g:meshFromGeo(t.guns), t})), radars:b.radars.map(r => ({m:meshFromGeo(r.geo), r})),
