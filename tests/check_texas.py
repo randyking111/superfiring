@@ -30,7 +30,7 @@ with sync_playwright() as p:
         # the player's own design, marked so that any change shows
         ev("()=>{const B=__bsd;B.homeLeave(1);}"); g.wait_for_function("!__bsd.HM.on"); ev("()=>{const B=__bsd;B.ST.d.meta.name='Mine';B.renderAll()}"); mine = ev("()=>localStorage.getItem('bsd.current')"); view = ev("()=>JSON.stringify(__bsd.ST.view)"); ev("()=>__bsd.homeShow()")
         ok(ev("()=>{const r=[...document.querySelectorAll('#home .hr li')].map(e=>e.getBoundingClientRect());return innerWidth<700||r[0].top>=0&&r.at(-1).bottom<=innerHeight}"), f'{at}: home menu runs off the screen')
-        press('[data-h=texas]'); ok(ev("()=>document.querySelectorAll('#txDlg li').length") == 5, f'{at}: not five chapters'); ok(ev("()=>[...document.querySelectorAll('#txDlg li')].filter(e=>/Not ready yet/.test(e.innerText)).length") == 4, f'{at}: closed chapters not marked')
+        press('[data-h=texas]'); ok(ev("()=>document.querySelectorAll('#txDlg li:not(.ch)').length") == 5, f'{at}: not five chapters'); ok(ev("()=>[...document.querySelectorAll('#txDlg li')].filter(e=>/Not ready yet/.test(e.innerText)).length") == 4, f'{at}: closed chapters not marked')
         press('#txDlg [data-x=first]'); T = "__bsd.TEXAS"; seen = []
         def walk(stop):
             while True:
