@@ -110,8 +110,10 @@ window.BSD_SOUND = ctx => {
     // steady background, each 0 to 1; engine: 0 stopped, 1 full speed
     sea(v, w = v){ loops(); ease(B.sea, v * 0.5); ease(B.hiss, v * v * 0.13); ease(B.wind, w * w * 0.2); }, rain(v){ loops(); ease(B.rain, v * 0.16); },
     // the steady sounds go silent (paused, or nothing on the screen)
-    quiet(){ if (B) for (const k of ['sea', 'hiss', 'wind', 'rain', 'eng', 'crowd']) if (B[k]) ease(B[k], 0); },
+    quiet(){ if (B) for (const k of ['sea', 'hiss', 'wind', 'rain', 'eng', 'crowd', 'air']) if (B[k]) ease(B[k], 0); },
     // near: how close, 0 to 1; vte: true for piston engines, which beat instead of humming
+    // propeller planes near the camera, 0 to about 1
+    planes(v){ loops(); if (!B.air){ if (!v) return; B.air = node('Gain', {gain:0}, bed); const lp = node('BiquadFilter', {type:'lowpass', frequency:620, Q:0.8}, B.air), t = ctx.currentTime; for (const [f, g] of [[88, 0.34], [91.5, 0.3], [176, 0.14], [44, 0.2]]){ const o = node('Oscillator', {type:'sawtooth', frequency:f}, node('Gain', {gain:g}, lp)); o.start(t); } } ease(B.air, v * 0.34); },
     engine(v, near = 1, vte = false){ loops(); ease(B.eng, (v ? 0.06 + v * 0.16 : 0) * near); ease(B.whine, vte ? 0 : 0.25); ease(B.beat, vte ? 1.6 : 0); if (Math.abs(v - (B.v ?? -1)) < 0.004) return; B.v = v; B.lfo.frequency.setTargetAtTime(1 + 3.2 * v, ctx.currentTime, 0.8); B.osc.forEach((o, i) => o.frequency.setTargetAtTime((20 + 26 * v) * [1, 2.02, 3][i], ctx.currentTime, 0.8)); B.whineF.frequency.setTargetAtTime(500 + 900 * v, ctx.currentTime, 0.8); },
     volume(v){ vol.gain.setTargetAtTime(v * v, ctx.currentTime, 0.03); }, smallSpeakers(on){ small.gain.setTargetAtTime(on ? 0.55 : 0, ctx.currentTime, 0.05); },
     // drop everything that is sounding or still on its way (new battle, back to the designer)
