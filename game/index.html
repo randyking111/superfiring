@@ -516,6 +516,7 @@ body.pland.home #home{padding:8px max(24px,var(--sr)) 8px max(40px,var(--sl));gr
 </section></dialog>
 <script src="battle.js"></script>
 <script src="tour.js"></script>
+<script src="why.js"></script>
 <script>
 (() => {'use strict';
 // ---------- Nations ----------
@@ -21390,6 +21391,7 @@ const BT = BAT ? BAT.BT : {active:false, S:null};
 // ---------- FULL-WINDOW DESIGNER: which sheets are open, and picking parts on the ship ----------
 // Off during gunnery lessons, whose steps point at the older layout, and during any lesson on a narrow screen.
 let TOUR = {on:false, sync(){}}; // guided ship tour: tour.js beside this page; without it there is no Tour button
+let WHY = {on:false, sync(){}}; // "Why did she change?": why.js beside this page; without it there is no button for it
 const DF = {open:false, plan:false, auto:false, view:false, tab:null, want:false, sx:0, sy:0, sk:1, down:null, tipT:0};
 // Phones: body.touch when the main pointer is a finger, body.pland when a phone lies on its side. An upright phone is asked once to turn; a battle waits meanwhile.
 const pLand = () => document.body.classList.contains('pland'), TURN = {no:false, held:false};
@@ -21405,7 +21407,7 @@ function wirePhone(){
 const dNarrow = () => matchMedia('(max-width:1023px)').matches, dOn = () => document.body.classList.contains('dfull');
 function dSync(){
   const c = document.body.classList; c.toggle('dfull', !c.contains('gunl') && !(LN.on && dNarrow() && !pLand())); c.toggle('dopen', DF.open); c.toggle('dplan', DF.plan); c.toggle('dview', DF.view);
-  $('#dPlan').setAttribute('aria-pressed', DF.plan); $('#dView').setAttribute('aria-pressed', DF.view); if (dOn() && !DF.open) document.querySelectorAll('#tabs [aria-selected=true]').forEach(b => b.setAttribute('aria-selected', false)); TOUR.sync();
+  $('#dPlan').setAttribute('aria-pressed', DF.plan); $('#dView').setAttribute('aria-pressed', DF.view); if (dOn() && !DF.open) document.querySelectorAll('#tabs [aria-selected=true]').forEach(b => b.setAttribute('aria-selected', false)); TOUR.sync(); WHY.sync();
 }
 function dOpen(on){ DF.open = on; if (on) DF.view = false; if (on && ST.tab === 'arm' && !DF.plan && !dNarrow()){ DF.plan = DF.auto = true; } else if (DF.auto && (!on || ST.tab !== 'arm')) DF.plan = DF.auto = false; renderTabs(); if (on) drawThumbs(); }
 // a sheet that covers part of the view moves the ship to the middle of what is left
@@ -21413,7 +21415,7 @@ function dfShift(P, dt){
   if (document.body.classList.contains('home')){ DF.sx = DF.sy = 0; DF.sk = 1; return P; }
   let x = 0, y = 0; if (dOn() && pLand()){ const w = innerWidth, sw = Math.min(360, w * 0.48); if (BT.active) x = BT.ui === 'run' ? 0 : Math.min(560, w * 0.66) / w; else { x = (DF.open ? 140 + sw : DF.view ? 412 : 132) / w; y = DF.plan ? 0.35 : DF.open ? 0.04 : 0.16; } if (LN.on) x -= Math.min(304, w * 0.36) / w; }
   else if (dOn()){ const w = innerWidth, h = innerHeight; if (BT.active){ if (dNarrow()) y = 0.45; else x = 492 / w; } else if (dNarrow()) y = DF.open ? 0.5 : 0.1; else { x = (DF.open ? 548 : DF.view ? 436 : 140) / w; y = DF.plan ? 0.2 : 0.04; } if (LN.on && !dNarrow()) x -= 360 / w; }
-  if (TOUR.on) [x, y] = TOUR.shift();
+  if (TOUR.on) [x, y] = TOUR.shift(); if (WHY.on) [x, y] = WHY.shift();
   const k = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1 - Math.exp(-(dt || 0.016) * 9); DF.sx += (x - DF.sx) * k; DF.sy += (y - DF.sy) * k; const z = dOn() && !BT.active ? clamp((1 - x) / 0.8, pLand() ? 0.45 : 0.68, 1) * (dNarrow() ? clamp(innerWidth / innerHeight * 1.05, 0.45, 1) : 1) : 1; DF.sk += (z - DF.sk) * k; P[0] *= DF.sk; P[5] *= DF.sk; P[8] += DF.sx; P[9] -= DF.sy; return P;
 }
 // nearest triangle of g along a ray, in g's own axes
@@ -21434,6 +21436,7 @@ function dPick(cx, cy){
 }
 function wireFull(){
   if (window.__BSD_TOUR) TOUR = window.__BSD_TOUR({$, ST, SC, CAM, DF, LN, BT, M4, SRC, TEMPLATES, rayHit, modelOf, esc, dNarrow, pLand, dOn, cwOn});
+  if (window.__BSD_WHY) WHY = window.__BSD_WHY({$, ST, SC, CAM, DF, HM, LN, BT, M4, SRC, AA, RADARS, PLANES, CAMO, TEMPLATES, clone, esc, dNarrow, pLand, dOn, rebuild, tour:() => TOUR});
   ST.view.yard = LS.get('bsd.yard', true) !== false; $('#vYard').value = ST.view.yard ? '1' : '0'; $('#vYard').addEventListener('change', e => { ST.view.yard = e.target.value === '1'; LS.set('bsd.yard', ST.view.yard); });
   $('#dPlan').addEventListener('click', () => { DF.plan = !DF.plan; DF.auto = false; if (DF.plan && dNarrow()) DF.open = false; dSync(); }); $('#dView').addEventListener('click', () => { DF.view = !DF.view; if (DF.view){ DF.open = false; if (DF.auto) DF.plan = DF.auto = false; } renderTabs(); });
   $('#planTog').addEventListener('click', e => { if (!dOn()) return; e.stopImmediatePropagation(); DF.plan = DF.auto = false; dSync(); }, true);
@@ -21606,7 +21609,7 @@ function boot(){
   wirePhone(); wireHome(); if (ok && !LN.on && (!navigator.webdriver || location.hash === '#home')){ homeShow(true); requestAnimationFrame(frame); } // the player's own ship is built when the home screen closes. Test browsers go straight to the designer unless the address ends in #home
   else { renderAll(); if (ok){ rebuild(); camPreset('overview'); CAM.goal = null; Object.assign(CAM, {yaw:0.65, pitch:0.28, dist:ST.d.hull.L * 1.15, pitch:0.24}); requestAnimationFrame(frame); } }
   gunResume();
-  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
+  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, get WHY(){ return WHY; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
     step(n, dt){ SC.manual = true; SC.fakeT = Math.max(SC.fakeT || 0, lastT); for (let i = 0; i < n; i++){ SC.fakeT = (SC.fakeT || 1000) + dt * 1000; render(SC.fakeT); } R.gl.finish(); }};
 }
 // ---------- Shipyard scenes. Built on first use, once Three.js is in. Shares its source with the two animation pages. ----------
