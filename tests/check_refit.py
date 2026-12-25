@@ -2,7 +2,7 @@
 
   python3 tests/check_refit.py
 
-Checks the order of the cards, the tag, the sources, that every card and button fits the screen, and that the player's own design and view come back unchanged.
+Checks the order of the cards, that the what-if tag shows only on a what-if ship, the ship of June 1941 on the 1940 and 1942 cards, the sources, that every card and button fits the screen, and that the player's own design and view come back unchanged.
 Set CHROME to a browser path if Playwright's own is not installed.
 """
 import os, pathlib, sys
@@ -31,7 +31,8 @@ with sync_playwright() as p:
                 r = ev("""()=>{const q=s=>document.querySelector(s),b=q('#rfIn').getBoundingClientRect();return {in:b.top>=0&&b.left>=0&&b.bottom<=innerHeight+.5&&b.right<=innerWidth+.5,wide:[...document.querySelectorAll('#rfIn .btn,#rfIn table,#rfIn .op')].some(e=>{const r=e.getBoundingClientRect();return r.left<b.left-.5||r.right>b.right+.5||(e.matches('.btn')&&e.scrollWidth>e.clientWidth+1)}),
                     tag:q('#rfTag').textContent,ops:[...document.querySelectorAll('#rf .op')].map(e=>e.dataset.o),t:q('#rfBody').innerText,know:!!q('#rf [data-r=know]')}}""")
                 ok(r['in'], f'{w}: card off the screen'); ok(not r['wide'], f'{w}: something is wider than the card'); ok('undefined' not in r['t'] and 'NaN' not in r['t'], f'{w}: broken text')
-                ok(r['tag'] == ('What if: not history' if high and i != 'michigan' else 'History'), f'{w}: tag {r["tag"]}')
+                ok(r['tag'] == ('What if: not history' if high and i != 'michigan' else ''), f'{w}: tag {r["tag"]}')
+                if i in ('guns40', 'war'): ok(ev("()=>[__bsd.ST.d.meta.snap,__bsd.ST.d.year].join()") == '1941,1941', f'{w}: not the ship of June 1941')
                 if r['know']:
                     press('#rf [data-r=know]'); l = ev("()=>[...document.querySelectorAll('#rf .hk a')].map(a=>a.href)"); ok(l and all(x.startswith('https://') for x in l), f'{w}: sources'); ok(not any('wikipedia' in x or 'tapatalk' in x for x in l), f'{w}: weak source')
                 if r['ops']:
@@ -42,12 +43,13 @@ with sync_playwright() as p:
             ok(not ev("()=>__bsd.REFIT.on||document.body.classList.contains('rfon')"), f'{at}: not closed'); ok(ev(STATE) == was, f'{at}: the design, view or undo list changed')
         # giving in to the protest leaves her as she was; keys do not reach the designer; a half-read chapter is remembered
         ev("()=>{const R=__bsd.REFIT;R.open({first:true});const q=s=>document.querySelector('#rf '+s);q('footer .pri').click();for(const o of ['oil','yes','30']){q(`.op[data-o='${o}']`).click();if(o!=='30')q('footer .pri').click()}q('[data-r=drop]').click()}")
-        ok(ev("()=>[__bsd.REFIT.state.p.guns,document.querySelector('#rfTag').textContent].join()") == '15,History', f'{at}: giving in to the protest'); g.keyboard.press('Control+z'); g.keyboard.press('Escape')
+        ok(ev("()=>[__bsd.REFIT.state.p.guns,document.querySelector('#rfTag').textContent].join()") == '15,', f'{at}: giving in to the protest'); g.keyboard.press('Control+z'); g.keyboard.press('Escape')
         ok(ev(STATE) == was, f'{at}: a key reached the designer'); ev("()=>__bsd.REFIT.open()"); ok(ev("()=>__bsd.REFIT.state.id") == 'guns+', f'{at}: place not kept'); ev("()=>__bsd.REFIT.close()")
         if not touch:
             # every mix of choices gives a ship that can be drawn, and the Navy's gives the 1927 one
             ok(ev("()=>{const B=__bsd,R=B.REFIT,a=R.design(R.NAVY),b=B.TEMPLATES[0].make('1927');return JSON.stringify(a)===JSON.stringify(b)}"), 'the Navy’s choices do not give the ship of 1927')
-            ok(ev("()=>{const B=__bsd;for(let i=0;i<64;i++){const p={fuel:i&1?'coal':'oil',mast:i&2?'cage':'tripod',blister:i&4?'no':'yes',guns:i&8?'30':'15',engine:i&16?'turbine':'keep',air:i&32?'crane':'cat'},d=B.REFIT.design(p),s=B.compute(d);if(!(s.speed>15&&s.range>3000&&s.GM>0.5))return false;if(i<4)B.buildShip(d)}return true}"), 'a mix of choices gives a broken ship')
+            ok(ev("()=>{const B=__bsd,R=B.REFIT;return JSON.stringify(R.design(R.NAVY,'1941'))===JSON.stringify(B.TEMPLATES[0].make('1941'))}"), 'the Navy’s choices do not give the ship of June 1941')
+            ok(ev("()=>{const B=__bsd;for(let i=0;i<64;i++){const p={fuel:i&1?'coal':'oil',mast:i&2?'cage':'tripod',blister:i&4?'no':'yes',guns:i&8?'30':'15',engine:i&16?'turbine':'keep',air:i&32?'crane':'cat'};for(const y of ['1927','1941']){const d=B.REFIT.design(p,y),s=B.compute(d);if(!(s.speed>15&&s.range>3000&&s.GM>0.5))return false;if(i<4||y==='1941'&&i<8)B.buildShip(d)}}return true}"), 'a mix of choices gives a broken ship')
             # from the home screen and back
             ev("()=>__bsd.homeShow()"); ev("()=>{window.__f=null;__bsd.REFIT.open({done:f=>window.__f=f})}"); ok(ev("()=>__bsd.REFIT.on&&!document.body.classList.contains('home')"), 'does not open from the home screen'); ev("()=>__bsd.REFIT.close()")
             ok(ev("()=>window.__f===false&&__bsd.HM.on&&document.body.classList.contains('home')&&__bsd.HM.own.d.meta.name==='Mine'"), 'does not go back to the home screen'); ok(ev("()=>localStorage['bsd.current']") == was[1], 'home: the saved design changed')

@@ -10,6 +10,7 @@
 //
 // TO OPEN IT FROM ELSEWHERE: REFIT.open({done}) works from the designer and from the home screen. done(finished) runs when it closes.
 // WHAT IF: as soon as one choice differs from the Navy's, the tag says so and stays, unless the player goes back and changes that choice.
+// There is no tag for history (Randy, 25 Dec 2026): without one, the ship is the real one.
 window.__BSD_REFIT = api => {
   const {$, ST, SC, CAM, HM, LN, BT, LS, TEMPLATES, SRC, esc, clone, compute, refitCost, rebuild, cwOn, dNarrow, pLand, dOn, homeShow, fireTurret} = api;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), num = n => Math.round(n).toLocaleString('en-US');
@@ -45,9 +46,9 @@ window.__BSD_REFIT = api => {
   const NAVY = {fuel:'oil', blister:'yes', guns:'15', engine:'keep', mast:'tripod', air:'cat', guns40:'no', war:'short'};
   const FIRST = ['fuel', 'blister', 'guns', 'engine', 'mast', 'air'], T = id => TEMPLATES.find(t => t.id === id);
   const raised = p => p.guns === '30' || p.guns40 === 'yes', differs = p => Object.keys(NAVY).some(k => p[k] && p[k] !== NAVY[k]);
-  // her design as the player left her in 1927. Coal and cage masts together keep the 1918 model; one without the other is drawn partly from general parts
-  function design(p){
-    const a = T('texas').make('1918'), d = T('texas').make('1927'); const coal = p.fuel === 'coal', cage = p.mast === 'cage';
+  // her design as the player left her, in 1927 or by June 1941 (y). Coal and cage masts together keep the 1918 model; one without the other is drawn partly from general parts
+  function design(p, y = '1927'){
+    const a = T('texas').make('1918'), d = T('texas').make(y); const coal = p.fuel === 'coal', cage = p.mast === 'cage';
     if (coal){ d.mach.boiler = a.mach.boiler; d.mach.fuel = a.mach.fuel; d.deck.funnels = a.deck.funnels; }
     if (cage){ d.deck.fore = a.deck.fore; d.deck.main = a.deck.main; }
     if (coal && cage) d.deck = clone(a.deck);
@@ -75,12 +76,12 @@ window.__BSD_REFIT = api => {
       [0, 1].map(i => { const a = i ? 6 : 0; return `<g transform="translate(${i * 210} 0)"><path d="M0 96H200V150H0Z" class="sea"/><g transform="rotate(${a} 100 96)"><path d="${blis}" transform="translate(0 6)" class="bl"/>${i ? '<path d="M142 68Q166 76 166 100Q166 124 134 132L142 110Z" class="wa"/>' : ''}<path d="${hull}" transform="translate(0 6)" class="hu"/><path d="M82 46V28H118V46Z" class="hu"/><path d="M84 36L30 21" class="gun"/></g><text x="100" y="16" text-anchor="middle">${i ? '17°' : '15°'}</text></g>`; }).join('') + '<text x="210" y="166" text-anchor="middle" class="sm">The lean is drawn larger than it was</text>')
   };
 
-  // ---------- pictures: s = version, or 'mine' for the player's own. cam: [yaw, pitch, distance, share of length from the bow, height, side]. top: seen from the foretop ----------
+  // ---------- pictures: s = version, or 'mine' for the player's own of 1927 and 'mine41' for her own of June 1941. cam: [yaw, pitch, distance, share of length from the bow, height, side]. top: seen from the foretop ----------
   const V = {
     yard:{s:'1918', yard:1, cam:[0.72, 0.16, 225, 0.5, 12, 0]}, funnel:{s:'1918', spd:14, cam:[1.15, 0.12, 118, 0.45, 18, 0]}, side:{s:'1918', spd:0, cam:[0.92, 0.10, 74, 0.6, 3, 14]},
     guns:{s:'1918', spd:0, bear:90, elev:15, cam:[1.05, 0.07, 92, 0.27, 9, 8]}, engine:{s:'1918', cut:1, cam:[1.45, 0.08, 74, 0.68, 2, 0]},
     mast:{s:'1918', spd:18, top:1}, plane:{s:'1918', spd:0, cam:[1.9, 0.24, 84, 0.61, 10, 0]}, mine:{s:'mine', yard:1, cam:[0.85, 0.15, 215, 0.5, 12, 0]},
-    y40:{s:'mine', spd:0, bear:90, elev:15, cam:[1.05, 0.07, 92, 0.27, 9, 8]}, y42:{s:'mine', spd:12, light:'overcast', cam:[0.8, 0.12, 215, 0.5, 12, 0]}, sea44:{s:'1944', spd:0, light:'overcast', cam:[2.6, 0.07, 240, 0.5, 12, 0]}
+    y40:{s:'mine41', spd:0, bear:90, elev:15, cam:[1.05, 0.07, 92, 0.27, 9, 8]}, y42:{s:'mine41', spd:12, light:'overcast', cam:[0.8, 0.12, 215, 0.5, 12, 0]}, sea44:{s:'1944', spd:0, light:'overcast', cam:[2.6, 0.07, 240, 0.5, 12, 0]}
   };
   const TWO = (v, more = {}) => [['1918', {...V[v]}], ['1927', {...V[v], s:'1927', ...more}]];
 
@@ -131,16 +132,16 @@ window.__BSD_REFIT = api => {
       note:'Without a catapult, the Senate was told, ships could lose the use of their planes just when they needed them most. The $225,000 is the limit shared among six ships.', src:['sr847', 'refit', 'back']}
   ];
   const LATE = [
-    {k:'guns40', part:'1940', t:'Raise the guns now?', v:'y40', when:'She is shown as of 1927, the nearest version we have.',
+    {k:'guns40', part:'1940', t:'Raise the guns now?', v:'y40', when:'She is shown as of June 1941, the nearest version we have. The dark paint came later than June 1940.',
       ask:'June 1940. German troops are in Paris. Congress allows up to $6 million to modernize three old ships: New York, Texas and Arkansas. The guns could be raised at last.',
       again:'June 1940. German troops are in Paris. Congress allows up to $6 million to modernize three old ships: New York, Texas and Arkansas. Your guns already rise to 30 degrees. In the real ship they still stopped at 15.',
       opts:[['yes', 'Raise the guns', 'The reach she was refused 15 years ago.'], ['no', 'Spend the time on other work', 'Radar, and light guns against aircraft.']],
       navy:'Congress paid for the work at last, but her guns were never raised. In January 1941 TIME magazine reported that work on the three ships had begun. In 1984 an expert looked at her guns. They still stopped at 15 degrees.', // first sentence: OLD, joined up
       why:'We have not found out why.', diff:'Your guns now rise to 30 degrees. From here on she is a ship that never was.', // why: OLD
       views:p => p.guns40 === 'yes' ? [['15°', {...V.y40}], ['30°', {...V.y40, elev:30}]] : null,
-      real:'In the autumn of 1941 she did get her first radar, and new light guns against aircraft.', draw:'reach',
+      real:'In the autumn of 1941 she did get her first lasting radar, and new light guns against aircraft.', draw:'reach',
       note:'Some books say her guns were raised in 1941. The man who inspected her in 1984 says they were not, and a Navy drawing of 1945 agrees with him.', src:['act', 'time', 'navweaps', 'y41']},
-    {k:'war', part:'1942', t:'Rebuild her, or fight on?', v:'y42', when:'She is shown as of 1927, the nearest version we have.',
+    {k:'war', part:'1942', t:'Rebuild her, or fight on?', v:'y42', when:'On the question card she is shown as of June 1941, the nearest version we have. Her first lasting radar and new light guns came that autumn.',
       ask:'Early 1942. The battleship Nevada was put out of action at Pearl Harbor and has been refloated. She will be rebuilt while she is repaired. Texas is undamaged, and is escorting ships in the Atlantic. What should she get?',
       opts:[['rebuild', 'A long rebuild like Nevada’s', 'Sixteen new 5-inch guns that can fire at ships and aircraft. But she is away for most of the year.'], ['short', 'Short visits to the yard', 'Light guns, a few at a time. She stays in the war, with her old reach.']],
       navy:'The Navy chose short visits. In spring 1942 she lost her last eight 5-inch guns in the hull and got her first 20 mm guns. That November she was off Morocco, and fired 273 of her big shells.',
@@ -175,7 +176,7 @@ window.__BSD_REFIT = api => {
 body.rfon{overflow:hidden}body.rfon :is(.bar,.tools,.drawer,.guns,.warns,.legend,#strip,.strip,.plan,.tabs,.tabbody,.lcard,#cwBox,#cwCard,#dTip){display:none!important}
 body.rfon .sea{position:fixed;inset:0;height:auto;z-index:6}
 #rf{position:fixed;inset:0;z-index:8;pointer-events:none;color:#f4f1e8;font-size:16px;line-height:24px}#rf>*{pointer-events:auto}#rf.plain{background:#141a20;pointer-events:auto}
-#rfTag{position:absolute;left:24px;top:24px;padding:4px 14px;border-radius:4px;background:#f0e8d2;color:#26241d;font:600 20px/28px var(--cond);pointer-events:none}#rfTag.wi{background:#f0a13a;color:#231500}
+#rfTag{position:absolute;left:24px;top:24px;padding:4px 14px;border-radius:4px;background:#f0e8d2;color:#26241d;font:600 20px/28px var(--cond);pointer-events:none}#rfTag.wi{background:#f0a13a;color:#231500}#rfTag:empty{padding:0}#rf #rfTag:empty+#rfBig{top:24px}
 #rfBig{position:absolute;left:24px;top:68px;max-width:calc(100% - 540px);padding:4px 14px;border-radius:4px;background:var(--glass);font:500 16px/24px var(--cond);pointer-events:none}#rfBig[hidden]{display:none}
 #rfCard{position:absolute;right:24px;top:24px;bottom:24px;width:460px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}#rfIn{pointer-events:auto;display:flex;flex-direction:column;min-height:0;border-radius:12px;background:rgba(17,20,23,.93)}
 #rf.plain #rfCard{left:50%;right:auto;width:min(620px,calc(100% - 48px));transform:translateX(-50%);justify-content:center}
@@ -191,7 +192,7 @@ body.rfon .sea{position:fixed;inset:0;height:auto;z-index:6}
 #rf .sea,#rf svg .sea{position:static;fill:#1f4f7c}#rf .hu{fill:#8f9aa0;stroke:#e8ecee;stroke-width:1.500}#rf .bl{fill:#5d6a72;stroke:#e8ecee;stroke-width:1.500}#rf .wa{fill:#8fc7f2}#rf .hit{fill:#f0a13a}#rf .c1{fill:rgba(240,232,210,.16);stroke:#f0e8d2;stroke-width:2}#rf .c2{fill:rgba(240,161,58,.12);stroke:#f0a13a;stroke-width:2;stroke-dasharray:7 5}#rf .sh{fill:#f4f1e8}#rf .gr{stroke:rgba(255,255,255,.2)}#rf .yd{fill:#c9c2ad}#rf .at{fill:#8fc7f2}#rf .gun{stroke:#e8ecee;stroke-width:6;stroke-linecap:round}
 #rf .hk{margin:0 0 10px;padding:12px;border-radius:8px;background:rgba(255,255,255,.08)}#rf .hk p{margin:0;font-size:14px;line-height:21px}#rf .hk .sr{margin-top:6px;color:#c9c4b5;line-height:26px}#rf .hk a{color:inherit;white-space:nowrap}body.touch #rf .hk .sr{line-height:34px}body.touch #rf .hk a{padding:7px 0}
 #rf footer{display:flex;flex-wrap:wrap;gap:8px;padding:10px 24px 18px}#rf footer i{flex:1}#rf footer .btn{white-space:nowrap}#rf footer .pri{padding:0 24px}
-@media(max-width:1023px){#rfTag{left:8px;top:8px;font-size:17px;line-height:24px}#rfBig{left:8px;top:46px;max-width:calc(100% - 16px);font-size:14px;line-height:20px}#rfCard{left:8px;right:8px;top:42%;bottom:max(8px,env(safe-area-inset-bottom,0px));width:auto}#rf header{padding-left:16px}#rfBody{padding:0 16px 4px}#rf footer{padding:8px 16px 12px}#rf p{font-size:16px;line-height:23px}#rf h2{font-size:24px;line-height:28px}}
+@media(max-width:1023px){#rfTag{left:8px;top:8px;font-size:17px;line-height:24px}#rf #rfTag:empty+#rfBig{top:8px}#rfBig{left:8px;top:46px;max-width:calc(100% - 16px);font-size:14px;line-height:20px}#rfCard{left:8px;right:8px;top:42%;bottom:max(8px,env(safe-area-inset-bottom,0px));width:auto}#rf header{padding-left:16px}#rfBody{padding:0 16px 4px}#rf footer{padding:8px 16px 12px}#rf p{font-size:16px;line-height:23px}#rf h2{font-size:24px;line-height:28px}}
 @media(max-width:1023px){#rf header em{display:none}}#rf header em{font-style:normal}body.pland #rf p{font-size:15px;line-height:21px;margin-bottom:8px}body.pland #rf h2{font-size:22px;line-height:26px;margin-bottom:4px}body.pland #rf .op{min-height:52px;padding:6px 12px}body.pland #rf .op b{font-size:18px;line-height:22px}body.pland #rf .op span{font-size:14px;line-height:18px}body.pland #rf footer{padding:6px 16px 8px}body.pland #rf header{padding-top:4px}
 @media(max-width:480px){body.dfull .guns #rfBtn:not([hidden]){position:absolute;left:0;bottom:calc(100% + 76px);border-radius:12px;background:var(--glass)}}
 body.pland #rfTag{left:max(8px,env(safe-area-inset-left,0px))}body.pland #rfBig{left:max(8px,env(safe-area-inset-left,0px));max-width:calc(100% - min(400px,52vw) - 32px)}body.pland #rf:not(.plain) #rfCard{left:auto;right:max(8px,env(safe-area-inset-right,0px));top:8px;bottom:8px;width:min(400px,52vw)}body.pland #rf.plain #rfCard{top:8px;bottom:8px}`;
@@ -202,7 +203,7 @@ body.pland #rfTag{left:max(8px,env(safe-area-inset-left,0px))}body.pland #rfBig{
 
   // ---------- the picture ----------
   function picture(v){
-    S.pic = v; S.t = 0; const want = v.s === 'mine' ? design(S.p) : T(v.id || 'texas').make(v.s), key = v.s === 'mine' ? 'mine' + JSON.stringify(S.p) : (v.id || '') + v.s;
+    S.pic = v; S.t = 0; const own = v.s === 'mine' || v.s === 'mine41', want = own ? design(S.p, v.s === 'mine' ? '1927' : '1941') : T(v.id || 'texas').make(v.s), key = own ? v.s + JSON.stringify(S.p) : (v.id || '') + v.s;
     if (raised(S.p) && !v.id) want.main.elev = 30; if ((v.elev || 0) > want.main.elev) want.main.elev = v.elev;
     if (ST.view.cut && !v.cut) cwOn(false);
     Object.assign(ST.view, {underway:!v.yard, yard:!!v.yard, light:v.light || 'noon', sea:v.top ? 2 : 1, bearing:v.bear || 0, elev:v.elev || 0});
@@ -237,7 +238,7 @@ body.pland #rfTag{left:max(8px,env(safe-area-inset-left,0px))}body.pland #rfBig{
   }
   function draw(focus){
     const L = cards(), i = at(S.id), c = L[i], a = c.ask || c.done, p = S.p, wi = differs(p), tag = $('#rfTag'); box.classList.toggle('plain', !!c.plain);
-    const t = c.plain || !wi ? 'History' : 'What if: not history'; if (tag.textContent !== t) tag.textContent = t; tag.classList.toggle('wi', wi && !c.plain);
+    const t = c.plain || !wi ? '' : 'What if: not history'; if (tag.textContent !== t) tag.textContent = t; tag.classList.toggle('wi', wi && !c.plain);
     const cap = a && a.viewNote || '', big = $('#rfBig'); big.hidden = !cap; big.textContent = cap;
     let h = '', note = c.note || '', src = c.src || [], est = c.est, foot = '';
     if (c.ask){ const known = a.k === 'guns40' && p.guns === '30'; h = `<p>${known ? a.again : a.ask}</p>`; const fg = a.draw === 'reach' && !known ? DRAW.reach() : '', small = dNarrow() || pLand(); if (!small) h += fg; if (known) foot = b_('known', 'See what happened', 'pri'); else h += a.opts.map(o => `<button class="op" data-o="${o[0]}" aria-pressed="${p[a.k] === o[0]}"><b>${o[1]}</b><span>${o[2]}</span></button>`).join(''); if (small) h += fg; }
