@@ -155,6 +155,38 @@
   "minutes": 10.5,
   "sunk": []
  },
+ "riverplate simple seed 11": {
+  "end": "53131426",
+  "minutes": 46.5,
+  "sunk": []
+ },
+ "riverplate simple seed 12": {
+  "end": "9c99544f",
+  "minutes": 42.3,
+  "sunk": [
+   "Admiral Graf Spee"
+  ]
+ },
+ "riverplate standard seed 11": {
+  "end": "88b6d992",
+  "minutes": 90,
+  "sunk": []
+ },
+ "riverplate standard seed 12": {
+  "end": "9716709d",
+  "minutes": 90,
+  "sunk": []
+ },
+ "riverplate full seed 11": {
+  "end": "54b7297b",
+  "minutes": 90,
+  "sunk": []
+ },
+ "riverplate full seed 12": {
+  "end": "5464f826",
+  "minutes": 90,
+  "sunk": []
+ },
  "texas:1914 v bayern:1916 v noon standard seed 21": {
   "end": "b77d1a50",
   "minutes": 120,
@@ -225,6 +257,36 @@
  "courbet:1913 v moltke:1916 v noon full seed 21": {
   "end": "f24d9d7f",
   "minutes": 120,
+  "sunk": []
+ },
+ "cherbourg simple seed 11": {
+  "end": "37d0d806",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg simple seed 12": {
+  "end": "564ba4d8",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg standard seed 11": {
+  "end": "b9d4b986",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg standard seed 12": {
+  "end": "16b47345",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg full seed 11": {
+  "end": "37c34912",
+  "minutes": 155,
+  "sunk": []
+ },
+ "cherbourg full seed 12": {
+  "end": "a7347526",
+  "minutes": 155,
   "sunk": []
  }
 }
