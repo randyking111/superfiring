@@ -1294,6 +1294,7 @@ const SU_PAT16 = [
   poly(2, [[0.6639, 4.81], [0.7761, 5.34], [0.7773, 2.85], [0.6314, 2.74]], 'p'),
   poly(1, [[0.7147, 6.05], [0.7832, 5.67], [0.7846, 2.86], [0.7327, 2.71], [0.7317, 4.72], [0.7153, 4.67]], 'p'),
   poly(2, [[0.8328, 5.83], [0.8568, 5.43], [0.8582, 2.73], [0.8365, 2.83]], 'p')];
+const GL_PAT22 = [poly(1, [[-0.01, -4], [-0.01, 2.84], [1.01, 2.84], [1.01, -4]])]; // Gleaves class, Measure 22
 // Benham class, Measure 2 as on USS Trippe, 23 May 1941 (NH 99649): dark gray to a level line, ocean gray up to the line of the main deck, light gray above
 const BN_MD = [[0., 3.383], [0.06369, 3.24], [0.16154, 2.966], [0.25938, 2.704], [0.35723, 2.496], [0.504, 2.304], [0.65077, 2.234], [0.79754, 2.28], [0.89539, 2.402], [0.94431, 2.509], [0.99323, 2.719], [1, 2.728]];
 const BN_PAT = [{c:1, p:[[-0.01, -4], ...BN_MD, [1.01, -4]]}, {c:0, p:[[-0.01, -4], [-0.01, 1.93], [1.01, 1.93], [1.01, -4]]}];
@@ -1589,6 +1590,7 @@ const CAMO = [
   // destroyers (SMALL_DEFS); per 'dd' is no period, so the paint catalog doesn't offer them
   {v:'dd_ms32d13', nation:'US', per:'dd', label:'Measure 32, Design 13D (destroyers)', yrs:'1944', year:1944, fam:'pat', ev:'photo', F0:3.23, c:[LG,OC,BK], sh:DD_PAT13, hz:DB, note:'Worn by USS Robinson, both sides from photographs of 8 April 1944. Upperworks simplified.'},
   {v:'su_ms31d16', nation:'US', per:'dd', label:'Measure 31, Design 16D (destroyers)', yrs:'1944', year:1944, fam:'pat', ev:'photo', F0:2.8, c:[HZ,OC,BK], sh:SU_PAT16, hz:DB, note:'Worn by USS Barton, both sides from photographs of 27 April 1944. Upperworks simplified.'},
+  {v:'gl_ms22', nation:'US', per:'dd', label:'Measure 22 (Gleaves class)', yrs:'1942–1945', year:1942, fam:'pat', ev:'photo', F0:2.96, c:[HZ,NV], sh:GL_PAT22, hz:DB, note:'Navy blue to a level line at the lowest point of the main deck, haze gray above, as USS Emmons and Corry were photographed. The Navy names it for USS Hobson on 18 April 1944.'},
   {v:'bn_ms2', nation:'US', per:'dd', label:'Measure 2 (Benham class)', yrs:'1941', year:1941, fam:'pat', ev:'photo', F0:2.304, c:['#4b5154',OC,LG], base:2, sh:BN_PAT, hz:'#4b5154', note:'As USS Trippe wore it off Boston on 23 May 1941. The Navy names the scheme in its caption; the shades are the catalog’s.'},
   {v:'dd_black', nation:'UK', per:'dd', label:'Black (destroyers)', yrs:'to 1916', year:1906, fam:'solid', ev:'rep', c:['#2f3335'], note:'Destroyers of the Grand Fleet up to summer 1916.'},
   {v:'dd_deblk', nation:'DE', per:'dd', label:'Black (torpedo boats)', yrs:'to 1916', year:1906, fam:'solid', ev:'photo', c:['#2c2f31'], note:'As V43 was photographed with her first guns.'},
@@ -3878,7 +3880,7 @@ const SMALL_DEFS = [
     armor:{scheme:'inc', belt:0, beltH:1, upper:0, deck:0, turret:3, barbette:0, ct:0},
     fc:{level:'fc3', rf:5}, radar:['sg','sc','mk4'], air:{plane:'none', count:0, cat:'none', catTurret:2},
     deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:2, gap:0.133, bridgeF:0.31, foreF:0.385, funnelF:0.4176, mainF:0.686, boats:2, lights:1},
-    look:{camo:'ms22', deck:'blue'}},
+    look:{camo:'gl_ms22', deck:'blue'}},
   snaps:[{s:'1944', label:'25 June 1944 · Cherbourg', patch:{}, hist:null, src:[], est:[]}]},
  {id:'akauk', name:'Auk class', cls:'Auk class', nation:'US',
   base:{
@@ -13465,6 +13467,7 @@ SHIP_MODELS.gspee = {'1939':{ownFd:true, ownDeck:true, ownBoom:true, access:GS_A
 // in the fixed parts; rafts, 20 mm guns, depth charges and ventilators are shared shapes drawn by instance. All names here start with dd.
 // f = fraction of the length from the bow at deck level, heights in meters above the designed waterline. Sources and estimates: claude/research-destroyers.md.
 // Section of a destroyer hull: half breadth at height y. dd: {dk: deck height, dw: deck half breadth, ww: waterline half breadth, kl: depth of the keel, fl: flare, n: fullness below water}
+// ny: least upward part of the normals (the Sumners' flare would cross the shader's limit for undersides, -0.4, with a hard edge)
 // or sec: function giving the half breadth, with rows: heights to draw at a station; plank: wooden deck (Graf Spee)
 function ddSecZ(f, y, st){ if (st.dd.sec) return st.dd.sec(f, y); const D = st.dd, dk = lerpTab(D.dk, f), wd = lerpTab(D.dw, f), wl = lerpTab(D.ww, f);
   if (y >= 0) return wl + (wd - wl) * Math.pow(clamp(y / dk, 0, 1), lerpTab(D.fl, f));
@@ -13478,7 +13481,7 @@ function ddHull(C){
   const rows = D.rows || (f => { const k = lerpTab(D.kl, f), dk = lerpTab(D.dk, f); return [...SH.map(t => -k * (1 - (t - 0.12) / 0.88 * 0.97 - 0)).map((y, i) => i === 4 ? 0 : y), ...UP.map(t => dk * t)]; });
   const P = (f, y, s) => [xOf(D.brk && Math.abs(f - D.brk) < 2e-5 ? D.brk : f, L) + ddEnds(f, y, st), y, ddSecZ(f, y, st) * s]; // both sides of the break at one place
   const nrm = (f, y, s) => { const e = 0.004, lo = D.brk && f > D.brk ? D.brk + 1e-4 : 0, hi = D.brk && f <= D.brk ? D.brk : 1, a = P(Math.max(lo, f - e), y, 1), b = P(Math.min(hi, f + e), y, 1), dk = lerpTab(D.dk, f), k = lerpTab(D.kl, f), c = P(f, Math.max(-k * 0.98, y - 0.12), 1), q = P(f, Math.min(dk, y + 0.12), 1);
-    const u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [q[0] - c[0], q[1] - c[1], q[2] - c[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n); if (l < 1e-9) return [0, 0, s]; if (n[2] < 0) n = n.map(x => -x); return [n[0] / l, n[1] / l, n[2] / l * s]; };
+    const u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [q[0] - c[0], q[1] - c[1], q[2] - c[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n); if (l < 1e-9) return [0, 0, s]; if (n[2] < 0) n = n.map(x => -x); if (D.ny && n[1] / l < D.ny){ const e = D.ny * l, k = Math.sqrt((l * l - e * e) / (n[0] * n[0] + n[2] * n[2])); n = [n[0] * k, e, n[2] * k]; } return [n[0] / l, n[1] / l, n[2] / l * s]; };
   const R = F.map(rows), M = R[0].length;
   for (let i = 0; i < NF - 1; i++){ const a = F[i], b = F[i + 1]; if (b - a < 6e-4) continue;
     for (const s of [1, -1]) for (let j = 0; j < M - 1; j++){ const p = P(a, R[i][j], s), q = P(b, R[i + 1][j], s), r = P(b, R[i + 1][j + 1], s), v = P(a, R[i][j + 1], s), n0 = nrm(a, R[i][j], s), n1 = nrm(b, R[i + 1][j], s), n2 = nrm(b, R[i + 1][j + 1], s), n3 = nrm(a, R[i][j + 1], s); g.triS(p, q, r, n0, n1, n2, 'hull'); g.triS(p, r, v, n0, n2, n3, 'hull'); }
@@ -13631,7 +13634,7 @@ const SU_DW = [[0, 0.06], [0.004, 0.28], [0.0137, 0.78], [0.0319, 1.5], [0.0738,
 // near the stern the plating turns in with the edge of the deck
 const suSec = (f, y) => { const z = suOffset(SU_OFF, SU_H, SU_HULL, 114.76, f, y), k = f > 0.955 ? lerpTab(SU_DW, f) / lerpTab([[0.955, 4.45], [1, 4.2]], f) : 1; return Math.max(0.04, Math.min(z * Math.min(1, k), lerpTab(SU_DW, f) + 0.12)); };
 const SU_HULL = {plan:SU_DW.map(([f, w]) => [f, Math.min(1, w / 6.22)]), bow:'set', rk0:-1.57, rk:0.27, uk:0.2, sr:0.2, stern:'cruiser', flare:0.4, bulb:false, noBelt:true, whole:true, anch:0, pipe:0, jack:2.5, jackOff:0.9, dk:SU_DK,
-  dd:{dk:SU_DK, dw:SU_DW, ww:SU_DW, flag:1.5, edge:0.06, sec:suSec,
+  dd:{dk:SU_DK, dw:SU_DW, ww:SU_DW, ny:-0.38, flag:1.5, edge:0.06, sec:suSec,
     kl:[[0, 2.6], [0.006, 3.5], [0.016, 3.98], [0.03, 4.07], [0.66, 4.07], [0.75, 3.45], [0.85, 2.54], [0.92, 1.72], [0.971, 0.98], [1, 0.72]],
     stem:[[-4.07, -4.0], [-3.6, -2.9], [-2.5, -2.2], [0, -1.57], [2, -1.07], [4, -0.5], [5.84, 0]], tail:[[-0.8, 0.95], [0, 0.68], [2.86, 0]],
     sta:[0, 0.004, 0.0085, 0.0137, 0.021, 0.0319, 0.05, 0.0738, 0.1, 0.13, 0.1621, 0.2, 0.2458, 0.3015, 0.348, 0.41, 0.4735, 0.5525, 0.61, 0.6548, 0.71, 0.7663, 0.81, 0.85, 0.89, 0.92, 0.945, 0.961, 0.974, 0.984, 0.991, 0.9965, 1]}};
