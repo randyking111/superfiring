@@ -3868,6 +3868,32 @@ const SMALL_DEFS = [
     deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:1, bridgeF:0.33, foreF:0.3785, funnelF:0.4453, mainF:0.6515, boats:4, lights:1},
     look:{camo:'jp_kure', deck:'steel'}},
   snaps:[{s:'1945', label:'7 April 1945 · with Yamato', patch:{}, hist:null, src:[], est:[]}]},
+ {id:'azsuzutsuki', name:'Suzutsuki', cls:'Akizuki class', nation:'JP',
+  base:{
+    meta:{name:'Suzutsuki', cls:'Akizuki class'},
+    nation:'JP', foreign:false, year:1945, buildYear:1942, treaty:'none',
+    hull:{L:134.2, B:11.6, T:4.15, F:3.2, cb:0.52, sheer:4.4, bulge:0},
+    mach:{boiler:'oil_hp', engine:'turb_g', shp:52000, shafts:2, fuel:1097},
+    main:{gun:'az_jp10', n:2, elev:90, rounds:150, turrets:[tur(0.1756,0,1),tur(0.2315,1,1),tur(0.7336,1,-1),tur(0.8004,0,-1)]},
+    sec:{type:'none', count:0}, aa:{}, torp:0,
+    armor:{scheme:'inc', belt:0, beltH:1, upper:0, deck:0, turret:3, barbette:0, ct:0},
+    fc:{level:'fc2', rf:3}, radar:[], air:{plane:'none', count:0, cat:'none', catTurret:2},
+    deck:{fore:'pole', main:'pole', bridge:'b1940', funnels:1, bridgeF:0.33, foreF:0.3785, funnelF:0.4453, mainF:0.6515, boats:4, lights:1},
+    look:{camo:'jp_kure', deck:'steel'}},
+  snaps:[{s:'1945', label:'7 April 1945 · with Yamato', patch:{}, hist:null, src:[], est:[]}]},
+ {id:'hthatsushimo', name:'Hatsushimo', cls:'Hatsuharu class', nation:'JP',
+  base:{
+    meta:{name:'Hatsushimo', cls:'Hatsuharu class'},
+    nation:'JP', foreign:false, year:1945, buildYear:1934, treaty:'none',
+    hull:{L:109.5, B:10, T:3.35, F:2.65, cb:0.5, sheer:3.3, bulge:0},
+    mach:{boiler:'oil_hp', engine:'turb_g', shp:42000, shafts:2, fuel:500},
+    main:{gun:'kr_jp127', n:2, elev:55, rounds:150, turrets:[tur(0.138,0,1),tur(0.8296,0,-1)]},
+    sec:{type:'none', count:0}, aa:{}, torp:0,
+    armor:{scheme:'inc', belt:0, beltH:1, upper:0, deck:0, turret:3, barbette:0, ct:0},
+    fc:{level:'fc2', rf:3}, radar:[], air:{plane:'none', count:0, cat:'none', catTurret:2},
+    deck:{fore:'pole', main:'pole', bridge:'b1927', funnels:2, gap:15.5, bridgeF:0.26, foreF:0.33, funnelF:0.4577, mainF:0.7145, boats:4, lights:1},
+    look:{camo:'jp_kure', deck:'steel'}},
+  snaps:[{s:'1945', label:'7 April 1945 · with Yamato', patch:{}, hist:null, src:[], est:[]}]},
  {id:'ddm', name:'Admiralty M class', cls:'Admiralty M class', nation:'UK',
   base:{
     meta:{name:'Admiralty M class', cls:'Admiralty M class'},
@@ -4538,7 +4564,7 @@ const QUALITY = {
 // Starting wear for each dated version, judged by eye from the photos (rust streaks, waterline, paint); estimates. The slider overrides it.
 const WEAR = {konig1918:0.45, vondertann1918:0.45, moltke1918:0.45, newyork1918:0.45, newyork1939:0.12, newyork1945:0.6, newyork1946:0.6, gspee1939:0.45, scheer1936:0.06, scheer1941:0.4, deutschland1934:0.04, deutschland1942:0.35, dreadnought1906:0.06, dreadnought1916:0.1, ddfletcher1944:0.4, akauk1944:0.35, ddm1916:0.25, ddv251916:0.25, richelieu1940:0.3, richelieu1943:0.1, jeanbart1942:0.35, jeanbart1955:0.06, fuso1915:0.12, fuso1935:0.2, fuso1944:0.52, newjersey1943:0.06, newjersey1944:0.5, newjersey1945:0.08, newjersey1968:0.3, newjersey1983:0.04, nagato1920:0.08, nagato1936:0.12, nagato1944:0.42, texas1914:0.15, texas1918:0.4, texas1927:0.18, texas1941:0.3, texas1944:0.42, texas1944d:0.22, texas1945:0.58, warspite1915:0.38, barham1916:0.26, valiant1916:0.3, malaya1916:0.22, warspite1937:0.12, kongo1913:0.15, kongo1937:0.2, kongo1944:0.52, kirishima1942:0.42, cavour1915:0.25, cavour1937:0.15, littorio1940:0.12, littorio1943:0.3, bayern1916:0.25, courbet1913:0.22, courbet1931:0.32, hood1920:0.14, hood1941:0.42, bismarck1941b:0.15, bismarck1941:0.28, dunkerque1937:0.05, dunkerque1940:0.25, kgv1940:0.14, kgv1945:0.5, pow1941:0.2, scharnhorst1939:0.12, scharnhorst1943:0.5, vanguard1946:0.1, southdakota1942:0.42, northcarolina1941:0.12, northcarolina1945:0.35, washington1942:0.3, yamato1941:0.12, yamato1945:0.2, ironduke1914:0.1, ironduke1918:0.3, tiger1916:0.25, moltke1916:0.3, indefatigable1916:0.3, newzealand1916:0.22, pennsylvania1944:0.45, yamashiro1944:0.45, tennessee1944:0.35, california1944:0.35, westvirginia1944:0.3, maryland1944:0.3, colorado1923:0.06, colorado1944:0.35, mississippi1944:0.4, mississippi1955:0.1, vondertann1916:0.32, seydlitz1916:0.3, seydlitz1918:0.42, derfflinger1916:0.28, derfflinger1918:0.4, hindenburg1918:0.5, konig1914:0.08, konig1916:0.24, lutzow1916:0.22, lion1916:0.3, princessroyal1916:0.34, queenmary1916:0.26};
 Object.assign(WEAR, {bnbenham1941:0.12});
-Object.assign(WEAR, {yhyahagi1945:0.5, krkagero1945:0.5, azakizuki1945:0.45});
+Object.assign(WEAR, {yhyahagi1945:0.5, krkagero1945:0.5, azakizuki1945:0.45, azsuzutsuki1945:0.45, hthatsushimo1945:0.55});
 Object.assign(WEAR, {massachusetts1942:0.22});
 Object.assign(WEAR, {montana1941d:0.03, montana1945:0.05});
 Object.assign(WEAR, {amagi1923:0.06});
@@ -16971,6 +16997,54 @@ function krBuild(K, C, d){
 SHIP_MODELS.krkagero = {'1945':{ownFd:true, ownDeck:true, ownBoom:true, trueBox:true, hull:KR_HULL, tur:{id:'kr_jp127'}, tb:[5.1, 3.3], bags:false, lanes:[0.2, 0.9], zone:[0.23, 0.78, 2.9, 5.4], gaff:[0.6787, 11.4, 1.2, 13.2], build:krBuild,
   ddFit:{scut:[[0.13, 0.28, 0.0145, 0.75], [0.13, 0.28, 0.0145, 3.05], [0.8, 0.96, 0.0145, 0.8]], rail:[[0.012, 0.285], [0.33, 0.477], [0.515, 0.985]], bol:[0.07, 0.175, 0.27, 0.45, 0.715, 0.82, 0.93], lamp:[[20.9, 0.3265], [14.5, 0.6787]], side:[0.289, 9.6, 3.6],
     rig:[[[0.3263, 20.3, 1.2], [0.6787, 13.4, 1.4], 1], [[0.3263, 20.9, 0], [0.004, null, 0.05]], [[0.6787, 14.3, 0], [0.99, null, 0]], [[0.3263, 17.4, 2.3], [0.292, 9.2, 3.2], 1], [[0.3263, 17.4, 1.6], [0.334, null, 4.6], 1], [[0.6787, 12.4, 0], [0.7, null, 4.7], 1]]}}};
+// ---- Hatsuharu class as Hatsushimo was on 7 April 1945: single gun gone since autumn 1943, triple 25 mm in its place, two triple tube mounts, Type 22 on the foremast, Type 13 on the mainmast ----
+const HT_DKT = [[0, 6.0], [0.03, 5.62], [0.06, 5.32], [0.1, 5.02], [0.15, 4.82], [0.22, 4.72], [0.3445, 4.7], [0.34451, 2.65], [0.5, 2.6], [0.8, 2.6], [1, 2.7]], HT_BRK = 0.3445;
+const HT_HULL = yhHull({dk:HT_DKT, flag:1.4, edge:0.05, brk:HT_BRK, wing:3.4, sta:[0, 0.006, 0.015, 0.03, 0.05, 0.075, 0.1, 0.13, 0.165, 0.2, 0.24, 0.29, HT_BRK, HT_BRK + 1e-5, 0.4, 0.46, 0.53, 0.6, 0.66, 0.72, 0.775, 0.825, 0.87, 0.905, 0.935, 0.957, 0.973, 0.984, 0.992, 0.997, 1],
+  dw:[[0, 0.06], [0.0175, 0.75], [0.035, 1.6], [0.07, 2.6], [0.138, 3.95], [0.2, 4.65], [0.27, 4.95], [0.3445, 5.0], [0.34451, 5.0], [0.5, 5.0], [0.62, 4.85], [0.723, 4.5], [0.8, 4.05], [0.861, 3.6], [0.92, 3.1], [0.945, 2.8], [0.965, 2.4], [0.98, 1.85], [0.99, 1.3], [0.997, 0.75], [1, 0.4]],
+  ww:[[0, 0.05], [0.025, 0.22], [0.05, 0.55], [0.1, 1.35], [0.15, 2.2], [0.2, 3.0], [0.27, 3.95], [0.35, 4.65], [0.45, 4.98], [0.6, 5.0], [0.72, 4.75], [0.82, 4.05], [0.9, 3.2], [0.95, 2.45], [0.98, 1.6], [0.995, 0.8], [1, 0.35]],
+  kl:[[0, 2.4], [0.012, 3.05], [0.03, 3.35], [0.82, 3.35], [0.87, 2.0], [0.92, 1.1], [0.97, 0.5], [1, 0.32]], fl:[[0, 1.3], [0.12, 1.75], [0.24, 1.6], [0.42, 1.1], [0.6, 1], [1, 1]], n:[[0, 1.05], [0.15, 1.25], [0.3, 1.8], [0.45, 2.5], [0.65, 2.4], [0.8, 1.7], [1, 1.6]],
+  stem:[[-3.35, -4.1], [-2.2, -3.1], [-1.1, -2.4], [0, -2.05], [2.3, -1.5], [4.1, -0.85], [5.2, -0.4], [6.0, 0]], tail:[[-0.4, 0.5], [0, -0.2], [2.7, 0]]}, 5.0); ddMatch(HT_HULL.dd);
+// triple tubes in their shield
+function htTubes(g){ const T = 'super', y = 1.0, S = [], two = P => S.push(P, mirrorZ(P)), m = p => [p[0], p[1], -p[2]], A = [1.7, 0.45, 1.42], B = [1.7, 1.75, 1.38], C = [1.45, 2.15, 1.1], D = [-1.6, 0.45, 1.42], E = [-1.6, 1.75, 1.38], F = [-1.35, 2.15, 1.1], G = [-2.3, 0.6, 1.2], H = [-2.3, 1.5, 1.2]; g.cyl(0, 0, 0, 1.35, 1.3, 0.45, 18, T, {top:false}); two([A, B, E, D]); two([B, C, F, E]); two([D, E, H, G]); S.push([A, B, m(B), m(A)], [B, C, m(C), m(B)], [C, F, m(F), m(C)], [F, E, m(E), m(F)], [E, H, m(H), m(E)], [H, G, m(G), m(H)], [A, D, m(D), m(A)], [D, G, m(G), m(D)]); facets(g, S, T, [-0.2, 1.2, 0]);
+  for (let k = 0; k < 3; k++){ const z = (k - 1) * 0.76; g.tube([1.6, y, z], [4.4, y, z], 0.35, 0.35, 9, 'metalgun', false); g.tube([4.4, y, z], [4.42, y, z], 0.34, 0.27, 9, COL.bore); g.tube([-3.9, y, z], [-2.2, y, z], 0.3, 0.35, 8, 'metalgun'); } for (const x of [2.4, 3.8]) g.box(x, y - 0.42, 0, 0.1, 0.8, 2.3, T); for (const s of [1, -1]) g.box(0.1, 0.6, s * 1.41, 0.7, 1.1, 0.05, T); }
+function htBuild(K, C, d){
+  const {g, gd, I, L, out} = C, T = 'super', X = K.X, Q = yhKit(K, C, HT_DKT), {two, dk, dkx, DC, P, at, plate, house, scr, rail, door, box, s25, t25, disc, capstan, mush, lock} = Q, FD = 4.72, md = q => lerpTab(HT_DKT, Math.max(HT_BRK + 1e-5, 0.5 - q / L)), AH = 4.9;
+  krFore(K, C, Q, 0.036, 0.34, 4.45, 0.085); mush([[0.07, 0.5], [0.19, 1.5]]); lock([[0.183, 2.9]]); box(0.195, FD, 0, 1.1, 0.8, 1.0);
+  // ---- bridge as cut down in 1935-37: tower with flat front corners, wide compass bridge with its bulwark, director drum and rangefinder ----
+  const br = (w, a, b, c = 0.55) => [[a, 0.05], [a + 0.0001, w * c], [a + (1 - c) * w / L * 0.8, w], [b - 0.004, w], [b, w * 0.8], [b + 0.0001, 0.05]], lo = br(1.95, 0.236, 0.303), up = br(3.05, 0.2305, 0.2965, 0.5);
+  K.loft(P(lo), FD - 0.05, 9.2, T, {top:null}); K.ports(P(lo).slice(0, 4), 8.2, 1.5); K.ports(P(lo).slice(1, 4), 6.3, 2.3); door(0.275, 1.97, FD);
+  K.loft(P(up.map(([f, z]) => [f, z * 0.88])), 9.05, 9.3, T, {bottom:true, top:null}); K.loft(P(up), 9.3, 10.5, T, {bottom:true, top:null}); K.panes(P(up.map(([f, z], i) => [f - (i < 3 ? 0.0001 : 0), z + 0.02])).slice(0, 4), 10.78, 0.55, 0.74, {fill:0.84}); K.loft(P(up.map(([f, z]) => [f + 0.0002, z * 0.985])), 10.45, 11.15, T, {top:DC}); scr(up, 11.05, 11.4, false); two(s => { for (const f of [0.241, 0.2525]) g.cyl(X(f), 11.15, s * 2.1, 0.18, 0.15, 1.1, 8, COL.metal); });
+  g.cyl(X(0.2475), 11.1, 0, 0.75, 0.7, 1.35, 12, T); g.tube([X(0.2475), 12.15, -0.95], [X(0.2475), 12.15, 0.95], 0.13, 0.13, 8, COL.metal); g.cyl(X(0.2785), 11.1, 0, 1.15, 1.15, 1.2, 16, T); at(0.2785, 12.2, 0, 0, q => yh94(q, 1.0, 1.55)); g.cyl(X(0.2925), 11.1, 0, 0.45, 0.45, 1.8, 10, T); g.cyl(X(0.2925), 12.85, 0, 0.8, 0.75, 0.75, 14, T, {bottom:true});
+  two(s => { g.box(X(0.289), 9.35, s * 2.7, 1.5, 0.12, 1.5, T); I.add('searchlight', I4.place(X(0.292), 9.95, s * 2.95, -s * Math.PI / 2, 0.5, 0.5, 0.5)); }); C.bridgeEye = [X(0.2295), 10.8, 0]; C.wingY = 9.3; C.wingX = X(0.285); C.wing = 6.4; C.bTop = 9.3; C.foreTop = null;
+  { const x = X(0.2185); g.cyl(x, FD - 0.05, 0, 0.85, 0.85, 2.0, 14, T); g.box((x + X(0.2365)) / 2, 6.5, 0, 1.7, 0.14, 2.0, T); disc(0.2185, 0, 6.7, 1.65); yhTub(g, x, 0, 1.65, 6.6, 7.65, -2.6, 2.6, 12); at(0.2185, 6.7, 0, 0, q => fu25(q, 2)); }
+  krCutter(K, C, 0.3085, 4.0, 6.0, 7.0, FD);
+  // ---- radio platform and tripod foremast: horns on a platform in front of it ----
+  house([[0.303, 0.05], [0.3031, 1.5], [0.335, 1.5], [0.3351, 0.05]], FD - 0.05, 6.95); g.box(X(0.3185), 9.3, 0, 4.4, 1.05, 3.3, T, {top:DC}); two(s => { for (const f of [0.306, 0.334]) g.tube([X(f), 6.9, s * 1.35], [X(f), 9.35, s * 1.35], 0.08, 0.08, 6, T, false); });
+  { const xb = X(0.3432), xt = X(0.3292), y1 = 19.6, m = y => xb + (xt - xb) * (y - 4.7) / 15.6; g.tube([xb, 4.7, 0], [m(y1), y1, 0], 0.17, 0.12, 8, 'mast', false); two(s => { g.tube([X(0.3165), 10.3, s * 1.0], [m(y1) + 0.12, y1 - 0.4, s * 0.1], 0.12, 0.08, 7, 'mast', false); g.tube([m(13.4), 13.4, 0], [X(0.3165) - 0.34, 13.4, s * 0.72], 0.05, 0.05, 5, 'mast', false); }); g.tube([m(y1), y1, 0], [xt - 0.05, 23.0, 0], 0.1, 0.045, 6, 'mast', false);
+    g.box(m(14.6) + 1.05, 14.55, 0, 2.5, 0.12, 1.5, 'mast'); two(s => g.tube([m(13.4), 13.4, s * 0.1], [m(14.6) + 1.9, 14.5, s * 0.5], 0.05, 0.05, 5, 'mast', false)); g.with(M4.T(m(14.6) + 1.5, 15.05, 0), () => yh22(g)); for (const [y, w, r] of [[18.7, 2.4, 0.07], [21.5, 1.25, 0.045]]) g.tube([m(y), y, -w], [m(y), y, w], r, r, 6, 'mast'); two(s => g.tube([m(17.7), 17.7, 0], [m(18.7), 18.7, s * 1.6], 0.035, 0.035, 4, 'mast', false)); g.box(m(20.6) + 0.2, 20.2, 0, 0.35, 0.55, 0.35, COL.metal); }
+  // ---- funnels, casings, tubes between them ----
+  house([[0.3446, 0.05], [0.3447, 1.6], [0.356, 2.1], [0.408, 2.1], [0.414, 1.3], [0.4141, 0.05]], x => md(x) - 0.1, 5.15); door(0.362, 2.12, 2.65); K.loft(P([[0.36, 0.05], [0.3601, 0.9], [0.366, 1.6], [0.374, 1.8], [0.397, 1.8], [0.405, 1.5], [0.4105, 0.8], [0.4106, 0.05]]), 5.1, 5.85, T, {top:DC});
+  ddStack(C, 0.3862, 5.8, 10.0, 1.92, 1.3, 0.17, {seg:26, cap:[12.1, 11.0], arch:1, rim:0.16, hoops:[7.4, 9.0], pipes:[[180, 10.3, 0.13], [10, 12.0, 0.12]]}); yhCap(C, 0.3862, 5.8, 1.92, 1.3, 0.17, 12.1, 11.0, 1.35, 1, 26); two(s => { ddCowl(g, X(0.353), 5.15, s * 1.35, 1.25, 0.3, 0); g.tube([X(0.3735), 10.4, s * 0.2], [X(0.326), 9.6, s * 0.2], 0.05, 0.05, 4, T, false); });
+  krCutter(K, C, 0.386, 4.05, 4.75, 7.5, 2.65);
+  house([[0.4141, 0.05], [0.4142, 1.4], [0.4995, 1.4], [0.4996, 0.05]], x => md(x) - 0.1, 3.85); at(0.4655, 3.85, 0, 0, htTubes); two(s => g.box(X(0.448), 2.6, s * 3.35, 7.4, 1.05, 1.3, T));
+  house([[0.5, 0.05], [0.5001, 1.75], [0.5675, 1.75], [0.5676, 0.05]], x => md(x) - 0.1, 5.3); door(0.55, 1.77, 2.6); ddStack(C, 0.5292, 5.25, 9.3, 1.4, 0.95, 0.12, {seg:22, cap:[11.0, 10.45], arch:1, rim:0.15, hoops:[7.2, 8.6], pipes:[[180, 9.6, 0.11]]}); yhCap(C, 0.5292, 5.25, 1.4, 0.95, 0.12, 11.0, 10.45, 1.1, 1, 22);
+  // ---- triples in tubs to either side ahead of the second funnel, searchlight tower behind it ----
+  disc(0.5045, 3.1, 6.15, 1.7); g.box(X(0.5045), 6.01, 0, 2.0, 0.14, 4.6, T); two(s => { g.cyl(X(0.5045), 2.6, s * 3.1, 0.55, 0.55, 3.45, 10, T); g.box(X(0.518), 5.3, s * 1.2, 1.2, 0.6, 0.6, T); }); t25(0.5045, 3.1, 6.15, null, 1.7);
+  { const f = 0.563, x = X(f); g.cyl(x, 5.25, 0, 0.8, 0.8, 1.35, 14, T); disc(f, 0, 6.75, 1.4); yhTub(g, x, 0, 1.4, 6.65, 7.6, 0.5, 2 * Math.PI - 0.5, 12); K.light(f, 0, 6.8, Math.PI, 0.85); }
+  at(0.6125, 2.6, 0, 0, htTubes); two(s => { g.box(X(0.594), 2.6, s * 3.2, 7.4, 1.05, 1.3, T); });
+  // ---- after deckhouse with its control stand, mainmast with the Type 13 ladder, triple where the single gun stood ----
+  house([[0.6545, 0.05], [0.6546, 1.3], [0.662, 2.3], [0.7265, 2.3], [0.7266, 0.05]], x => md(x) - 0.1, AH); K.ports(P([[0.666, 2.32], [0.7235, 2.32]]), 4.05, 1.9); door(0.692, 2.32, 2.6); rail([[0.662, 2.2], [0.7255, 2.2], [0.7255, 0]], AH);
+  g.cyl(X(0.6635), 4.85, 0, 0.7, 0.7, 1.1, 14, T); disc(0.6635, 0, 6.05, 1.1); yhTub(g, X(0.6635), 0, 1.1, 5.95, 6.85, -2.4, 2.4, 10); g.cyl(X(0.6635), 6.05, 0, 0.25, 0.2, 1.1, 8, COL.metal); g.box(X(0.6635), 7.1, 0, 0.5, 0.35, 1.2, COL.dark);
+  { const xb = X(0.7145), xt = X(0.7155), y1 = 12.9; g.tube([xb, AH, 0], [xt, y1, 0], 0.13, 0.09, 8, 'mast', false); two(s => { g.tube([X(0.6975), AH, s * 1.05], [xt + 0.04, y1 - 0.5, 0], 0.1, 0.07, 6, 'mast', false); g.tube([xb, 8.4, 0], [X(0.7055), 8.4, s * 0.58], 0.045, 0.045, 5, 'mast', false); }); g.tube([xt, y1, 0], [xt - 0.1, 15.3, 0], 0.07, 0.04, 6, 'mast', false); g.tube([xt, 13.5, -1.6], [xt, 13.5, 1.6], 0.045, 0.045, 5, 'mast'); g.with(M4.T(xt - 0.75, 8.7, 0), () => yh13(g, 3.7)); for (const y of [9.1, 12.0]) g.tube([xt, y, 0], [xt - 0.75, y, 0], 0.05, 0.05, 4, 'mast', false); C.xm = xt; C.mainTop = null; }
+  g.cyl(X(0.7685), 2.55, 0, 1.5, 1.4, 1.55, 18, T); disc(0.7685, 0, 4.15, 2.1); yhTub(g, X(0.7685), 0, 2.1, 4.05, 5.1, 0, 2 * Math.PI, 16); at(0.7685, 4.15, 0, Math.PI, q => fu25(q, 3)); two(s => { g.box(X(0.744), 2.6, s * 1.4, 1.5, 0.85, 0.8, T); });
+  // ---- stern: throwers, racks, reels; single guns ----
+  yhCharges(K, C, dkx, X(0.962), X(0.9965), 1.05, 6, [[X(0.885), 2.7], [X(0.908), 2.5]]); mush([[0.872, 1.0], [0.93, 0]]); lock([[0.866, 2.4]]); capstan(0.945, 0, 0.32); box(0.898, 2.62, 0, 1.9, 0.8, 1.2); two(s => { g.box(X(0.926), 2.62, s * 2.3, 1.1, 0.65, 0.7, T); g.tube([X(0.862), 3.15, s * 3.15], [X(0.84), 3.15, s * 3.3], 0.28, 0.15, 8, T); });
+  s25([[0.2165, 2.75], [0.12, 1.5], [0.341, 4.1], [0.428, 4.1], [0.545, 4.2], [0.65, 4.2], [0.74, 3.8], [0.852, 3.1], [0.919, 1.2]]); s25([[0.695, 0, AH, 0]]); // nineteen places drawn: fifteen 25 mm and four 13 mm [sourced numbers], places estimated but for the pair beside the forward tub
+  txStair(C, [X(0.355), 2.65, 2.9], [X(0.3435), FD, 2.9], 0.6); txStair(C, [X(0.7345), 2.6, 0.9], [X(0.7275), AH, 0.9], 0.55);
+}
+SHIP_MODELS.hthatsushimo = {'1945':{ownFd:true, ownDeck:true, ownBoom:true, trueBox:true, hull:HT_HULL, tur:{id:'kr_jp127'}, tb:[5.12, 3.0], bags:false, lanes:[0.2, 0.9], zone:[0.22, 0.79, 2.6, 4.9], gaff:[0.7155, 11.6, 1.2, 13.4], build:htBuild,
+  ddFit:{scut:[[0.14, 0.33, 0.0155, 0.75], [0.14, 0.33, 0.0155, 2.85], [0.74, 0.95, 0.0155, 0.75]], rail:[[0.012, 0.34], [0.35, 0.985]], bol:[0.07, 0.17, 0.27, 0.45, 0.67, 0.81, 0.93], lamp:[[22.6, 0.3292], [15.1, 0.7155]], side:[0.285, 9.9, 3.0],
+    rig:[[[0.3297, 21.5, 1.15], [0.7155, 13.5, 1.5], 1], [[0.3297, 22.6, 0], [0.004, null, 0.05]], [[0.7155, 15, 0], [0.99, null, 0]], [[0.3307, 18.7, 2.2], [0.295, 9.4, 2.9], 1], [[0.3307, 18.7, 1.6], [0.341, null, 4.3], 1], [[0.7155, 12.8, 0], [0.74, null, 4.0], 1]]}}};
 // ---- Akizuki class as Fuyuzuki was: round bridge, straight bow since December 1944, seven triple 25 mm, Type 22 and two Type 13 ----
 const AZ_DKT = [[0, 7.6], [0.03, 6.95], [0.07, 6.2], [0.12, 5.75], [0.18, 5.55], [0.25, 5.5], [0.36, 5.5], [0.36001, 3.2], [0.6, 3.15], [1, 3.1]], AZ_BRK = 0.36;
 const AZ_HULL = yhHull({dk:AZ_DKT, flag:1.6, edge:0.05, brk:AZ_BRK, wing:2.6, sta:[0, 0.006, 0.015, 0.03, 0.05, 0.075, 0.1, 0.13, 0.165, 0.2, 0.25, 0.305, AZ_BRK, AZ_BRK + 1e-5, 0.41, 0.47, 0.54, 0.61, 0.67, 0.73, 0.78, 0.83, 0.875, 0.91, 0.938, 0.958, 0.973, 0.984, 0.992, 0.997, 1],
@@ -16978,15 +17052,20 @@ const AZ_HULL = yhHull({dk:AZ_DKT, flag:1.6, edge:0.05, brk:AZ_BRK, wing:2.6, st
   ww:[[0, 0.05], [0.025, 0.3], [0.05, 0.72], [0.1, 1.7], [0.15, 2.7], [0.2, 3.6], [0.27, 4.65], [0.35, 5.35], [0.45, 5.75], [0.6, 5.8], [0.72, 5.5], [0.82, 4.8], [0.9, 3.85], [0.95, 3.0], [0.98, 2.1], [0.995, 1.1], [1, 0.6]],
   kl:[[0, 2.6], [0.012, 3.6], [0.03, 4.15], [0.8, 4.15], [0.87, 2.5], [0.92, 1.35], [0.97, 0.6], [1, 0.4]], fl:[[0, 1.2], [0.12, 1.5], [0.24, 1.4], [0.42, 1.1], [0.6, 1], [1, 1]], n:[[0, 1.05], [0.15, 1.25], [0.3, 1.8], [0.45, 2.6], [0.65, 2.5], [0.8, 1.7], [1, 1.6]],
   stem:[[-4.15, -4.6], [-3, -3.3], [-1.5, -2.6], [0, -2.2], [7.6, 0]], tail:[[-0.5, 0.6], [0, 0], [3.1, 0]]}, 5.8); ddMatch(AZ_HULL.dd);
-function azBuild(K, C, d){
+function azBuild(K, C, d, square = false){
   const {g, gd, I, L, out} = C, T = 'super', X = K.X, Q = yhKit(K, C, AZ_DKT), {two, dk, dkx, DC, P, at, plate, house, scr, rail, door, box, s25, t25, disc, capstan, mush, lock} = Q, FD = 5.5, md = q => lerpTab(AZ_DKT, Math.max(AZ_BRK + 1e-5, 0.5 - q / L)), AH = 5.7;
   krFore(K, C, Q, 0.035, 0.32, 5.5, 0.088); ddWall(g, [[X(0.122), 0], [X(0.133), 2.2], [X(0.139), 3.5]], dkx(X(0.13)) - 0.05, 6.65); ddWall(g, [[X(0.122), 0], [X(0.133), -2.2], [X(0.139), -3.5]], dkx(X(0.13)) - 0.05, 6.65); mush([[0.07, 0.5], [0.108, 1.0]]); box(0.112, dk(0.112), 0, 1.3, 0.8, 1.1);
   g.cyl(X(0.2315), dk(0.23) - 0.1, 0, 2.45, 2.35, 2.1, 24, T); house([[0.236, 0.05], [0.2361, 2.3], [0.262, 2.6], [0.302, 2.6], [0.3021, 0.05]], FD - 0.05, 7.1); door(0.27, 2.62, FD); two(s => { for (const f of [0.262, 0.29]) lock([[f, 1.4, 7.1]]); });
   // ---- bridge ----
+  if (square){ // Suzutsuki after her repair of 1944: one flat-sided block with cut corners and a taller block behind it (US Naval Technical Mission to Japan, plate XII, and a photograph of November 1945)
+    const sq = (w, a, b, c = 0.62) => [[a, 0.05], [a + 0.0001, w * c], [a + 0.0075, w], [b - 0.009, w], [b, w * 0.78], [b + 0.0001, 0.05]], lo = sq(2.8, 0.3115, 0.353), top = sq(2.88, 0.311, 0.3535);
+    K.loft(P(lo), FD - 0.05, 11.55, T, {top:null}); K.ports(P(lo).slice(1, 4), 9.7, 1.7); K.ports(P(lo).slice(2, 4), 7.6, 2.2); door(0.342, 2.82, FD); K.loft(P(top), 11.5, 12.5, T, {bottom:true, top:null}); K.panes(P(sq(2.9, 0.3109, 0.3536)).slice(0, 4), 12.0, 0.62, 0.8, {fill:0.84}); plate(sq(3.0, 0.3105, 0.354), 12.62, 0.16); two(s => railing(I, sq(2.9, 0.311, 0.3535).slice(1, 5).map(([f, z]) => [X(f), 12.62, z * s]), 0.85));
+    K.loft(P([[0.3385, 0.05], [0.3386, 1.75], [0.3615, 1.75], [0.3616, 0.05]]), 7.3, 13.35, T, {bottom:true, top:DC}); two(s => g.tube([X(0.3612), 7.4, s * 1.6], [X(0.354), FD, s * 1.6], 0.09, 0.09, 6, T, false)); }
+  else {
   const br = (w, a = 0.304, b = 0.356) => [[a, 0.05], [a + 0.0002, w * 0.38], [a + 0.0028, w * 0.7], [a + 0.008, w * 0.93], [a + 0.014, w], [b - 0.01, w], [b, w * 0.72], [b + 0.0001, 0.05]];
-  K.loft(P(br(2.95)), FD - 0.05, 10.75, T, {top:null}); K.ports(P(br(2.95)).slice(0, 6), 10.0, 1.7); K.ports(P(br(2.95)).slice(0, 6), 7.6, 2.4); door(0.344, 2.97, FD); K.loft(P(br(3.15, 0.303, 0.351)), 10.7, 11.75, T, {bottom:true, top:null}); K.loft(P(br(3.07, 0.3035, 0.3505)), 11.7, 12.6, T, {top:null}); K.panes(P(br(3.09, 0.3034, 0.3505)).slice(0, 6), 12.15, 0.62, 0.78, {fill:0.84}); plate(br(3.4, 0.302, 0.353), 12.75, 0.18); two(s => railing(I, br(3.3, 0.303, 0.352).slice(1, 7).map(([f, z]) => [X(f), 12.75, z * s]), 0.85));
+  K.loft(P(br(2.95)), FD - 0.05, 10.75, T, {top:null}); K.ports(P(br(2.95)).slice(0, 6), 10.0, 1.7); K.ports(P(br(2.95)).slice(0, 6), 7.6, 2.4); door(0.344, 2.97, FD); K.loft(P(br(3.15, 0.303, 0.351)), 10.7, 11.75, T, {bottom:true, top:null}); K.loft(P(br(3.07, 0.3035, 0.3505)), 11.7, 12.6, T, {top:null}); K.panes(P(br(3.09, 0.3034, 0.3505)).slice(0, 6), 12.15, 0.62, 0.78, {fill:0.84}); plate(br(3.4, 0.302, 0.353), 12.75, 0.18); two(s => railing(I, br(3.3, 0.303, 0.352).slice(1, 7).map(([f, z]) => [X(f), 12.75, z * s]), 0.85)); }
   two(s => { const o = [[X(0.336), 2.9], [X(0.336), 4.35], [X(0.3545), 4.35], [X(0.3555), 2.3]]; g.box(X(0.3455), 10.4, s * 3.55, 2.5, 0.14, 1.6, T); ddWall(g, o.map(([x, z]) => [x, z * s]), 10.45, 11.5); g.cyl(X(0.3455), 10.5, s * 3.6, 0.2, 0.16, 1.2, 8, COL.metal); g.box(X(0.3455), 11.65, s * 3.6, 0.5, 0.35, 0.4, COL.dark); g.tube([X(0.3455), 10.4, s * 4.1], [X(0.3455), 8.8, s * 2.95], 0.06, 0.06, 5, T, false); I.add('searchlight', I4.place(X(0.3535), 11.4, s * 3.0, -s * Math.PI / 2, 0.55, 0.55, 0.55)); });
-  g.cyl(X(0.342), 12.7, 0, 1.35, 1.35, 0.75, 18, T); at(0.342, 13.4, 0, 0, q => yh94(q, 1.35, 2.35)); g.cyl(X(0.3175), 12.75, 0, 0.6, 0.55, 0.9, 12, T); g.tube([X(0.3175), 13.45, -1.0], [X(0.3175), 13.45, 1.0], 0.14, 0.14, 8, COL.metal); C.bridgeEye = [X(0.3015), 12.2, 0]; C.wingY = 10.5; C.wingX = X(0.3455); C.wing = 8.4; C.bTop = 10.5; C.foreTop = null;
+  { const f = square ? 0.3495 : 0.342; g.cyl(X(f), 12.7, 0, 1.35, 1.35, 0.75, 18, T); at(f, 13.4, 0, 0, q => yh94(q, 1.35, 2.35)); } g.cyl(X(0.3175), 12.75, 0, 0.6, 0.55, 0.9, 12, T); g.tube([X(0.3175), 13.45, -1.0], [X(0.3175), 13.45, 1.0], 0.14, 0.14, 8, COL.metal); C.bridgeEye = [X(square ? 0.3095 : 0.3015), square ? 12.0 : 12.2, 0]; C.wingY = 10.5; C.wingX = X(0.3455); C.wing = 8.4; C.bTop = 10.5; C.foreTop = null;
   two(s => { g.cyl(X(0.329), FD, s * 4.15, 0.75, 0.75, 1.75, 12, T); }); disc(0.329, 4.15, 7.35, 1.85); t25(0.329, 4.15, 7.35, null, 1.85);
   // ---- radar room, tripod foremast: horns on its platform, a Type 13 ladder on the leaning topmast ----
   g.box(X(0.3705), 8.0, 0, 4.1, 3.0, 3.6, T); two(s => { for (const f of [0.359, 0.384]) g.tube([X(f), f < 0.36 ? FD : 3.1, s * 1.5], [X(f), 8.0, s * 1.5], 0.1, 0.1, 6, T, false); });
@@ -17012,6 +17091,7 @@ function azBuild(K, C, d){
 SHIP_MODELS.azakizuki = {'1945':{ownFd:true, ownDeck:true, ownBoom:true, trueBox:true, hull:AZ_HULL, tur:{id:'az_jp10'}, tb:[5.95, 7.95, 5.95, 3.5], bags:false, lanes:[0.2, 0.9], zone:[0.24, 0.77, 3.2, 5.7], gaff:[0.6515, 12.4, 1.3, 14.4], build:azBuild,
   ddFit:{scut:[[0.1, 0.35, 0.016, 0.85], [0.12, 0.34, 0.016, 3.5], [0.8, 0.95, 0.016, 0.85]], rail:[[0.012, 0.355], [0.4, 0.985]], bol:[0.07, 0.17, 0.28, 0.44, 0.66, 0.84, 0.93], lamp:[[23.0, 0.403], [15.8, 0.6515]], side:[0.3455, 11.2, 4.4],
     rig:[[[0.4, 21.4, 1.3], [0.6515, 14.6, 1.6], 1], [[0.4035, 23, 0], [0.004, null, 0.05]], [[0.6515, 15.8, 0], [0.99, null, 0]], [[0.398, 19, 2.5], [0.35, 10.7, 3.8], 1], [[0.398, 19, 1.8], [0.398, null, 5.2], 1], [[0.6515, 13.4, 0], [0.675, null, 5.0], 1]]}}};
+SHIP_MODELS.azsuzutsuki = {'1945':Object.assign({}, SHIP_MODELS.azakizuki['1945'], {build:(K, C, d) => azBuild(K, C, d, true)})};
 // ===== HMS Lion and HMS Princess Royal, 31 May 1916 =====
 // Lengths and heights from Alexpl's drawing of May 1916 (Commons, Lion1916.png, CC BY-SA 4.0), lowered 0.5 m for her draft. Checked by solving the camera of four photos:
 // Lion at anchor (nets on), Lion SP 1672, Princess Royal (Library of Congress 18244) and Lion from the port bow. The drawing makes the hull 24 m broad, so widths are
