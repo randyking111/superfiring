@@ -115,6 +115,9 @@ window.__BSD_TOUR = api => {
   // before: a story is about to tell what happened in June 1944, so cards that give it away show their other lines
   const stopsOf = (id, v, before) => TOURS[id].cards.filter(c => c.v.includes(v)).map(c => ({...c, ...(before && v === '1944' ? c.before : null), ...TOURS[id].places[c.part].find(p => p.v.includes(v))}));
 
+  // a dated version that no card tells of (Texas in June 1941): no Tour button, rather than a card that calls her changed
+  const untold = () => { const id = tourId(), v = id && ST.d.meta.snap; return !!v && !TOURS[id].cards.some(c => c.v.includes(v)); };
+
   // ----- the button and the card -----
   const css = document.createElement('style'); css.textContent = `
 #tourBtn[hidden],#tour[hidden],#tourPins[hidden]{display:none!important}
@@ -149,7 +152,7 @@ body.pland #tour{left:auto;right:max(8px,env(safe-area-inset-right,0px));top:8px
     S.i = i; S.know = false; const s = S.stops[i], p = spot(s); look({yaw:s.cam[0], pitch:s.cam[1], dist:s.cam[2], tx:p[0], ty:p[1], tz:p[2]});
     card(focus); S.pins.forEach((e, k) => e.classList.toggle('on', k === i)); }
   function open(o){
-    if (S.on || !tourId() || BT.active || LN.on) return; if (ST.view.cut) cwOn(false); // the tour shows the whole ship
+    if (S.on || !tourId() || untold() || BT.active || LN.on) return; if (ST.view.cut) cwOn(false); // the tour shows the whole ship
     S.on = true; S.before = !!(o && o.before === true); S.ver = versionOf(); S.stops = S.ver ? stopsOf(tourId(), S.ver, S.before) : []; const c = CAM.goal || CAM; S.cam = {yaw:c.yaw, pitch:c.pitch, dist:c.dist, tx:c.tx, ty:c.ty, tz:c.tz};
     document.body.classList.add('tour'); box.hidden = false; pins.hidden = false; pins.innerHTML = S.stops.map((s, k) => `<i>${k + 1}</i>`).join(''); S.pins = [...pins.children];
     if (S.stops.length) go(0, 'h2'); else card('h2'); requestAnimationFrame(place); }
@@ -188,7 +191,7 @@ body.pland #tour{left:auto;right:max(8px,env(safe-area-inset-right,0px));top:8px
   return {
     get on(){ return S.on; }, open, close, versionOf, stopsOf, stopAt, state:S,
     // called whenever the designer redraws: shows or hides the button, and follows an undo made during the tour
-    sync(){ btn.hidden = !dOn() || !tourId() || !!LN.on; if (!S.on) return; if (!tourId()) return close(false); const v = versionOf(); if (v === S.ver) return; const part = S.stops.length ? S.stops[S.i].part : ''; close(false); open({before:S.before}); const k = S.stops.findIndex(s => s.part === part); if (k > 0) go(k); },
+    sync(){ btn.hidden = !dOn() || !tourId() || untold() || !!LN.on; if (!S.on) return; if (!tourId() || untold()) return close(false); const v = versionOf(); if (v === S.ver) return; const part = S.stops.length ? S.stops[S.i].part : ''; close(false); open({before:S.before}); const k = S.stops.findIndex(s => s.part === part); if (k > 0) go(k); },
     // how far the ship moves out from under the card: share of the screen, across and up
     shift(){ const w = innerWidth, h = innerHeight; return pLand() ? [(Math.min(350, w * 0.44) + 12) / w, 0] : dNarrow() ? [0, 0.42] : [380 / w, 0]; }
   };
