@@ -50,15 +50,15 @@ with sync_playwright() as p:
         ok(state() == was, f'{at}: the design, view or undo list changed'); ok(cam() == mine, f'{at}: camera not put back')
         # asked for by name while another ship is open; hears when it is closed
         load('warspite', '1915'); ok(not g.locator('#whyBtn').is_visible(), f'{at}: button on a ship without notes'); was = state()
-        g.evaluate("()=>{window.__done=0;__bsd.WHY.open('texas',{at:'1944',done:()=>window.__done++})}"); settle(3); g.keyboard.press('Escape'); ok(g.evaluate("()=>window.__done") == 1, f'{at}: caller not told'); ok(state() == was, f'{at}: the other ship was not put back')
+        g.evaluate("()=>{window.__done=0;__bsd.WHY.open('texas',{at:'1944',done:()=>window.__done++})}"); settle(4); g.keyboard.press('Escape'); ok(g.evaluate("()=>window.__done") == 1, f'{at}: caller not told'); ok(state() == was, f'{at}: the other ship was not put back')
         # going home meanwhile keeps the player's ship
         g.evaluate("()=>{__bsd.WHY.open('texas');__bsd.homeShow()}"); g.wait_for_timeout(100); ok(g.evaluate("()=>!__bsd.WHY.on&&__bsd.HM.own.d.meta.template") == 'warspite', f'{at}: the home screen lost the open ship')
         g.reload(); g.wait_for_function('window.__bsd'); g.evaluate("()=>{__bsd.SC.manual=true;__bsd.setQuality('low');if(document.body.classList.contains('turn'))document.querySelector('#turnNo').click()}")
-        # new versions, no new code: June 1941 (notes are waiting for it) under an id of its own, and one nobody has written about
+        # June 1941 with its own notes, and a made-up version that nobody has written about: no new code needed
         g.evaluate("""()=>{const T=__bsd.TEMPLATES.find(x=>x.id==='texas'),m=T.make,mk=(from,f)=>{const d=m(from);f(d);return d},N={
-            tx41:()=>mk('1927',d=>{d.year=1941;d.meta.snap='tx41';d.aa.a50=8;Object.assign(d.air,{plane:'os2u'})}),tx35:()=>mk('1927',d=>{d.year=1935;d.meta.snap='tx35';d.aa.a50=8;d.look.camo='us_haze'})};
-            T.make=s=>N[s]?N[s]():m(s);T.snaps.push({s:'tx41',label:'Jun 1941 \u00b7 neutrality patrol',src:['txGuns']},{s:'tx35',label:'1935 \u00b7 Pacific',src:['txGuns','phTx35']})}""")
-        g.evaluate("()=>__bsd.WHY.open('texas',{at:'tx35'})"); settle(3); press('[data-w=know]'); ok(g.evaluate("()=>__bsd.WHY.state.stops.map(s=>s.s).join()") == '1914,1918,1927,tx35,tx41,1944,1944d,1945', f'{at}: new versions out of order')
+            tx35:()=>mk('1927',d=>{d.year=1935;d.meta.snap='tx35';d.aa.a50=8;d.look.camo='us_haze'})};
+            T.make=s=>N[s]?N[s]():m(s);T.snaps.push({s:'tx35',label:'1935 \u00b7 Pacific',src:['txGuns','phTx35']})}""")
+        g.evaluate("()=>__bsd.WHY.open('texas',{at:'tx35'})"); settle(3); press('[data-w=know]'); ok(g.evaluate("()=>__bsd.WHY.state.stops.map(s=>s.s).join()") == '1914,1918,1927,tx35,1941,1944,1944d,1945', f'{at}: new versions out of order')
         r = look(3, 'a version without notes'); ok('before she had none' in r['text'], f'{at}: changes not worked out'); ok('why:' not in r['text'], f'{at}: a reason nobody wrote')
         press('[data-y="4"]'); settle(4); r = look(4, 'June 1941'); ok('machine guns up high' in r['text'] and 'kingfisher' in r['text'], f'{at}: the notes for 1941 do not show'); g.evaluate("()=>__bsd.WHY.close()")
         # the fade copies a real picture, not a black one
