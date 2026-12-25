@@ -530,6 +530,7 @@ body.pland.home #home{padding:8px max(24px,var(--sr)) 8px max(40px,var(--sl));gr
 <script src="tour.js"></script>
 <script src="lookout.js"></script>
 <script src="texas.js"></script>
+<script src="intern.js"></script>
 <script src="why.js"></script>
 <script>
 (() => {'use strict';
@@ -22096,6 +22097,7 @@ const LOOK = (() => { try { return typeof window.__BSD_LOOKOUT === 'function' ? 
 // Off during gunnery lessons, whose steps point at the older layout, and during any lesson on a narrow screen.
 let TEXAS = {on:false, lift:0}; // Texas mode: texas.js beside this page; without it the home screen has no entry for it
 let TOUR = {on:false, sync(){}}; // guided ship tour: tour.js beside this page; without it there is no Tour button
+let INTERN = {on:false, open:() => false}; // The internment of 21 November 1918: intern.js beside this page
 let WHY = {on:false, sync(){}}; // "Why did she change?": why.js beside this page; without it there is no button for it
 const DF = {open:false, plan:false, auto:false, view:false, tab:null, want:false, sx:0, sy:0, sk:1, down:null, tipT:0};
 // Phones: body.touch when the main pointer is a finger, body.pland when a phone lies on its side. An upright phone is asked once to turn; a battle waits meanwhile.
@@ -22312,11 +22314,12 @@ function boot(){
   else { const T = TEMPLATES[0]; ST.d = T.make('1914'); ST.base = clone(ST.d); ST.timeline = T.snaps.map(s => ({label:s.label, d:T.make(s.s), hist:true, histData:s.hist, src:s.src, est:s.est, note:s.note})); ST.tlCur = 0; ST.mode = 'free'; }
   phoneSync(); lessonResume();
   wireEvents(); wireLessons(); wireGunnery(); wireWarCollege(); wireView(); wirePlan(); if (BAT) try { BAT.wireBattle(); } catch(err){ console.error(err); } if (ok) wireCamera(cv); wireFull(); if (LN.on) DF.open = true;
-  wirePhone(); wireHome(); if (window.__BSD_TEXAS && ok && BAT) TEXAS = window.__BSD_TEXAS({$, ST, SC, CAM, HM, LN, BT, BAT, M4, Geo, MK, GFX, R, LS, LIGHTS, TEMPLATES, esc, clone, meshFromGeo, meshFree, rebuild, fireTurret, homeShow, get TOUR(){ return TOUR; }});
+  wirePhone(); wireHome(); if (window.__BSD_TEXAS && ok && BAT) TEXAS = window.__BSD_TEXAS({$, ST, SC, CAM, HM, LN, BT, BAT, M4, Geo, MK, GFX, R, LS, LIGHTS, TEMPLATES, esc, clone, meshFromGeo, meshFree, rebuild, fireTurret, homeShow, get TOUR(){ return TOUR; }, get INTERN(){ return INTERN; }});
+  if (window.__BSD_INTERN && ok && BAT) INTERN = window.__BSD_INTERN({$, ST, CAM, SC, HM, LN, BT, BAT, M4, Geo, MK, GFX, R, LIGHTS, TEMPLATES, meshFromGeo, meshFree, homeShow, get TEXAS(){ return TEXAS; }});
   if (ok && !LN.on && (!navigator.webdriver || location.hash === '#home')){ homeShow(true); requestAnimationFrame(frame); } // the player's own ship is built when the home screen closes. Test browsers go straight to the designer unless the address ends in #home
   else { renderAll(); if (ok){ rebuild(); camPreset('overview'); CAM.goal = null; Object.assign(CAM, {yaw:0.65, pitch:0.28, dist:ST.d.hull.L * 1.15, pitch:0.24}); requestAnimationFrame(frame); } }
   gunResume();
-  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, cfRig, cfRisk, cfLine, cfReady, cfRead, cfBlind, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, get TEXAS(){ return TEXAS; }, get WHY(){ return WHY; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
+  window.__yard = {YS, YD:() => YD, yardOpen, YARD, SHIP_MODELS, TX_MAT, tx3inch, M4}; window.__bsd = {...(BAT || {}), WC, WC_STORED, WC_LESSONS, wcFight, wcMe, CW, cwOn, cwBuild, cwPlan, cwCard, cwRender:render, GUNNERY, GL, gunSpec, gunSet, gunStudy, cfRig, cfRisk, cfLine, cfReady, cfRead, cfBlind, spotRig, spotWait, HM, homeShow, homeLeave, DF, dPick, dOpen, YD0, yardOn, TURRETS, turretOf, SEC_MOUNTS, SEC_CASEMATES, TURRET_FACTS, TURRET_RULES, turretFact, factsOf, newTurret, turretWork, refitStops, turretLimits, turretsFor, turretFor, turretAlone, modelOf, hullOf, SMALL_SHIPS, LN, LESSONS, GUNNERY, GL, gunStudy, gunSpec, gunSum, lessonStart, lessonSubmit, lessonLeave, renderAll, immuneZone, gunShell, gunReach, snapshot, CAMO, SHIP_PAINT, eyeClosed, solidMap, mapClosed, camZoom, nearShip, M4, TEMPLATES, validate, fireSalvo, ST, SC, compute, CAM, camPreset, rebuild, texasSnap, newConstruction, checks, refitCost, buildShip, setQuality, perfRun, GFX, fireTurret, R, deckNav, navGuns, navLinks, navClear, get TOUR(){ return TOUR; }, get TEXAS(){ return TEXAS; }, get WHY(){ return WHY; }, get INTERN(){ return INTERN; }, updateCrew, aimTurrets, gunRoom, battleStations, onDeck, checkFire,
     step(n, dt){ SC.manual = true; SC.fakeT = Math.max(SC.fakeT || 0, lastT); for (let i = 0; i < n; i++){ SC.fakeT = (SC.fakeT || 1000) + dt * 1000; render(SC.fakeT); } R.gl.finish(); }};
   if (LOOK) window.__bsd.LOOK = LOOK;
 }
