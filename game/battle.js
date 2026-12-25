@@ -3012,7 +3012,7 @@ function renderBattle(ts){
   let eye = cam.eye.slice(); if (BT.shake > 0){ BT.shake = Math.max(0, BT.shake - dt); const k = BT.shake * 0.6; eye[0] += (Math.random() - 0.5) * k; eye[1] += (Math.random() - 0.5) * k; }
   BT.camAbs = [eye[0] + BT.F[0], eye[1], eye[2] - BT.F[1]]; { const x = cam.at[0] - cam.eye[0], z = cam.at[2] - cam.eye[2], n = Math.hypot(x, z) || 1; BT.camRight = [-z / n, 0, x / n]; }
   const camD = Math.hypot(...eye.map((v, i) => v - cam.at[i]));
-  const P = M4.persp(cam.fov, W / H, cam.near || Math.max(0.3, Math.min(camD * 0.01, 8)), 70000), V = M4.look(eye, cam.at, [0, 1, 0]), VP = M4.mul(P, V);
+  const P = M4.persp(cam.fov, W / H, cam.near || Math.max(0.3, Math.min(camD * 0.01, 8)), 70000); P[9] -= BT.lift || 0; const V = M4.look(eye, cam.at, [0, 1, 0]), VP = M4.mul(P, V);
   BT.VP = VP; BT.W = W; BT.H = H; BT.eyeRel = cam.eye;
   // magnified: 1 for the normal view, less through the glasses. Ships in the field count as that much nearer (vd) for detail, wakes and flags
   const zk = Math.min(1, Math.tan(cam.fov / 2) / EYE_T), vdir = norm(cam.at.map((v, i) => v - cam.eye[i])), halfW = Math.atan(Math.tan(cam.fov / 2) * W / H), fromBridge = BT.cam === 'bridge';
