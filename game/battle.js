@@ -666,6 +666,7 @@ const PLANE_AT = {'newjersey 1943':['quarter', [[-111, 10.1], [-111, -10.1], [-9
   'bismarck 1941b':['amid', [[-9.9, 0.4]]], 'bismarck 1941':['amid', []], 'h39 1944':['quarter', [[-104.1, -8.5]]], 'kgv 1940':['amid', [[-12, 2.4]]], 'pow 1941':['amid', [[-12, 2.4]]],
   'scharnhorst 1939':['amid', [2, [-31, 0]]], 'scharnhorst 1943':['amid', []],
   'kongo 1937':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]], 'kongo 1944':['amid', [[-50, 0], [-36.3, 5.7], [-36.3, -5.7]]],
+  'massachusetts 1942':['quarter', [[-81, 10.2], [-92.8, -7.4]]],
   'southdakota 1942':['quarter', [[-90.4, -8.8], [-80, 11.6], [-92.7, 1.7]]], 'washington 1942':['quarter', [[-95.9, -8.6], [-85.3, 11], [-96.9, 1.2]]],
   'tennessee 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'california 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'westvirginia 1944':['quarter', [[-73.4, 0], [-84.2, 0]]], 'maryland 1944':['quarter', [[-73.4, 0], [-84.2, 0]]],
   'mississippi 1944':['quarter', [[-73.8, 0], [-84.6, 0]]], 'pennsylvania 1944':['quarter', [[-71.2, 0], [-82.4, 0]]], 'yamashiro 1944':['quarter', [[-86.0, -6.1], [-72.9, 6.1]]],

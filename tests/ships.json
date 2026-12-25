@@ -687,6 +687,22 @@
    "n": 4831936
   }
  },
+ "massachusetts 1942": {
+  "figures": {
+   "GM": 3.156,
+   "acc": 96.4,
+   "cost": 9.406,
+   "crew": 2448,
+   "range": 25253.302,
+   "speed": 27.935,
+   "standard": 39665.164
+  },
+  "model": {
+   "bad": 0,
+   "h": -1798066977,
+   "n": 5087599
+  }
+ },
  "mississippi 1944": {
   "figures": {
    "GM": 2.942,
