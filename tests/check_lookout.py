@@ -35,7 +35,7 @@ DIFF = """async([k,url])=>{const O=__BSD_OUTLINES[k];if(!O)return 1;const load=u
 const a=await g('data:image/webp;base64,'+O[4]),b=await g(url);if(Math.abs(a.width-b.width)>2||Math.abs(a.height-b.height)>2)return 1;let d=0,n=0;const w=Math.min(a.width,b.width),h=Math.min(a.height,b.height);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=a.data[(y*a.width+x)*4+3]>90,q=b.data[(y*b.width+x)*4+3]>90;n+=q;d+=p!==q;}return d/n;}"""
 # every ring must hold part of the ship, and every bracket must end above something standing on her
 MARK = """()=>{const o=[],R=__bsd.LOOK;for(const k in LKM){const l=R.LINE[k];if(!l)continue;const M=LKM[k],at=(f,h)=>{const X=Math.round(510+(f-.5)*M.L*3),Y=Math.round(240-h*3);return X>=0&&X<1020&&Y>=0&&Y<240?M.D[Y*1020+X]:0;};
-l.m.forEach((m,i)=>{let n=0,t=0;if(m[0]==='o'){for(let a=-1;a<=1;a+=.2)for(let c=-1;c<=1;c+=.2)if(a*a+c*c<=1){t++;n+=at(m[1]+a*m[3]/M.L,m[2]+c*m[3]);}if(n<3)o.push(k+' mark '+(i+1)+' rings almost nothing');}
+l.m.forEach((m,i)=>{let n=0,t=0;if(m[0]==='o'){for(let a=-1;a<=1;a+=.04)for(let c=-1;c<=1;c+=.04)if(a*a+c*c<=1){t++;n+=at(m[1]+a*m[3]/M.L,m[2]+c*m[3]);}if(n/t<.02)o.push(k+' mark '+(i+1)+' rings almost nothing');}
 else{for(const f of [m[1],m[2]]){let hit=0;for(let q=0;q<=.035;q+=.004)for(let h=6;h<m[3];h+=.5)hit+=at(f+(f===m[1]?q:-q),h);if(hit<3)o.push(k+' mark '+(i+1)+' ends over nothing at '+f);}}});}return o;}"""
 
 def launch(p): return p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=ARGS)
