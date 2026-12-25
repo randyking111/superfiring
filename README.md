@@ -9,6 +9,7 @@
 | `game/sound.js` | Battle sounds |
 | `tests/check_ships.py` | Builds every dated ship and reports any that changed |
 | `tests/check_battles.py` | Fights and replays 38 fixed battles and reports any that end differently |
+| `tests/war_college.py` | Fights the war college lesson's 1,600 stored battles again (about 15 minutes; needed when `RULES` goes up) |
 
 ## Master copy
 **`main` is the master copy of the game** since 24 December 2026. It started from the last drawing-office version, 1798154615-0936 (5:23 pm Central).
